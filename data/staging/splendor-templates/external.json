@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "EXTERNAL_REFERENCE",
+  "reference": "../external-comparison-2026-11-27/splendor-rotation.json",
+  "sourceCommit": "7fdf5fe9cc1f35352e5dec89ab07fe3aed202a2f",
+  "expected": {
+    "durationSeconds": 55,
+    "actionRows": 39,
+    "skillRows": 35,
+    "referenceTotalDamage": 4033171.88,
+    "referenceDps": 73330.39781818181
+  }
+}

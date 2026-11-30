@@ -1,10 +1,12 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { aggregateStats } from '@wwm/stat-engine';
 import { playerRepository } from '../player/database';
-import { ConfigurationSummary } from '../player/ConfigurationSummary';
+import { SplendorReferencePanel } from './SplendorReferencePanel';
 
 export default function SplendorPreview() {
   const [buildId, setBuildId] = useState('');
+  const [source, setSource] = useState('player');
   const loaded = useLiveQuery(async () => {
     try {
       return { archive: await playerRepository.snapshot(), error: '' };
@@ -28,6 +30,25 @@ export default function SplendorPreview() {
   const character =
     selected &&
     archive?.characters.find((item) => item.id === selected.characterId);
+  const release = archive?.dataReleases.find(
+    (entry) => entry.version.id === character?.gameVersionId,
+  );
+  const panel =
+    archive &&
+    character &&
+    selected &&
+    release &&
+    !selected.recordedPanel?.length &&
+    !selected.recordedInnerWays?.length
+      ? aggregateStats({
+          build: selected,
+          character,
+          equipment: archive.equipment,
+          release,
+          onlyExplicit: false,
+          evaluatedAt: new Date().toISOString(),
+        })
+      : null;
   return (
     <section
       className="character-workspace splendor-preview"
@@ -35,18 +56,27 @@ export default function SplendorPreview() {
     >
       <div className="section-heading">
         <div>
-          <span className="eyebrow">BELLSTRIKE SPLENDOR / REFERENCE</span>
           <h1 className="page-title" id="splendor-title">
             鳴金·虹試算
           </h1>
         </div>
       </div>
-      <p className="intro">
-        選擇已保存的鳴金·虹配置，查看該配置的資料及期望傷害；未保存的編輯不會套用。
-      </p>
-      {loaded?.error && <p role="alert">{loaded.error}</p>}
-      {!loaded && <p>讀取本機資料中…</p>}
-      {archive && (
+      <label>
+        配置來源
+        <select
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+        >
+          <option value="player">玩家配置</option>
+          <option value="external">外部參考</option>
+        </select>
+      </label>
+      {source === 'external' && <SplendorReferencePanel />}
+      {source === 'player' && loaded?.error && (
+        <p role="alert">{loaded.error}</p>
+      )}
+      {source === 'player' && !loaded && <p>讀取本機資料中…</p>}
+      {source === 'player' && archive && (
         <>
           <label htmlFor="splendor-build">選擇鳴金·虹配置</label>
           <select
@@ -75,12 +105,76 @@ export default function SplendorPreview() {
                 目前角色：{character.name}；等級：{character.level ?? '未知'}
                 ；資料版本：{character.gameVersionId ?? '未指定'}
               </p>
-              <ConfigurationSummary
-                key={selected.id}
-                archive={archive}
-                build={selected}
-                character={character}
-              />
+              <section className="panel" aria-label="玩家配置面板">
+                <h2>裝備</h2>
+                {selected.equipmentIds.length ? (
+                  <ul>
+                    {selected.equipmentIds.map((id) => {
+                      const item = archive.equipment.find(
+                        (entry) => entry.id === id,
+                      );
+                      return (
+                        <li key={id}>
+                          {item?.name ?? id} · {item?.slotId ?? '部位未知'}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p>裝備未知。</p>
+                )}
+                <h2>心法</h2>
+                {selected.recordedInnerWays?.length ||
+                selected.innerWays.length ? (
+                  <ul>
+                    {selected.recordedInnerWays?.map((name, index) => (
+                      <li key={'recorded-' + index}>{name} · 突破未知</li>
+                    ))}
+                    {selected.innerWays.map((heart) => (
+                      <li key={heart.id}>
+                        {heart.id} · 突破 {heart.level ?? '未知'}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>心法未知。</p>
+                )}
+                <h2>人物數值面板</h2>
+                {selected.recordedPanel?.length ? (
+                  <dl>
+                    {selected.recordedPanel.map((entry) => (
+                      <div key={entry.id}>
+                        <dt>{entry.label}</dt>
+                        <dd>
+                          {entry.value}
+                          {entry.unit}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : panel && !panel.issues.length ? (
+                  <dl>
+                    {Object.values(panel.stats).map((stat) => (
+                      <div key={stat.statId}>
+                        <dt>
+                          {release?.stats.find(
+                            (entry) => entry.id === stat.statId,
+                          )?.name ?? stat.statId}
+                        </dt>
+                        <dd>
+                          {stat.value ?? '未知'}
+                          {stat.value !== null && stat.unit}
+                          {stat.status === 'ESTIMATED' && '（預估值）'}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p>
+                    {panel?.issues.join('、') || '尚無可合成的玩家面板資料。'}
+                  </p>
+                )}
+              </section>
             </>
           )}
         </>

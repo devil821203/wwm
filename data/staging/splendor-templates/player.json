@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "PLAYER_OBSERVATION",
+  "panelEvidence": "../../../management/data-sources/comparison-2026-11-27/player-panel-2026-11-28-import.json",
+  "context": {
+    "gameBuild": null,
+    "server": null,
+    "enemy": null,
+    "equipment": null,
+    "innerWays": null,
+    "conditions": null,
+    "sameConfigurationConfirmed": false
+  },
+  "singleSkill": {
+    "skill": null,
+    "variant": null,
+    "evidence": null,
+    "samples": []
+  },
+  "rotation": {
+    "durationSeconds": 60,
+    "sequence": null,
+    "evidence": null,
+    "samples": []
+  }
+}
