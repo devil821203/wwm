@@ -1,0 +1,6 @@
+﻿
+> wwm-dps-workspace@0.1.0 format:check G:\git\wwm
+> prettier --check . "--end-of-line" "auto"
+
+Checking formatting...
+All matched files use Prettier code style!

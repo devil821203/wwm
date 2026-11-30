@@ -14,7 +14,9 @@ async function load(page: Page, archive = combatArchive()) {
     buffer: Buffer.from(JSON.stringify(archive)),
   });
   await page.getByRole('button', { name: '匯入已檢查備份' }).click();
-  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
   await page.getByRole('button', { name: '循環驗證', exact: true }).click();
   await page.getByLabel('循環配置').selectOption('synthetic-build');
 }

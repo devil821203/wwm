@@ -10,7 +10,9 @@ async function load(page: Page, archive = optimizerArchive()) {
     buffer: Buffer.from(JSON.stringify(archive)),
   });
   await page.getByRole('button', { name: '匯入已檢查備份' }).click();
-  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
   await page.getByRole('button', { name: '裝備最佳化', exact: true }).click();
   await page.getByLabel('最佳化配置').selectOption('synthetic-build');
 }

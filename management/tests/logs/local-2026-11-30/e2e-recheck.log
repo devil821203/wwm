@@ -1,0 +1,93 @@
+﻿
+Running 50 tests using 4 workers
+
+pnpm.cmd : (node:27364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+位於 線路:5 字元:1
++ pnpm.cmd exec playwright test --workers=4 --global-timeout=120000 --r ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:27364) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [desktop-chromium] › tests\e2e\characters.spec.ts:4:1 › 角色與配置可持久化並用JSON備份還原 (2.2s)
+  ok  3 [desktop-chromium] › tests\e2e\equipment-rules.spec.ts:5:1 › 合成規則：承音預估、明確資料篩選、合法MAX與原值備份 (2.3s)
+  ok  1 [desktop-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.4s)
+  ok  4 [desktop-chromium] › tests\e2e\damage.spec.ts:27:1 › 合成傷害：屬性來源、預估傳播、明確資料篩選與可重現快照 (2.6s)
+  ok  5 [desktop-chromium] › tests\e2e\characters.spec.ts:94:1 › 無效備份不破壞角色 (385ms)
+  ok  9 [desktop-chromium] › tests\e2e\characters.spec.ts:111:1 › 匯入版本只列合法等級，手動面板零值可保存 (801ms)
+  ok  6 [desktop-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.8s)
+  ok  8 [desktop-chromium] › tests\e2e\damage.spec.ts:78:1 › 已含裝備面板不重複加總；面板語意未知時阻擋 (1.6s)
+  ok 10 [desktop-chromium] › tests\e2e\characters.spec.ts:207:1 › 機體快照保存並隨備份還原 (878ms)
+  ok 12 [desktop-chromium] › tests\e2e\home.spec.ts:3:1 › production 首頁可啟動且不顯示虛構傷害 (336ms)
+  ok  7 [desktop-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.4s)
+  ok 11 [desktop-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.5s)
+  ok 13 [desktop-chromium] › tests\e2e\measurement.spec.ts:39:1 › 合成單技能觀察可比較並隨備份還原 (2.0s)
+  ok 15 [desktop-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (1.7s)
+  ok 17 [desktop-chromium] › tests\e2e\measurement.spec.ts:76:1 › 60 秒循環只保存合成觀察，不假造模型比較 (1.1s)
+  ok 16 [desktop-chromium] › tests\e2e\optimization.spec.ts:19:1 › 小型庫存完整排名、鎖定約束、另存配置送模擬與快照 (1.6s)
+  ok 14 [desktop-chromium] › tests\e2e\ocr.spec.ts:37:1 › 真實本機OCR提供候選，不外傳圖片且不覆蓋人工修正 (2.9s)
+  ok 20 [desktop-chromium] › tests\e2e\ocr.spec.ts:94:1 › OCR引擎失敗時可改用文字候選，未確認仍為未知 (1.2s)
+  ok 19 [desktop-chromium] › tests\e2e\optimization.spec.ts:67:1 › Beam無最優宣稱、預算缺值不當零、取消後可重啟 (1.3s)
+  ok 18 [desktop-chromium] › tests\e2e\rotation.spec.ts:23:1 › 合成固定循環：事件、下載、保存與備份還原 (2.7s)
+  ok 21 [desktop-chromium] › tests\e2e\simulation.spec.ts:7:1 › Worker模擬：期望、seed重現、取消、快照及來源 (1.7s)
+  ok 22 [desktop-chromium] › tests\e2e\splendor-preview.spec.ts:3:1 › 鳴金·虹試算顯示所選配置 (969ms)
+(node:14436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 23 [desktop-chromium] › tests\e2e\optimization.spec.ts:95:1 › 真實 Worker 長搜尋收到進度後可取消且不寫入配置 (1.4s)
+  ok 24 [desktop-chromium] › tests\e2e\rotation.spec.ts:82:1 › 冷卻拒絕與優先序循環 (876ms)
+(node:26228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 27 [desktop-chromium] › tests\e2e\rotation.spec.ts:93:1 › Buff及DOT由版本規則執行並顯示到期事件 (796ms)
+(node:26108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 25 [mobile-chromium] › tests\e2e\characters.spec.ts:4:1 › 角色與配置可持久化並用JSON備份還原 (2.2s)
+  ok 26 [mobile-chromium] › tests\e2e\damage.spec.ts:27:1 › 合成傷害：屬性來源、預估傳播、明確資料篩選與可重現快照 (2.1s)
+  ok 30 [mobile-chromium] › tests\e2e\characters.spec.ts:94:1 › 無效備份不破壞角色 (387ms)
+  ok 28 [mobile-chromium] › tests\e2e\equipment-rules.spec.ts:5:1 › 合成規則：承音預估、明確資料篩選、合法MAX與原值備份 (2.1s)
+  ok 32 [mobile-chromium] › tests\e2e\characters.spec.ts:111:1 › 匯入版本只列合法等級，手動面板零值可保存 (777ms)
+  ok 29 [mobile-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.0s)
+  ok 31 [mobile-chromium] › tests\e2e\damage.spec.ts:78:1 › 已含裝備面板不重複加總；面板語意未知時阻擋 (1.6s)
+  ok 34 [mobile-chromium] › tests\e2e\characters.spec.ts:207:1 › 機體快照保存並隨備份還原 (842ms)
+  ok 36 [mobile-chromium] › tests\e2e\home.spec.ts:3:1 › production 首頁可啟動且不顯示虛構傷害 (330ms)
+  ok 33 [mobile-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.1s)
+  ok 35 [mobile-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.7s)
+  ok 37 [mobile-chromium] › tests\e2e\measurement.spec.ts:39:1 › 合成單技能觀察可比較並隨備份還原 (2.0s)
+  ok 39 [mobile-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (1.7s)
+  ok 40 [mobile-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.5s)
+  ok 38 [mobile-chromium] › tests\e2e\ocr.spec.ts:37:1 › 真實本機OCR提供候選，不外傳圖片且不覆蓋人工修正 (3.0s)
+  ok 41 [mobile-chromium] › tests\e2e\measurement.spec.ts:76:1 › 60 秒循環只保存合成觀察，不假造模型比較 (1.0s)
+  ok 42 [mobile-chromium] › tests\e2e\optimization.spec.ts:19:1 › 小型庫存完整排名、鎖定約束、另存配置送模擬與快照 (1.7s)
+  ok 44 [mobile-chromium] › tests\e2e\ocr.spec.ts:94:1 › OCR引擎失敗時可改用文字候選，未確認仍為未知 (1.7s)
+  ok 45 [mobile-chromium] › tests\e2e\simulation.spec.ts:7:1 › Worker模擬：期望、seed重現、取消、快照及來源 (1.8s)
+  ok 43 [mobile-chromium] › tests\e2e\rotation.spec.ts:23:1 › 合成固定循環：事件、下載、保存與備份還原 (2.8s)
+  ok 46 [mobile-chromium] › tests\e2e\optimization.spec.ts:67:1 › Beam無最優宣稱、預算缺值不當零、取消後可重啟 (1.3s)
+  ok 47 [mobile-chromium] › tests\e2e\splendor-preview.spec.ts:3:1 › 鳴金·虹試算顯示所選配置 (953ms)
+  ok 48 [mobile-chromium] › tests\e2e\rotation.spec.ts:82:1 › 冷卻拒絕與優先序循環 (1.4s)
+  ok 49 [mobile-chromium] › tests\e2e\optimization.spec.ts:95:1 › 真實 Worker 長搜尋收到進度後可取消且不寫入配置 (1.9s)
+  ok 50 [mobile-chromium] › tests\e2e\rotation.spec.ts:93:1 › Buff及DOT由版本規則執行並顯示到期事件 (795ms)
+
+  50 passed (23.4s)

@@ -518,3 +518,12 @@ Windows Node 22.14.0：使用 game-data dist 的 parsePlayerArchive 驗證 1 個
 ## 2026-11-28 裝備增效對照
 
 Windows Node 22.14.0：人工複核裝備原圖 000733、000813、000936、000939、000943、000946、000951；node 驗證 3+3=6、7+5.9+5.4+4.3=22.6、3+3=6（浮點容差 1e-9）：PASS。另核對參考軸 19 個 isDingyin 來源技能均標記劍／武器／蓄力。未執行應用測試或變更引擎。
+
+## 2026-11-30 本機回歸
+
+Windows，Node 22.14.0、pnpm 10.6.5、Playwright 1.65.1 Chromium。依鎖檔安裝依賴。日誌位於 management/tests/logs/local-2026-11-30/。
+
+- `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build` 通過。
+- `pnpm.cmd test` 通過 358 項（176／48／40／9／85）。
+- `pnpm.cmd format:check` 回報 153 個檔案。追加 `--end-of-line auto` 重跑通過。
+- 首輪 `pnpm.cmd test:e2e` 有 11 個案例在備份匯入後遇到狀態定位歧義。修正三份測試的斷言後，以 `pnpm.cmd exec playwright test --workers=4 --global-timeout=120000 --reporter=list --output=test-results/local-recheck` 全量重跑，桌面及手機共 50 項通過（23.4 秒）。

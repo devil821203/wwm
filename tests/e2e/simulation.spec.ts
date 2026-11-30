@@ -22,7 +22,9 @@ test('Worker模擬：期望、seed重現、取消、快照及來源', async ({
     buffer: Buffer.from(JSON.stringify(archive)),
   });
   await page.getByRole('button', { name: '匯入已檢查備份' }).click();
-  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
   await page.getByRole('button', { name: '模擬中心', exact: true }).click();
   await page.getByLabel('模擬配置').selectOption('synthetic-build');
   await page.getByRole('button', { name: '開始模擬' }).click();

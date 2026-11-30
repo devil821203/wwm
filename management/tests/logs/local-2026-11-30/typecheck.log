@@ -1,0 +1,38 @@
+﻿
+> wwm-dps-workspace@0.1.0 typecheck G:\git\wwm
+> pnpm -r typecheck
+
+Scope: 5 of 6 workspace projects
+packages/game-data typecheck$ tsc --noEmit
+packages/game-data typecheck: Done
+packages/stat-engine typecheck$ pnpm --filter @wwm/game-data build && tsc --noEmit
+packages/stat-engine typecheck: > @wwm/game-data@0.1.0 build G:\git\wwm\packages\game-data
+packages/stat-engine typecheck: > tsc -p tsconfig.build.json
+packages/stat-engine typecheck: Done
+packages/combat-engine typecheck$ pnpm --filter @wwm/stat-engine... build && tsc --noEmit
+packages/combat-engine typecheck: Scope: 2 of 6 workspace projects
+packages/combat-engine typecheck: ../game-data build$ tsc -p tsconfig.build.json
+packages/combat-engine typecheck: ../game-data build: Done
+packages/combat-engine typecheck: ../stat-engine build$ tsc -p tsconfig.build.json
+packages/combat-engine typecheck: ../stat-engine build: Done
+packages/combat-engine typecheck: Done
+packages/optimizer typecheck$ pnpm --filter @wwm/combat-engine... build && tsc --noEmit
+packages/optimizer typecheck: Scope: 3 of 6 workspace projects
+packages/optimizer typecheck: ../game-data build$ tsc -p tsconfig.build.json
+packages/optimizer typecheck: ../game-data build: Done
+packages/optimizer typecheck: ../stat-engine build$ tsc -p tsconfig.build.json
+packages/optimizer typecheck: ../stat-engine build: Done
+packages/optimizer typecheck: ../combat-engine build$ tsc -p tsconfig.build.json
+packages/optimizer typecheck: ../combat-engine build: Done
+packages/optimizer typecheck: Done
+apps/web typecheck$ pnpm --filter @wwm/optimizer... build && tsc --noEmit
+apps/web typecheck: Scope: 4 of 6 workspace projects
+apps/web typecheck: ../../packages/game-data build$ tsc -p tsconfig.build.json
+apps/web typecheck: ../../packages/game-data build: Done
+apps/web typecheck: ../../packages/stat-engine build$ tsc -p tsconfig.build.json
+apps/web typecheck: ../../packages/stat-engine build: Done
+apps/web typecheck: ../../packages/combat-engine build$ tsc -p tsconfig.build.json
+apps/web typecheck: ../../packages/combat-engine build: Done
+apps/web typecheck: ../../packages/optimizer build$ tsc -p tsconfig.build.json
+apps/web typecheck: ../../packages/optimizer build: Done
+apps/web typecheck: Done
