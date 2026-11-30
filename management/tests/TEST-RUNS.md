@@ -537,3 +537,9 @@ Windows，Node 22.14.0、pnpm 10.6.5、Playwright 1.65.1 Chromium。依鎖檔安
 2026-11-30：鳴金·虹試算改為配置與人物面板。外部按階級、品質、當前武器與心法產生候選小計；玩家讀取所選配置的面板，具版本資料時沿用屬性合成。兩路各用自身來源，試算頁不觸發傷害。Windows Node 22.14.0、pnpm 10.6.5：Prettier 處理受影響檔案、Web Vitest 2 項、typecheck、build、受影響 ESLint、桌面與手機 Chromium E2E 共 4 項通過。建置有產物大小及既有套件警告。日誌 management/tests/logs/splendor-panel-2026-11-30/。本輪面板預覽驗收完成，完整屬性規則仍見 ISSUE-020。
 
 2026-11-30：將本機鳴金·虹變更整合至 dev 的 1f1f7a4；三份管理文件保留雙方紀錄。模板 node:test 3 項、鳴金·虹預覽 Vitest 2 項通過。
+
+## 2026-11-30 100 等滿值裝備生成回歸
+
+Windows、Node 22.14.0、pnpm 10.6.5。受影響四個程式檔的 ESLint、`pnpm.cmd typecheck`、`pnpm.cmd build` 通過。`pnpm.cmd test` 通過 360 項（176／48／40／9／87）。更新 100 等合成樣本後，定向重跑生成器 9 項與工坊 3 項，全部通過。
+
+`pnpm.cmd exec playwright test tests/e2e/generation.spec.ts tests/e2e/equipment.spec.ts --workers=2 --reporter=list --output=test-results/level-100` 通過桌面及手機 Chromium 共 10 項（42.8 秒）。輸出位置 `test-results/level-100/`，摘要記錄於本節。合成資料涵蓋滿值預覽、共用編輯器入庫、配裝及備份。正式遊戲數值驗收待 ISSUE-021 解除。

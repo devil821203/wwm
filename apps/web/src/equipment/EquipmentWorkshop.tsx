@@ -17,7 +17,7 @@ export default function EquipmentWorkshop({
 }) {
   const [version, setVersion] = useState(''),
     [definition, setDefinition] = useState(''),
-    [level, setLevel] = useState(''),
+    [level, setLevel] = useState('100'),
     [stage, setStage] = useState('');
   const [mode, setMode] = useState<GenerationOptions['mode']>('TARGET_AFFIX');
   const [valueMode, setValueMode] =
@@ -59,7 +59,12 @@ export default function EquipmentWorkshop({
           clear();
           setVersion(e.target.value);
           setDefinition('');
-          setLevel('');
+          const nextRelease = releases.find(
+            (entry) => entry.version.id === e.target.value,
+          );
+          setLevel(
+            nextRelease?.version.availableLevels.includes(100) ? '100' : '',
+          );
           setStage('');
           setSelected([]);
           setSourceId('');

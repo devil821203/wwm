@@ -11,6 +11,27 @@ describe('S12 equipment workshop', () => {
     expect(screen.getByText(/沒有版本化裝備規則/)).toBeVisible();
     expect(screen.getByRole('button', { name: '預覽生成候選' })).toBeDisabled();
   });
+  it('defaults to level 100 only when the selected release supports it', async () => {
+    const user = userEvent.setup();
+    const { release } = generationFixture();
+    const level100 = structuredClone(release);
+    level100.version.id = 'synthetic-level-100';
+    level100.version.levelCap = 100;
+    level100.version.availableLevels.push(100);
+    render(
+      <EquipmentWorkshop
+        releases={[release, level100]}
+        equipment={[]}
+        onOpen={() => {}}
+      />,
+    );
+    const version = screen.getByLabelText('生成資料版本');
+    const level = screen.getByLabelText('使用角色等級');
+    await user.selectOptions(version, level100.version.id);
+    expect(level).toHaveValue('100');
+    await user.selectOptions(version, release.version.id);
+    expect(level).toHaveValue('');
+  });
   it('previews chengyin estimates, opens shared editor and clears stale output', async () => {
     const user = userEvent.setup(),
       f = generationFixture(),

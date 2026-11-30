@@ -21,11 +21,18 @@ describe('S12 synthetic equipment generation', () => {
   });
   it('enumerates only legal combinations and never asserts a DPS optimum', () => {
     const f = generationFixture();
+    f.level = 100;
+    f.release.version.levelCap = 100;
+    f.release.version.availableLevels.push(100);
+    f.release.equipment[0].requiredLevel = 100;
     f.mode = 'PERFECT_LEGAL';
+    f.valueMode = 'CHENG_YIN';
     f.release.equipment[0].legality!.exclusionGroups = [
       ['synthetic-affix', 'second-affix'],
     ];
     const r = generateIdealGear(f);
+    expect(r.status).toBe('READY');
+    expect(r.candidates.every((item) => !item.isChengYin)).toBe(true);
     expect(r.candidates.map((e) => e.affixes.map((a) => a.affixId))).toEqual([
       ['synthetic-affix'],
       ['second-affix'],

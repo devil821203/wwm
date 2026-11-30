@@ -231,3 +231,8 @@ Windows、Node 22.14.0、pnpm 10.6.5：format:check、lint、typecheck、test、
 2026-11-30：鳴金·虹試算改為配置與人物面板。外部按階級、品質、當前武器與心法產生候選小計；玩家讀取所選配置的面板，具版本資料時沿用屬性合成。兩路各用自身來源，試算頁不觸發傷害。Windows Node 22.14.0、pnpm 10.6.5：Prettier 處理受影響檔案、Web Vitest 2 項、typecheck、build、受影響 ESLint、桌面與手機 Chromium E2E 共 4 項通過。建置有產物大小及既有套件警告。日誌 management/tests/logs/splendor-panel-2026-11-30/。本輪面板預覽驗收完成，完整屬性規則仍見 ISSUE-020。
 
 2026-11-30：將本機鳴金·虹變更整合至 dev 的 1f1f7a4；三份管理文件保留雙方紀錄。模板 node:test 3 項、鳴金·虹預覽 Vitest 2 項通過。
+
+## 2026-11-30 100 等滿值裝備生成準備
+
+- 工坊在資料版本支援時預選角色 100 等，修正當階滿值生成帶入承音狀態的情況。
+- 記錄正式 100 階裝備規則的來源與驗收阻塞（ISSUE-021）。

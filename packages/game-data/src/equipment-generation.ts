@@ -64,6 +64,7 @@ export function generateIdealGear(input: GenerationRequest) {
   }
   const o = parsed.data,
     release = data.data;
+  const valueMode = o.mode === 'PERFECT_LEGAL' ? 'MAX' : o.valueMode;
   const def = release.equipment.find((d) => d.id === o.definitionId),
     rules = def?.legality;
   if (
@@ -261,7 +262,7 @@ export function generateIdealGear(input: GenerationRequest) {
           tierId: def.tierId,
           quality: def.quality,
           tuningStage: o.tuningStage,
-          isChengYin: o.valueMode === 'CHENG_YIN',
+          isChengYin: valueMode === 'CHENG_YIN',
           creationMethod: 'GENERATED',
           evidenceIds: [o.idPrefix + '-scenario'],
           baseStats: [],
@@ -286,7 +287,7 @@ export function generateIdealGear(input: GenerationRequest) {
       note: result.note,
     };
     if (
-      o.valueMode === 'CHENG_YIN' &&
+      valueMode === 'CHENG_YIN' &&
       (!template.base || o.mutableAffixIds.length)
     )
       item.isChengYin = true;
@@ -305,10 +306,10 @@ export function generateIdealGear(input: GenerationRequest) {
       }
       return {
         affixId: id,
-        valueMode: o.mode === 'PERFECT_LEGAL' ? 'MAX' : o.valueMode,
+        valueMode,
         maxOnChengYinConfirmed: true,
         current:
-          value !== null && o.valueMode === 'MANUAL'
+          value !== null && valueMode === 'MANUAL'
             ? selected(value)
             : unknown(),
         effective: unknown(),
