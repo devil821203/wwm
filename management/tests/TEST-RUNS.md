@@ -546,3 +546,6 @@ Windows、Node 22.14.0、pnpm 10.6.5。受影響四個程式檔的 ESLint、`pnp
 ## 2026-12-01 100 階滿值截圖資料驗證
 
 Windows PowerShell `ConvertFrom-Json` 逐項核對 8 個名稱、數值、單位、9 處截圖列號、100 階及待審核狀態，全部通過。`pnpm.cmd exec prettier --check data/staging/level-100-affix-maxima-2026-12-01.json` 通過。結果記於本節。
+### 2026-12-01 100 等詞條清單
+
+Windows PowerShell `ConvertFrom-Json` 驗證 8 個部位、16 個不重複的滿值詞條、7 個截圖對照來源、兩個僅限脛甲與腕甲的詞條及各部位無重複名稱，全部通過。`pnpm.cmd exec prettier --check data/staging/equipment-affixes/100.json` 通過。結果記於本節。

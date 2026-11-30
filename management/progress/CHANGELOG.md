@@ -240,3 +240,4 @@ Windows、Node 22.14.0、pnpm 10.6.5：format:check、lint、typecheck、test、
 ## 2026-12-01 100 階滿值截圖資料
 
 - 新增 8 個滿值詞條的 staging JSON，保留兩張截圖的 9 個逐列引用。
+- 新增 `data/staging/equipment-affixes/100.json`，按等級保存共用滿值與八部位詞條清單。

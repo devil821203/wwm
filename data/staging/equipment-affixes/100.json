@@ -1,0 +1,100 @@
+{
+  "equipmentLevel": 100,
+  "publication": "DRAFT_REVIEW",
+  "gameBuild": null,
+  "tuningStage": null,
+  "maximumVariesBySlot": false,
+  "maximumVariesByQuality": false,
+  "sources": {
+    "screenshots": "../level-100-affix-maxima-2026-12-01.json",
+    "slotObservations": "../../../equiement-recognition.md",
+    "userRulesConfirmedOn": "2026-12-01"
+  },
+  "maxima": [
+    {
+      "affixes": ["會意率"],
+      "value": 5.2,
+      "unit": "%",
+      "screenshotAffix": "會意率"
+    },
+    {
+      "affixes": ["最大外功攻擊"],
+      "value": 90.6,
+      "unit": null,
+      "screenshotAffix": "最大外功攻擊"
+    },
+    {
+      "affixes": ["外功防禦"],
+      "value": 45.4,
+      "unit": null,
+      "screenshotAffix": "外功防禦"
+    },
+    {
+      "affixes": ["精準率"],
+      "value": 9.4,
+      "unit": "%",
+      "screenshotAffix": "精準率"
+    },
+    {
+      "affixes": ["勁", "御", "敏", "勢", "體"],
+      "value": 57.4,
+      "unit": null,
+      "screenshotAffix": "勁"
+    },
+    {
+      "affixes": [
+        "最大破竹攻擊",
+        "最大鳴金攻擊",
+        "最大牽絲攻擊",
+        "最大裂石攻擊",
+        "最大無相攻擊"
+      ],
+      "value": 51.4,
+      "unit": null,
+      "screenshotAffix": "最大破竹攻擊"
+    },
+    {
+      "affixes": ["對玩家單位增效", "對首領單位增傷"],
+      "value": 3.8,
+      "unit": "%",
+      "screenshotAffix": "對玩家單位增效"
+    }
+  ],
+  "slotListsComplete": false,
+  "slotListBasis": "依既有各部位截圖轉寫（96 階或 100 階）及本輪使用者指定的部位限制整理；從 96 階觀察到的詞條在 100 階仍待核對。清單的詞條未列於 maxima 時，其滿值未知。",
+  "affixesBySlot": {
+    "sword": ["最大外功攻擊", "劍武學增傷", "勢", "會意率", "外功穿透"],
+    "spear": ["最大外功攻擊", "會心率", "最大無相攻擊", "勢", "外功穿透"],
+    "ring": ["最大外功攻擊", "勁", "最大鳴金攻擊", "全武學增效", "外功穿透"],
+    "pendant": ["最大外功攻擊", "全武學增效", "勁", "最大鳴金攻擊", "外功穿透"],
+    "head": [
+      "會意率",
+      "勢",
+      "最大外功攻擊",
+      "最大鳴金攻擊",
+      "無名劍法・蓄力技增傷"
+    ],
+    "chest": ["會意率", "勢", "勁", "精準率", "無名劍法・蓄力技增傷"],
+    "legs": [
+      "精準率",
+      "最大外功攻擊",
+      "對首領單位增傷",
+      "對玩家單位增效",
+      "勢",
+      "會意率",
+      "無名劍法・蓄力技增傷"
+    ],
+    "wrist": [
+      "會意率",
+      "最大鳴金攻擊",
+      "對首領單位增傷",
+      "對玩家單位增效",
+      "勁",
+      "無名劍法・蓄力技增傷"
+    ]
+  },
+  "slotRestrictions": {
+    "對首領單位增傷": ["legs", "wrist"],
+    "對玩家單位增效": ["legs", "wrist"]
+  }
+}
