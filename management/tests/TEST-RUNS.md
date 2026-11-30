@@ -543,3 +543,6 @@ Windows，Node 22.14.0、pnpm 10.6.5、Playwright 1.65.1 Chromium。依鎖檔安
 Windows、Node 22.14.0、pnpm 10.6.5。受影響四個程式檔的 ESLint、`pnpm.cmd typecheck`、`pnpm.cmd build` 通過。`pnpm.cmd test` 通過 360 項（176／48／40／9／87）。更新 100 等合成樣本後，定向重跑生成器 9 項與工坊 3 項，全部通過。
 
 `pnpm.cmd exec playwright test tests/e2e/generation.spec.ts tests/e2e/equipment.spec.ts --workers=2 --reporter=list --output=test-results/level-100` 通過桌面及手機 Chromium 共 10 項（42.8 秒）。輸出位置 `test-results/level-100/`，摘要記錄於本節。合成資料涵蓋滿值預覽、共用編輯器入庫、配裝及備份。正式遊戲數值驗收待 ISSUE-021 解除。
+## 2026-12-01 100 階滿值截圖資料驗證
+
+Windows PowerShell `ConvertFrom-Json` 逐項核對 8 個名稱、數值、單位、9 處截圖列號、100 階及待審核狀態，全部通過。`pnpm.cmd exec prettier --check data/staging/level-100-affix-maxima-2026-12-01.json` 通過。結果記於本節。

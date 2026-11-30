@@ -1,0 +1,69 @@
+{
+  "publication": "DRAFT_REVIEW",
+  "source": {
+    "kind": "USER_SCREENSHOTS",
+    "providedOn": "2026-12-01",
+    "description": "使用者提供的兩張 100 等裝備滿值截圖，依訊息中的出現順序編號",
+    "interpretation": "滿值由使用者確認，轉寫保留遊戲畫面顯示精度"
+  },
+  "scope": {
+    "equipmentTier": 100,
+    "gameBuild": null,
+    "equipmentSlot": null,
+    "quality": null,
+    "tuningStage": null
+  },
+  "affixMaxima": [
+    {
+      "name": "會意率",
+      "value": 5.2,
+      "unit": "%",
+      "evidence": [{ "image": 1, "row": 1 }]
+    },
+    {
+      "name": "最大外功攻擊",
+      "value": 90.6,
+      "unit": null,
+      "evidence": [
+        { "image": 1, "row": 2 },
+        { "image": 2, "row": 4 }
+      ]
+    },
+    {
+      "name": "外功防禦",
+      "value": 45.4,
+      "unit": null,
+      "evidence": [{ "image": 1, "row": 3 }]
+    },
+    {
+      "name": "精準率",
+      "value": 9.4,
+      "unit": "%",
+      "evidence": [{ "image": 1, "row": 4 }]
+    },
+    {
+      "name": "勁",
+      "value": 57.4,
+      "unit": null,
+      "evidence": [{ "image": 1, "row": 5 }]
+    },
+    {
+      "name": "對玩家單位增效",
+      "value": 3.8,
+      "unit": "%",
+      "evidence": [{ "image": 2, "row": 1 }]
+    },
+    {
+      "name": "御",
+      "value": 57.4,
+      "unit": null,
+      "evidence": [{ "image": 2, "row": 2 }]
+    },
+    {
+      "name": "最大破竹攻擊",
+      "value": 51.4,
+      "unit": null,
+      "evidence": [{ "image": 2, "row": 3 }]
+    }
+  ]
+}
