@@ -705,6 +705,22 @@ input[type='range'] {
   margin-top: 20px;
 }
 .preview-result h2,
+.splendor-comparison-scroll {
+  overflow-x: auto;
+}
+
+.splendor-comparison-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.splendor-comparison-scroll :is(th, td) {
+  padding: 0.5rem;
+  border-bottom: 1px solid currentColor;
+  text-align: left;
+  vertical-align: top;
+}
+
 .splendor-preview h2 {
   font-size: 1.2rem;
   margin: 0;

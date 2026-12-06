@@ -17,6 +17,7 @@ test('鳴金·虹試算顯示所選配置', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: '鳴金·虹試算' }),
   ).toBeVisible();
+  await page.getByLabel('配置來源').selectOption('player');
   await page
     .getByLabel('選擇鳴金·虹配置')
     .selectOption({ label: '試算角色 · 預設配置' });
@@ -30,6 +31,27 @@ test('鳴金·虹試算顯示所選配置', async ({ page }) => {
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test('預設並排顯示兩套裝備與可比較的面板欄位', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '鳴金·虹試算' }).click();
+  const gear = page.getByRole('table', { name: '八部位配裝' });
+  await expect(gear.getByRole('row')).toHaveCount(9);
+  await expect(gear.getByRole('row', { name: /^腿 / })).toContainText(
+    '對首領增傷、會意率',
+  );
+  await gear.getByText('驚沙含光').click();
+  await expect(gear.getByText('[轉]最大外功攻擊 85.2')).toBeVisible();
+  const attack = page
+    .getByRole('table', { name: '理論配裝與 11 月 19 日實拍面板' })
+    .getByRole('row', { name: /^外功攻擊 / });
+  await expect(attack).toContainText('未知');
+  await expect(attack).toContainText('1184～3685');
+  await expect(attack).toContainText('待比較');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
 test('外部參考依所選條件生成面板', async ({ page }) => {

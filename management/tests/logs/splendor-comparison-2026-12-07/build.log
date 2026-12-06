@@ -1,0 +1,68 @@
+
+> wwm-dps-workspace@0.1.0 build G:\git\wwm
+> pnpm -r build
+
+Scope: 5 of 6 workspace projects
+packages/game-data build$ tsc -p tsconfig.build.json
+packages/game-data build: Done
+packages/stat-engine build$ tsc -p tsconfig.build.json
+packages/stat-engine build: Done
+packages/combat-engine build$ tsc -p tsconfig.build.json
+packages/combat-engine build: Done
+packages/optimizer build$ tsc -p tsconfig.build.json
+packages/optimizer build: Done
+apps/web build$ tsc --noEmit && node ../../tools/prepare-ocr-assets.mjs && vite build
+apps/web build: Prepared 18 same-origin OCR assets; 25027083 bytes. No CDN required.
+apps/web build: vite v6.4.6 building for production...
+apps/web build: transforming...
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+apps/web build: "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+apps/web build: "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+apps/web build:  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+apps/web build:  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+apps/web build: "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+apps/web build: "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+apps/web build:  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+apps/web build:  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+apps/web build: "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+apps/web build: "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+apps/web build:  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+apps/web build:  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ✓ 214 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: [plugin vite:reporter] 
+apps/web build: (!) G:/git/wwm/apps/web/src/simulation/SimulationWorkspace.tsx is dynamically imported by G:/git/wwm/apps/web/src/App.tsx but also statically imported by G:/git/wwm/apps/web/src/player/ConfigurationSummary.tsx, dynamic import will not move module into another chunk.
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                  0.65 kB │ gzip:   0.46 kB
+apps/web build: dist/assets/simulation.worker-B6DU_I9p.js      160.62 kB
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: dist/assets/optimization.worker-DvtMaXGO.js    168.08 kB
+apps/web build: dist/assets/index-D_fjvHcZ.css                  12.40 kB │ gzip:   3.69 kB
+apps/web build: dist/assets/damage-Co_lYVuq.js                   5.95 kB │ gzip:   2.75 kB
+apps/web build: dist/assets/DamageWorkspace-B4Xfz2aU.js          6.70 kB │ gzip:   2.85 kB
+apps/web build: dist/assets/dist-CwTsA8Gv.js                    10.22 kB │ gzip:   4.73 kB
+apps/web build: dist/assets/OptimizationWorkspace-CKH2Mmj3.js   10.23 kB │ gzip:   4.19 kB
+apps/web build: dist/assets/OcrPanel-v3OmeM4_.js                10.62 kB │ gzip:   4.38 kB
+apps/web build: dist/assets/RotationWorkspace-D7IYowRn.js       11.45 kB │ gzip:   4.31 kB
+apps/web build: dist/assets/engine-C4a38xGN.js                  11.87 kB │ gzip:   4.99 kB
+apps/web build: dist/assets/MeasurementWorkspace-B6G3fcyD.js    14.49 kB │ gzip:   5.60 kB
+apps/web build: dist/assets/index-C6xHUsg2.js                   15.83 kB │ gzip:   6.83 kB
+apps/web build: dist/assets/EquipmentWorkspace-BGOUe4Vd.js      39.72 kB │ gzip:  13.69 kB
+apps/web build: dist/assets/index-CMbmTxPM.js                  556.96 kB │ gzip: 168.75 kB
+apps/web build: dist/assets/SplendorPreview-DDPASxh_.js        712.86 kB │ gzip:  27.20 kB
+apps/web build: ✓ built in 2.52s
+apps/web build: Done

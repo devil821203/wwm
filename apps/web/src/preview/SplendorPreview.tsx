@@ -3,10 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { aggregateStats } from '@wwm/stat-engine';
 import { playerRepository } from '../player/database';
 import { SplendorReferencePanel } from './SplendorReferencePanel';
+import { SplendorScenarioComparison } from './SplendorScenarioComparison';
 
 export default function SplendorPreview() {
   const [buildId, setBuildId] = useState('');
-  const [source, setSource] = useState('player');
+  const [source, setSource] = useState('comparison');
   const loaded = useLiveQuery(async () => {
     try {
       return { archive: await playerRepository.snapshot(), error: '' };
@@ -67,10 +68,12 @@ export default function SplendorPreview() {
           value={source}
           onChange={(event) => setSource(event.target.value)}
         >
+          <option value="comparison">裝備情境對照</option>
           <option value="player">玩家配置</option>
           <option value="external">外部參考</option>
         </select>
       </label>
+      {source === 'comparison' && <SplendorScenarioComparison />}
       {source === 'external' && <SplendorReferencePanel />}
       {source === 'player' && loaded?.error && (
         <p role="alert">{loaded.error}</p>

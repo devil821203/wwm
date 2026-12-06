@@ -38,6 +38,7 @@ describe('鳴金·虹試算配置', () => {
     });
     const user = userEvent.setup();
     render(<SplendorPreview />);
+    await user.selectOptions(screen.getByLabelText('配置來源'), 'player');
     const select = await screen.findByLabelText('選擇鳴金·虹配置');
     await screen.findByRole('option', { name: '測試角色 · 甲配置' });
     await user.selectOptions(select, first.id);

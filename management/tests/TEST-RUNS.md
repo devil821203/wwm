@@ -549,3 +549,8 @@ Windows PowerShell `ConvertFrom-Json` 逐項核對 8 個名稱、數值、單位
 ### 2026-12-01 100 等詞條清單
 
 Windows PowerShell `ConvertFrom-Json` 驗證 8 個部位、16 個不重複的滿值詞條、7 個截圖對照來源、兩個僅限脛甲與腕甲的詞條及各部位無重複名稱，全部通過。`pnpm.cmd exec prettier --check data/staging/equipment-affixes/100.json` 通過。結果記於本節。
+
+
+## 2026-12-07 鳴金·虹裝備情境與面板對照
+
+Windows，Node 22.14.0／pnpm 10.6.5。Prettier 格式化受影響檔案。首次 lint 發現全形空白，修正後 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build` 通過；建置有既有產物大小與套件警告。定向 `pnpm.cmd --filter @wwm/web exec vitest run src/preview/SplendorPreview.test.tsx` 2 項通過。`pnpm.cmd exec playwright test tests/e2e/splendor-preview.spec.ts --workers=2 --reporter=list` 最終桌面及手機 Chromium 6 項通過；涵蓋八部位預設對照、實裝詞綴、未知差值及既有配置入口。建置及 E2E 日誌在 management/tests/logs/splendor-comparison-2026-12-07/。110 階理論面板數值驗收待 ISSUE-020 的資料齊備。
