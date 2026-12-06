@@ -554,3 +554,7 @@ Windows PowerShell `ConvertFrom-Json` 驗證 8 個部位、16 個不重複的滿
 ## 2026-12-07 鳴金·虹裝備情境與面板對照
 
 Windows，Node 22.14.0／pnpm 10.6.5。Prettier 格式化受影響檔案。首次 lint 發現全形空白，修正後 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build` 通過；建置有既有產物大小與套件警告。定向 `pnpm.cmd --filter @wwm/web exec vitest run src/preview/SplendorPreview.test.tsx` 2 項通過。`pnpm.cmd exec playwright test tests/e2e/splendor-preview.spec.ts --workers=2 --reporter=list` 最終桌面及手機 Chromium 6 項通過；涵蓋八部位預設對照、實裝詞綴、未知差值及既有配置入口。建置及 E2E 日誌在 management/tests/logs/splendor-comparison-2026-12-07/。110 階理論面板數值驗收待 ISSUE-020 的資料齊備。
+
+### 100 階理論玉斗配裝回歸
+
+Windows、Node 22.14.0、pnpm 10.6.5。受影響兩檔 Prettier 格式化完成，`pnpm.cmd lint` 與 `pnpm.cmd build` 通過，建置包含 Web TypeScript 檢查。`pnpm.cmd exec playwright test tests/e2e/splendor-preview.spec.ts --workers=2 --reporter=list` 通過 6 項（3.1 秒），覆蓋 100 階表頭、同階滿值、每部位選項切換、實拍面板及既有配置。實際輸出見本輪終端與 Playwright 結果目錄 test-results/。

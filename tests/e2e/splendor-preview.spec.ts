@@ -38,9 +38,19 @@ test('預設並排顯示兩套裝備與可比較的面板欄位', async ({ page 
   await page.getByRole('button', { name: '鳴金·虹試算' }).click();
   const gear = page.getByRole('table', { name: '八部位配裝' });
   await expect(gear.getByRole('row')).toHaveCount(9);
-  await expect(gear.getByRole('row', { name: /^腿 / })).toContainText(
-    '對首領增傷、會意率',
-  );
+  await expect(
+    gear.getByRole('columnheader', { name: '100 階理論配裝' }),
+  ).toBeVisible();
+  const legs = gear.getByRole('row', { name: /^腿 / });
+  await expect(legs).toContainText('對首領單位增傷 3.8%（待審核）');
+  await expect(legs).toContainText('會意率 5.2%（待審核）');
+  const choice = legs.getByRole('combobox');
+  await expect(choice).toHaveValue('勁');
+  await choice.selectOption('最大鳴金攻擊');
+  await expect(choice).toHaveValue('最大鳴金攻擊');
+  await expect(
+    choice.getByRole('option', { name: '最大鳴金攻擊 51.4（待審核）' }),
+  ).toHaveCount(1);
   await gear.getByText('驚沙含光').click();
   await expect(gear.getByText('[轉]最大外功攻擊 85.2')).toBeVisible();
   const attack = page

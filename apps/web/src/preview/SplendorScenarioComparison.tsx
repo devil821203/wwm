@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import level100 from '../../../../data/staging/equipment-affixes/100.json';
 import actual from '../../../../data/staging/splendor-templates/player-equipment.json';
 
 const theory = [
@@ -7,9 +9,16 @@ const theory = [
   ['佩', '最大外功攻擊', '全武學增效', '勢'],
   ['頭', '會意率', '會意率', '勢'],
   ['胸', '會意率', '會意率', '勢'],
-  ['手', '勁', '對首領增傷', '勢'],
-  ['腿', '勁', '對首領增傷', '會意率'],
+  ['手', '勁', '對首領單位增傷', '勢'],
+  ['腿', '勁', '對首領單位增傷', '會意率'],
 ];
+
+function tuningLabel(affix: string) {
+  const maximum = level100.maxima.find((rule) => rule.affixes.includes(affix));
+  return maximum
+    ? `${affix} ${maximum.value}${maximum.unit ?? ''}（待審核）`
+    : `${affix}（滿值未知）`;
+}
 
 const screenshotPanel = [
   ['體', '187'],
@@ -50,15 +59,18 @@ const screenshotPanel = [
 ];
 
 export function SplendorScenarioComparison() {
+  const [choices, setChoices] = useState<Record<string, string>>({});
   return (
     <section className="panel" aria-label="裝備情境與面板對照">
       <h2>裝備情境</h2>
       <p>
-        理論配裝採用你提供的 110 階詞綴圖，劍、槍、環、佩預設玉斗四件。 實裝取自
-        11 月 19 日同批截圖，玉斗 3/4、撼天 1/4、易相 4/4。
+        理論配裝以 100
+        階生成，沿用你提供的詞綴配置，劍、槍、環、佩預設玉斗四件。實裝取自 11 月
+        19 日同批截圖，玉斗 3/4、撼天 1/4、易相 4/4。
       </p>
       <p>
-        每件的「勁／鳴金」保留兩種候選。圖上標題另列「5
+        調律使用 100
+        階待審核滿值，胚子數值待核。每件預設勁，可改選最大鳴金攻擊。圖上標題另列「5
         神力」，逐件表未標部位，配置歸屬待確認。
       </p>
       <div className="splendor-comparison-scroll">
@@ -67,7 +79,7 @@ export function SplendorScenarioComparison() {
           <thead>
             <tr>
               <th scope="col">部位</th>
-              <th scope="col">110 階理論配裝</th>
+              <th scope="col">100 階理論配裝</th>
               <th scope="col">96／100 階實際配裝</th>
             </tr>
           </thead>
@@ -80,10 +92,30 @@ export function SplendorScenarioComparison() {
                 <tr key={slot}>
                   <th scope="row">{slot}</th>
                   <td>
-                    <div>胚子 {initial}</div>
-                    <div>
-                      調律 最大外功攻擊、勁／最大鳴金攻擊、{special}、{last}
-                    </div>
+                    <div>胚子 {initial}（數值未知）</div>
+                    <ul aria-label={`${slot}的調律詞綴`}>
+                      <li>{tuningLabel('最大外功攻擊')}</li>
+                      <li>
+                        <select
+                          aria-label={`${slot}的勁或鳴金調律`}
+                          value={choices[slot] ?? '勁'}
+                          onChange={(event) => {
+                            const affix = event.target.value;
+                            setChoices((previous) => ({
+                              ...previous,
+                              [slot]: affix,
+                            }));
+                          }}
+                        >
+                          <option value="勁">{tuningLabel('勁')}</option>
+                          <option value="最大鳴金攻擊">
+                            {tuningLabel('最大鳴金攻擊')}
+                          </option>
+                        </select>
+                      </li>
+                      <li>{tuningLabel(special)}</li>
+                      <li>{tuningLabel(last)}</li>
+                    </ul>
                   </td>
                   <td>
                     {item && (
@@ -108,8 +140,8 @@ export function SplendorScenarioComparison() {
       </div>
       <h2>人物面板差異</h2>
       <p>
-        理論欄待補 110
-        階裝備基礎值、胚子與調律滿值、套裝效果，以及同條件的角色基值和換算規則。差值以理論值減實拍值計算，資料不足時顯示待比較。
+        理論欄待補同版本的 100
+        階裝備基礎值、胚子數值、缺少的調律滿值、套裝效果、角色基值與換算規則。資料不足時顯示待比較。
       </p>
       <div className="splendor-comparison-scroll">
         <table>
