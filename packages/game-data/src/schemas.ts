@@ -480,6 +480,8 @@ export const EquipmentInstanceSchema = z
     gameVersionId: IdSchema.nullable(),
     name: z.string().trim().min(1).max(100).optional(),
     equipmentLevel: Level.optional(),
+    affixLayout: z.literal('FIXED_RANDOM_TUNED').optional(),
+    setId: IdSchema.optional(),
     createdAt: Timestamp.optional(),
     updatedAt: Timestamp.optional(),
     imageIds: z.array(IdSchema).optional(),
@@ -532,9 +534,15 @@ export const EquipmentInstanceSchema = z
     }),
   })
   .superRefine((item, ctx) => {
+    if (item.affixLayout && item.affixes.length !== 6)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['affixes'],
+        message: 'Expected one fixed, four random and one tuned affix',
+      });
     const seen = new Set<string>();
     item.affixes.forEach((affix, i) => {
-      if (seen.has(affix.affixId))
+      if (!item.affixLayout && seen.has(affix.affixId))
         ctx.addIssue({
           code: 'custom',
           path: ['affixes', i, 'affixId'],

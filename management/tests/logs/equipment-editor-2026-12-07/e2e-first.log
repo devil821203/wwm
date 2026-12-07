@@ -1,0 +1,117 @@
+
+Running 12 tests using 2 workers
+
+pnpm.cmd : (node:23296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+位於 線路:10 字元:1
++ pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts test ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:23296) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:3:1 › 生成六詞綴裝備並從資料庫加入配置 (1.8s)
+  ok  2 [desktop-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.2s)
+  ok  3 [desktop-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (1.9s)
+  ok  4 [desktop-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.8s)
+  ok  6 [desktop-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.6s)
+(node:3512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:3:1 › 生成六詞綴裝備並從資料庫加入配置 (2.2s)
+  x   5 [desktop-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (7.0s)
+(node:19264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 [mobile-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.9s)
+  ok 10 [mobile-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (2.1s)
+  ok  9 [mobile-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.4s)
+  ok 11 [mobile-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.6s)
+  x  12 [mobile-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (6.5s)
+
+
+  1) [desktop-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 ────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "裝備已儲存，已通過版本規則驗證。"
+    Received: "裝備已儲存，尚未完成合法值驗證。"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - locator resolved to <div role="status" aria-live="polite"></div>
+        - unexpected value ""
+        13 × locator resolved to <div role="status" aria-live="polite">裝備已儲存，尚未完成合法值驗證。</div>
+           - unexpected value "裝備已儲存，尚未完成合法值驗證。"
+
+
+      125 |     .click();
+      126 |   await page.getByRole('button', { name: '確認並儲存裝備' }).click();
+    > 127 |   await expect(page.getByRole('status')).toHaveText(
+          |                                          ^
+      128 |     '裝備已儲存，已通過版本規則驗證。',
+      129 |   );
+      130 |   await page.getByLabel('生成方式').selectOption('MODIFY_OWNED');
+        at G:\git\wwm\tests\e2e\generation.spec.ts:127:42
+
+    Error Context: test-results\generation-承音推估與僅明確資料、隨機seed及微調原件保留-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\generation-承音推估與僅明確資料、隨機seed及微調原件保留-desktop-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\generation-承音推估與僅明確資料、隨機seed及微調原件保留-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 ─────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "裝備已儲存，已通過版本規則驗證。"
+    Received: "裝備已儲存，尚未完成合法值驗證。"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - locator resolved to <div role="status" aria-live="polite"></div>
+        - unexpected value ""
+        13 × locator resolved to <div role="status" aria-live="polite">裝備已儲存，尚未完成合法值驗證。</div>
+           - unexpected value "裝備已儲存，尚未完成合法值驗證。"
+
+
+      125 |     .click();
+      126 |   await page.getByRole('button', { name: '確認並儲存裝備' }).click();
+    > 127 |   await expect(page.getByRole('status')).toHaveText(
+          |                                          ^
+      128 |     '裝備已儲存，已通過版本規則驗證。',
+      129 |   );
+      130 |   await page.getByLabel('生成方式').selectOption('MODIFY_OWNED');
+        at G:\git\wwm\tests\e2e\generation.spec.ts:127:42
+
+    Error Context: test-results\generation-承音推估與僅明確資料、隨機seed及微調原件保留-mobile-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\generation-承音推估與僅明確資料、隨機seed及微調原件保留-mobile-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\generation-承音推估與僅明確資料、隨機seed及微調原件保留-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 ─────────────
+    [mobile-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 ──────────────
+  10 passed (24.2s)

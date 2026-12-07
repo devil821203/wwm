@@ -84,7 +84,7 @@ export function rowsFrom(
           originalConfirmed: confirmed,
         };
       })
-    : item.affixes.map((affix) => {
+    : item.affixes.map((affix, index) => {
         const label =
           affix.observation?.rawName ??
           release?.affixes.find((def) => def.id === affix.affixId)?.name ??
@@ -95,7 +95,7 @@ export function rowsFrom(
           '';
         const confirmed = affix.current.status === 'MANUAL_CONFIRMED';
         return {
-          key: affix.affixId,
+          key: affix.affixId + '-' + index,
           id: affix.affixId,
           label,
           text,
@@ -154,6 +154,8 @@ export function applyManualRows(
   const sameContext =
     item.definitionId === original.definitionId &&
     item.slotId === original.slotId &&
+    item.setId === original.setId &&
+    (!item.affixLayout || item.equipmentLevel === original.equipmentLevel) &&
     item.gameVersionId === original.gameVersionId &&
     item.tierId === original.tierId &&
     item.quality === original.quality &&
@@ -184,9 +186,13 @@ export function applyManualRows(
     value: candidateNumber(row),
     manuallyConfirmed: row.confirmed && candidateNumber(row) !== null,
   }));
-  item.affixes = affixRows.map((row) => {
+  item.affixes = affixRows.map((row, index) => {
     check(row);
-    const previous = original.affixes.find((affix) => affix.affixId === row.id);
+    const previous = item.affixLayout
+      ? original.affixes[index]?.affixId === row.id
+        ? original.affixes[index]
+        : undefined
+      : original.affixes.find((affix) => affix.affixId === row.id);
     const current = rowValue(row, item.gameVersionId, origin);
     const unchanged =
       sameContext &&

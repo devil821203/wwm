@@ -21,6 +21,31 @@ import {
   type ManualRow,
 } from './editor-model';
 import { readEquipmentImage } from './image-input';
+import level100 from '../../../../data/staging/equipment-affixes/100.json';
+
+const equipmentSlots = [
+  ['sword', '劍'],
+  ['spear', '槍'],
+  ['ring', '環'],
+  ['pendant', '佩'],
+  ['head', '頭盔'],
+  ['chest', '胸甲'],
+  ['wrist', '腕甲'],
+  ['legs', '脛甲'],
+];
+const affixPositions = [
+  '固定詞',
+  '隨機詞 1',
+  '隨機詞 2',
+  '隨機詞 3',
+  '隨機詞 4',
+  '定音詞',
+];
+const provisionalSets = [
+  { id: 'yudou', name: '玉斗' },
+  { id: 'hantian', name: '撼天' },
+  { id: 'yixiang', name: '易相' },
+];
 
 const OcrPanel = lazy(() => import('./ocr/OcrPanel'));
 const failureMessage = (error: unknown) =>
@@ -93,6 +118,24 @@ export default function EquipmentWorkspace({
         先輸入你看見的內容，未知欄位可以留白。原圖與數值並排校對，逐欄確認再保存。
       </p>
       <div className="toolbar">
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() =>
+            open(
+              {
+                ...emptyEquipment(),
+                name: '新裝備',
+                creationMethod: 'GENERATED',
+                affixLayout: 'FIXED_RANDOM_TUNED',
+              },
+              [],
+              false,
+            )
+          }
+        >
+          生成裝備
+        </button>
         <button
           className="secondary-button"
           disabled={busy}
@@ -370,9 +413,11 @@ function EquipmentEditor({
   const [baseRows, setBaseRows] = useState(() =>
     rowsFrom(item, 'base', originalRelease),
   );
-  const [affixRows, setAffixRows] = useState(() =>
-    rowsFrom(item, 'affix', originalRelease),
-  );
+  const initialAffixes = () =>
+    item.affixLayout && !item.affixes.length
+      ? affixPositions.map(() => newRow())
+      : rowsFrom(item, 'affix', originalRelease);
+  const [affixRows, setAffixRows] = useState(initialAffixes);
   const [images, setImages] = useState(savedImages);
   const [persist, setPersist] = useState(savedImages.length > 0);
   const [error, setError] = useState('');
@@ -382,11 +427,72 @@ function EquipmentEditor({
   const release = releases.find(
     (entry) => entry.version.id === draft.gameVersionId,
   );
+  const structured = Boolean(draft.affixLayout);
+  const definitions =
+    release?.equipment.filter(
+      (entry) =>
+        entry.requiredLevel === draft.equipmentLevel &&
+        entry.slotId === draft.slotId &&
+        entry.quality === draft.quality &&
+        (!draft.setId || entry.setId === draft.setId),
+    ) ?? [];
+  const selectedDefinition =
+    definitions.find((entry) => entry.id === draft.definitionId) ??
+    (definitions.length === 1 ? definitions[0] : undefined);
+  const sets = release?.equipmentSets ?? provisionalSets;
+  const selectedSet = release?.equipmentSets?.find(
+    (entry) => entry.id === (draft.setId ?? selectedDefinition?.setId),
+  );
+  function maximumFor(row: ManualRow, index: number) {
+    const caps =
+      release?.affixCaps.filter(
+        (cap) =>
+          cap.affixId === row.id &&
+          cap.tierId === (selectedDefinition?.tierId ?? draft.tierId) &&
+          cap.quality === draft.quality &&
+          cap.tuningStage === draft.tuningStage,
+      ) ?? [];
+    const cap = caps.length === 1 ? caps[0] : undefined;
+    if (cap?.maximum.status === 'RECORDED')
+      return { value: cap.maximum.value, unit: cap.unit, provisional: false };
+    if (
+      release ||
+      draft.equipmentLevel !== level100.equipmentLevel ||
+      index < 1 ||
+      index > 4
+    )
+      return undefined;
+    const restrictions =
+      level100.slotRestrictions[
+        row.label as keyof typeof level100.slotRestrictions
+      ];
+    if (restrictions && !restrictions.includes(draft.slotId ?? ''))
+      return undefined;
+    const candidate = level100.maxima.find((rule) =>
+      rule.affixes.includes(row.label),
+    );
+    return candidate
+      ? { value: candidate.value, unit: candidate.unit, provisional: true }
+      : undefined;
+  }
   const context = (change: Partial<EquipmentInstance>) => {
     Object.keys(change).forEach((key) => touched.current.add(key));
-    setDraft((previous) => ({ ...previous, ...change }));
+    setDraft((previous) => ({
+      ...previous,
+      ...(structured ? { definitionId: undefined } : {}),
+      ...change,
+    }));
     const invalidate = (rows: ManualRow[]) =>
-      rows.map((row) => ({ ...row, original: undefined, confirmed: false }));
+      rows.map((row) => ({
+        ...row,
+        original: undefined,
+        confirmed: structured ? row.confirmed : false,
+        ...(structured &&
+        row.valueMode === 'MAX' &&
+        (release || !('setId' in change))
+          ? { text: '', valueMode: 'MANUAL' as const }
+          : {}),
+      }));
     setBaseRows(invalidate);
     setAffixRows(invalidate);
   };
@@ -401,7 +507,11 @@ function EquipmentEditor({
           (!draft.tierId || draft.tierId === def.tierId) &&
           (!draft.slotId || draft.slotId === def.slotId),
       );
-      const identified = matching?.length === 1 ? matching[0] : undefined;
+      const identified = structured
+        ? selectedDefinition
+        : matching?.length === 1
+          ? matching[0]
+          : undefined;
       const assembled = applyManualRows(
         {
           ...draft,
@@ -534,63 +644,76 @@ function EquipmentEditor({
           )}
         </div>
       )}
-      <Suspense fallback={<p>載入辨識介面…</p>}>
-        <OcrPanel
-          images={images}
-          release={release}
-          disabled={busy || reading}
-          onAdd={(candidate, kind) => {
-            const current = kind === 'base' ? baseRows : affixRows;
-            const added = addOcrCandidate(current, candidate, kind);
-            if (added.added) {
-              if (kind === 'base') setBaseRows(added.rows);
-              else setAffixRows(added.rows);
-            }
-            return added.message;
-          }}
-          onMetadata={(candidate) => {
-            const field = candidate.field;
-            if (candidate.value === null || touched.current.has(field))
-              return false;
-            const current = draft[field];
-            if (
-              field === 'name'
-                ? !!current && current !== '新裝備草稿'
-                : current !== null && current !== undefined && current !== false
-            )
-              return false;
-            const patch: Partial<EquipmentInstance> = {};
-            if (field === 'name' && typeof candidate.value === 'string')
-              patch.name = candidate.value;
-            else if (field === 'quality' && typeof candidate.value === 'string')
-              patch.quality = candidate.value;
-            else if (field === 'tierId' && typeof candidate.value === 'string')
-              patch.tierId = candidate.value;
-            else if (field === 'slotId' && typeof candidate.value === 'string')
-              patch.slotId = candidate.value;
-            else if (
-              field === 'tuningStage' &&
-              typeof candidate.value === 'number'
-            )
-              patch.tuningStage = candidate.value;
-            else if (
-              field === 'isChengYin' &&
-              typeof candidate.value === 'boolean'
-            )
-              patch.isChengYin = candidate.value;
-            else return false;
-            context(patch);
-            setDraft((previous) => ({
-              ...previous,
-              ocrMetadata: [
-                ...(previous.ocrMetadata ?? []),
-                { field, trace: candidate.trace },
-              ],
-            }));
-            return true;
-          }}
-        />
-      </Suspense>
+      {!structured && (
+        <Suspense fallback={<p>載入辨識介面…</p>}>
+          <OcrPanel
+            images={images}
+            release={release}
+            disabled={busy || reading}
+            onAdd={(candidate, kind) => {
+              const current = kind === 'base' ? baseRows : affixRows;
+              const added = addOcrCandidate(current, candidate, kind);
+              if (added.added) {
+                if (kind === 'base') setBaseRows(added.rows);
+                else setAffixRows(added.rows);
+              }
+              return added.message;
+            }}
+            onMetadata={(candidate) => {
+              const field = candidate.field;
+              if (candidate.value === null || touched.current.has(field))
+                return false;
+              const current = draft[field];
+              if (
+                field === 'name'
+                  ? !!current && current !== '新裝備草稿'
+                  : current !== null &&
+                    current !== undefined &&
+                    current !== false
+              )
+                return false;
+              const patch: Partial<EquipmentInstance> = {};
+              if (field === 'name' && typeof candidate.value === 'string')
+                patch.name = candidate.value;
+              else if (
+                field === 'quality' &&
+                typeof candidate.value === 'string'
+              )
+                patch.quality = candidate.value;
+              else if (
+                field === 'tierId' &&
+                typeof candidate.value === 'string'
+              )
+                patch.tierId = candidate.value;
+              else if (
+                field === 'slotId' &&
+                typeof candidate.value === 'string'
+              )
+                patch.slotId = candidate.value;
+              else if (
+                field === 'tuningStage' &&
+                typeof candidate.value === 'number'
+              )
+                patch.tuningStage = candidate.value;
+              else if (
+                field === 'isChengYin' &&
+                typeof candidate.value === 'boolean'
+              )
+                patch.isChengYin = candidate.value;
+              else return false;
+              context(patch);
+              setDraft((previous) => ({
+                ...previous,
+                ocrMetadata: [
+                  ...(previous.ocrMetadata ?? []),
+                  { field, trace: candidate.trace },
+                ],
+              }));
+              return true;
+            }}
+          />
+        </Suspense>
+      )}
       <label htmlFor="equipment-name">裝備名稱（玩家標籤）</label>
       <input
         id="equipment-name"
@@ -614,89 +737,233 @@ function EquipmentEditor({
         step="1"
         required
         value={draft.equipmentLevel ?? 100}
-        onChange={(event) =>
-          setDraft((previous) => ({
-            ...previous,
-            equipmentLevel: event.target.valueAsNumber,
-          }))
-        }
+        onChange={(event) => {
+          const equipmentLevel = event.target.valueAsNumber;
+          if (structured) context({ equipmentLevel, tierId: null });
+          else setDraft((previous) => ({ ...previous, equipmentLevel }));
+        }}
         disabled={busy}
       />
-      <p className="field-note">
-        裝備本身不需選擇遊戲版本；傷害計算使用角色的版本資料。
-      </p>
-      <details>
-        <summary>品質與階級等補充欄位（可留白）</summary>
-        <label htmlFor="equipment-quality">品質</label>
-        <select
-          id="equipment-quality"
-          value={draft.quality ?? ''}
-          disabled={busy}
-          onChange={(event) => context({ quality: event.target.value || null })}
-        >
-          <option value="">未知</option>
-          <option value="purple">紫裝（人工指定）</option>
-          {draft.quality && draft.quality !== 'purple' && (
-            <option value={draft.quality}>{draft.quality}</option>
+      {structured && (
+        <fieldset disabled={busy}>
+          <legend>裝備基礎屬性</legend>
+          <label htmlFor="generated-slot">裝備部位</label>
+          <select
+            id="generated-slot"
+            required
+            value={draft.slotId ?? ''}
+            onChange={(event) =>
+              context({ slotId: event.target.value || undefined, tierId: null })
+            }
+          >
+            <option value="">選擇部位</option>
+            {[
+              ...new Map([
+                ...equipmentSlots.map(([id, name]) => [id, name] as const),
+                ...(release?.equipment.map(
+                  ({ slotId }) =>
+                    [
+                      slotId,
+                      equipmentSlots.find(([id]) => id === slotId)?.[1] ??
+                        slotId,
+                    ] as const,
+                ) ?? []),
+                ...(draft.slotId &&
+                !equipmentSlots.some(([id]) => id === draft.slotId)
+                  ? [[draft.slotId, draft.slotId] as const]
+                  : []),
+              ]),
+            ].map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="generated-quality">裝備品質</label>
+          <select
+            id="generated-quality"
+            required
+            value={draft.quality ?? ''}
+            onChange={(event) =>
+              context({ quality: event.target.value || null, tierId: null })
+            }
+          >
+            <option value="">選擇品質</option>
+            {[
+              ...new Set([
+                'purple',
+                'gold',
+                ...(release?.equipment.map((entry) => entry.quality) ?? []),
+                ...(draft.quality ? [draft.quality] : []),
+              ]),
+            ].map((quality) => (
+              <option key={quality} value={quality}>
+                {quality === 'purple'
+                  ? '紫裝'
+                  : quality === 'gold'
+                    ? '金裝'
+                    : quality}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="generated-version">裝備資料版本</label>
+          <select
+            id="generated-version"
+            value={draft.gameVersionId ?? ''}
+            onChange={(event) =>
+              context({
+                gameVersionId: event.target.value || null,
+                tierId: null,
+              })
+            }
+          >
+            <option value="">未指定版本</option>
+            {releases.map((entry) => (
+              <option key={entry.version.id} value={entry.version.id}>
+                {entry.version.id}
+              </option>
+            ))}
+          </select>
+          {definitions.length > 1 && (
+            <>
+              <label htmlFor="generated-definition">同條件裝備定義</label>
+              <select
+                id="generated-definition"
+                value={selectedDefinition?.id ?? ''}
+                onChange={(event) =>
+                  context({
+                    definitionId: event.target.value || undefined,
+                    tierId: null,
+                  })
+                }
+              >
+                <option value="">選擇裝備定義</option>
+                {definitions.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
-        </select>
-        <label htmlFor="equipment-tier">階級代號（未確認可留白）</label>
-        <input
-          id="equipment-tier"
-          value={draft.tierId ?? ''}
-          onChange={(event) => context({ tierId: event.target.value || null })}
-          disabled={busy}
-          pattern="[a-z0-9][a-z0-9_-]*"
-        />
-        <label htmlFor="equipment-slot">部位代號（未確認可留白）</label>
-        <input
-          id="equipment-slot"
-          value={draft.slotId ?? ''}
-          onChange={(event) =>
-            setDraft((previous) => ({
-              ...previous,
-              slotId: remember('slotId', event.target.value || undefined),
-            }))
-          }
-          disabled={busy}
-          pattern="[a-z0-9][a-z0-9_-]*"
-        />
-        <label className="check-label">
+          {selectedDefinition?.baseStats.length ? (
+            <dl>
+              {selectedDefinition.baseStats.map(({ statId, value }) => (
+                <div key={statId}>
+                  <dt>
+                    {release?.stats.find((entry) => entry.id === statId)
+                      ?.name ?? statId}
+                  </dt>
+                  <dd>
+                    {value.value ?? '未知'} · {valueStatusLabel(value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p>基礎屬性未知，待同等級、部位與品質資料。</p>
+          )}
+          <label htmlFor="generated-stage">調律階段</label>
           <input
-            type="checkbox"
-            checked={draft.isChengYin}
-            onChange={(event) => {
-              context({ isChengYin: event.target.checked });
-              setAffixRows((rows) =>
-                rows.map((row) => ({
-                  ...row,
-                  original: undefined,
-                  confirmed: false,
-                  valueMode: event.target.checked ? 'CHENG_YIN' : 'MANUAL',
-                  maxOnChengYinConfirmed: false,
-                })),
-              );
-            }}
-            disabled={busy}
+            id="generated-stage"
+            type="number"
+            min="0"
+            step="1"
+            value={draft.tuningStage ?? ''}
+            onChange={(event) =>
+              context({
+                tuningStage:
+                  event.target.value === '' ? null : event.target.valueAsNumber,
+              })
+            }
           />
-          此裝備有承音特徵（先查實值，缺值才用適用模型）
-        </label>
-        <label htmlFor="equipment-tuning">調律階段（未知留白）</label>
-        <input
-          id="equipment-tuning"
-          type="number"
-          min="0"
-          step="1"
-          value={draft.tuningStage ?? ''}
-          onChange={(event) =>
-            context({
-              tuningStage:
-                event.target.value === '' ? null : Number(event.target.value),
-            })
-          }
-          disabled={busy}
-        />
-      </details>
+        </fieldset>
+      )}
+      {!structured && (
+        <>
+          <p className="field-note">
+            裝備本身不需選擇遊戲版本；傷害計算使用角色的版本資料。
+          </p>
+          <details>
+            <summary>品質與階級等補充欄位（可留白）</summary>
+            <label htmlFor="equipment-quality">品質</label>
+            <select
+              id="equipment-quality"
+              value={draft.quality ?? ''}
+              disabled={busy}
+              onChange={(event) =>
+                context({ quality: event.target.value || null })
+              }
+            >
+              <option value="">未知</option>
+              <option value="purple">紫裝（人工指定）</option>
+              {draft.quality && draft.quality !== 'purple' && (
+                <option value={draft.quality}>{draft.quality}</option>
+              )}
+            </select>
+            <label htmlFor="equipment-tier">階級代號（未確認可留白）</label>
+            <input
+              id="equipment-tier"
+              value={draft.tierId ?? ''}
+              onChange={(event) =>
+                context({ tierId: event.target.value || null })
+              }
+              disabled={busy}
+              pattern="[a-z0-9][a-z0-9_-]*"
+            />
+            <label htmlFor="equipment-slot">部位代號（未確認可留白）</label>
+            <input
+              id="equipment-slot"
+              value={draft.slotId ?? ''}
+              onChange={(event) =>
+                setDraft((previous) => ({
+                  ...previous,
+                  slotId: remember('slotId', event.target.value || undefined),
+                }))
+              }
+              disabled={busy}
+              pattern="[a-z0-9][a-z0-9_-]*"
+            />
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={draft.isChengYin}
+                onChange={(event) => {
+                  context({ isChengYin: event.target.checked });
+                  setAffixRows((rows) =>
+                    rows.map((row) => ({
+                      ...row,
+                      original: undefined,
+                      confirmed: false,
+                      valueMode: event.target.checked ? 'CHENG_YIN' : 'MANUAL',
+                      maxOnChengYinConfirmed: false,
+                    })),
+                  );
+                }}
+                disabled={busy}
+              />
+              此裝備有承音特徵（先查實值，缺值才用適用模型）
+            </label>
+            <label htmlFor="equipment-tuning">調律階段（未知留白）</label>
+            <input
+              id="equipment-tuning"
+              type="number"
+              min="0"
+              step="1"
+              value={draft.tuningStage ?? ''}
+              onChange={(event) =>
+                context({
+                  tuningStage:
+                    event.target.value === ''
+                      ? null
+                      : Number(event.target.value),
+                })
+              }
+              disabled={busy}
+            />
+          </details>
+        </>
+      )}
       <ManualRows
         title="基礎屬性"
         rows={baseRows}
@@ -713,28 +980,75 @@ function EquipmentEditor({
         release={release}
         kind="affix"
         chengYin={draft.isChengYin}
+        positions={structured ? affixPositions : undefined}
+        maximumFor={structured ? maximumFor : undefined}
       />
-      <EquipmentRulesPanel
-        key={JSON.stringify([draft, baseRows, affixRows])}
-        disabled={busy || reading}
-        getEquipment={() =>
-          applyManualRows(structuredClone(draft), baseRows, affixRows, item)
-        }
-        release={release}
-        onlyExplicit={draft.onlyExplicit ?? false}
-        onOnlyExplicit={(value) =>
-          setDraft((previous) => ({ ...previous, onlyExplicit: value }))
-        }
-        onMaximum={() =>
-          setAffixRows((rows) =>
-            rows.map((row) => ({
-              ...row,
-              valueMode: 'MAX',
-              maxOnChengYinConfirmed: true,
-            })),
-          )
-        }
-      />
+      {structured && (
+        <fieldset disabled={busy}>
+          <legend>套裝效果</legend>
+          <label htmlFor="generated-set">套裝</label>
+          <select
+            id="generated-set"
+            value={draft.setId ?? selectedDefinition?.setId ?? ''}
+            onChange={(event) =>
+              context({ setId: event.target.value || undefined, tierId: null })
+            }
+          >
+            <option value="">依裝備定義／未指定</option>
+            {sets.map((set) => (
+              <option key={set.id} value={set.id}>
+                {set.name}
+              </option>
+            ))}
+            {draft.setId && !sets.some((set) => set.id === draft.setId) && (
+              <option value={draft.setId}>{draft.setId}</option>
+            )}
+          </select>
+          {selectedSet?.verified ? (
+            <ul>
+              {selectedSet.bonuses.map((bonus) => (
+                <li key={bonus.pieces}>
+                  {bonus.pieces} 件套
+                  <ul>
+                    {bonus.stats.map(({ statId, value }) => (
+                      <li key={statId}>
+                        {release?.stats.find((entry) => entry.id === statId)
+                          ?.name ?? statId}{' '}
+                        {value.value ?? '未知'} · {valueStatusLabel(value)}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>套裝效果未知，待同版本資料。</p>
+          )}
+        </fieldset>
+      )}
+      {!structured && (
+        <EquipmentRulesPanel
+          key={JSON.stringify([draft, baseRows, affixRows])}
+          disabled={busy || reading}
+          getEquipment={() =>
+            applyManualRows(structuredClone(draft), baseRows, affixRows, item)
+          }
+          release={release}
+          onlyExplicit={draft.onlyExplicit ?? false}
+          onOnlyExplicit={(value) =>
+            setDraft((previous) => ({ ...previous, onlyExplicit: value }))
+          }
+          onMaximum={() =>
+            setAffixRows((rows) =>
+              rows.map((row) => ({
+                ...row,
+                valueMode: 'MAX',
+                maxOnChengYinConfirmed: true,
+              })),
+            )
+          }
+        />
+      )}
       {error && (
         <p role="alert" className="error-message">
           {error}
@@ -750,7 +1064,7 @@ function EquipmentEditor({
           className="secondary-button"
           disabled={busy || reading || !draft.name?.trim()}
         >
-          確認並儲存裝備
+          {structured && !item.createdAt ? '生成並儲存裝備' : '確認並儲存裝備'}
         </button>
         <button
           type="button"
@@ -759,7 +1073,7 @@ function EquipmentEditor({
           onClick={() => {
             setDraft(structuredClone(item));
             setBaseRows(rowsFrom(item, 'base', originalRelease));
-            setAffixRows(rowsFrom(item, 'affix', originalRelease));
+            setAffixRows(initialAffixes());
             setError('');
           }}
         >
@@ -804,6 +1118,8 @@ function ManualRows({
   release,
   kind,
   chengYin = false,
+  positions,
+  maximumFor,
 }: {
   title: string;
   rows: ManualRow[];
@@ -812,12 +1128,24 @@ function ManualRows({
   release?: GameDataRelease;
   kind: 'base' | 'affix';
   chengYin?: boolean;
+  positions?: string[];
+  maximumFor?: (
+    row: ManualRow,
+    index: number,
+  ) =>
+    | {
+        value: number;
+        unit: string | null;
+        provisional: boolean;
+      }
+    | undefined;
 }) {
   const [customRows, setCustomRows] = useState<string[]>([]);
   const choices = [
     ...new Set([
       ...(release?.affixes.map((item) => item.name) ?? []),
       ...draftAffixNames,
+      ...level100.maxima.flatMap((entry) => entry.affixes),
     ]),
   ];
   const update = (key: string, change: Partial<ManualRow>) =>
@@ -830,200 +1158,246 @@ function ManualRows({
       {rows.length === 0 && (
         <p className="muted">尚無{title}，也可先保存空白草稿。</p>
       )}
-      {rows.map((row, index) => (
-        <div key={row.key} className="manual-row">
-          <label htmlFor={row.key + '-name'}>
-            {title}名稱 {index + 1}
-          </label>
-          {kind === 'affix' ? (
-            (() => {
-              const custom =
-                customRows.includes(row.key) ||
-                (!!row.label && !choices.includes(row.label));
-              const selected = custom ? '__custom' : row.label;
-              const setLabel = (label: string) => {
-                const matches = release?.affixes.filter(
-                  (def) => def.name === label,
+      {rows.map((row, index) => {
+        const position = positions?.[index];
+        const maximum = maximumFor?.(row, index);
+        return (
+          <div key={row.key} className="manual-row">
+            <label htmlFor={row.key + '-name'}>
+              {position ?? `${title}名稱 ${index + 1}`}
+            </label>
+            {kind === 'affix' ? (
+              (() => {
+                const custom =
+                  customRows.includes(row.key) ||
+                  (!!row.label && !choices.includes(row.label));
+                const selected = custom ? '__custom' : row.label;
+                const setLabel = (label: string) => {
+                  const matches = release?.affixes.filter(
+                    (def) => def.name === label,
+                  );
+                  update(row.key, {
+                    label,
+                    id:
+                      matches?.length === 1
+                        ? matches[0].id
+                        : 'manual-' + crypto.randomUUID(),
+                    original: undefined,
+                    confirmed: false,
+                    ...(position && { text: '', valueMode: 'MANUAL' }),
+                  });
+                };
+                return (
+                  <>
+                    <select
+                      id={row.key + '-name'}
+                      value={selected}
+                      required
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setCustomRows((previous) =>
+                          value === '__custom'
+                            ? [...new Set([...previous, row.key])]
+                            : previous.filter((key) => key !== row.key),
+                        );
+                        setLabel(value === '__custom' ? '' : value);
+                      }}
+                    >
+                      <option value="">請選擇詞條</option>
+                      {choices.map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                      <option value="__custom">其他（手動輸入）</option>
+                    </select>
+                    {custom && (
+                      <>
+                        <label htmlFor={row.key + '-custom'}>
+                          手動輸入詞條名稱 {index + 1}
+                        </label>
+                        <input
+                          id={row.key + '-custom'}
+                          value={row.label}
+                          required
+                          maxLength={100}
+                          onChange={(event) => setLabel(event.target.value)}
+                        />
+                      </>
+                    )}
+                  </>
                 );
-                update(row.key, {
-                  label,
-                  id:
-                    matches?.length === 1
-                      ? matches[0].id
-                      : 'manual-' + crypto.randomUUID(),
-                  original: undefined,
-                  confirmed: false,
-                });
-              };
-              return (
-                <>
-                  <select
-                    id={row.key + '-name'}
-                    value={selected}
-                    required
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setCustomRows((previous) =>
-                        value === '__custom'
-                          ? [...new Set([...previous, row.key])]
-                          : previous.filter((key) => key !== row.key),
-                      );
-                      setLabel(value === '__custom' ? '' : value);
-                    }}
-                  >
-                    <option value="">請選擇詞條</option>
-                    {choices.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                    <option value="__custom">其他（手動輸入）</option>
-                  </select>
-                  {custom && (
-                    <>
-                      <label htmlFor={row.key + '-custom'}>
-                        手動輸入詞條名稱 {index + 1}
-                      </label>
-                      <input
-                        id={row.key + '-custom'}
-                        value={row.label}
-                        required
-                        maxLength={100}
-                        onChange={(event) => setLabel(event.target.value)}
-                      />
-                    </>
-                  )}
-                </>
-              );
-            })()
-          ) : (
+              })()
+            ) : (
+              <input
+                id={row.key + '-name'}
+                value={row.label}
+                required
+                maxLength={100}
+                onChange={(event) => {
+                  const label = event.target.value;
+                  const match = release?.stats.filter(
+                    (def) => def.name === label,
+                  );
+                  update(row.key, {
+                    label,
+                    id:
+                      match?.length === 1
+                        ? match[0].id
+                        : 'manual-' + crypto.randomUUID(),
+                    original: undefined,
+                    confirmed: false,
+                  });
+                }}
+              />
+            )}
+            <label htmlFor={row.key + '-value'}>
+              {position
+                ? `${position}數值`
+                : `${title}數值 ${index + 1}（原單位）`}
+            </label>
             <input
-              id={row.key + '-name'}
-              value={row.label}
-              required
-              maxLength={100}
-              onChange={(event) => {
-                const label = event.target.value;
-                const match = release?.stats.filter(
-                  (def) => def.name === label,
-                );
-                update(row.key, {
-                  label,
-                  id:
-                    match?.length === 1
-                      ? match[0].id
-                      : 'manual-' + crypto.randomUUID(),
-                  original: undefined,
-                  confirmed: false,
-                });
-              }}
-            />
-          )}
-          <label htmlFor={row.key + '-value'}>
-            {title}數值 {index + 1}（原單位）
-          </label>
-          <input
-            id={row.key + '-value'}
-            type="number"
-            step="any"
-            value={row.text}
-            onChange={(event) =>
-              update(row.key, { text: event.target.value, confirmed: false })
-            }
-          />
-          <label className="check-label">
-            <input
-              aria-label={'已確認' + title + ' ' + (index + 1)}
-              type="checkbox"
-              checked={row.confirmed}
-              disabled={row.text.trim() === ''}
+              id={row.key + '-value'}
+              type="number"
+              step="any"
+              value={row.text}
               onChange={(event) =>
                 update(row.key, {
-                  confirmed: event.target.checked,
-                  original: undefined,
+                  text: event.target.value,
+                  confirmed: !!position && event.target.value !== '',
+                  ...(position && { valueMode: 'MANUAL' }),
                 })
               }
             />
-            已人工核對此值
-          </label>
-          <span className="muted">
-            {row.original &&
-            row.text === row.originalText &&
-            row.label === row.originalLabel &&
-            row.confirmed === row.originalConfirmed
-              ? valueStatusLabel(row.original)
-              : row.confirmed
-                ? '手動輸入（待儲存）'
-                : '未知（原文待確認）'}
-          </span>
-          {kind === 'affix' && (
-            <>
-              <label htmlFor={row.key + '-mode'}>有效值模式 {index + 1}</label>
-              <select
-                id={row.key + '-mode'}
-                value={row.valueMode ?? (chengYin ? 'CHENG_YIN' : 'MANUAL')}
-                onChange={(event) =>
-                  update(row.key, {
-                    valueMode: event.target.value as ManualRow['valueMode'],
-                    maxOnChengYinConfirmed: event.target.value === 'MAX',
-                  })
+            {position && row.label && (
+              <div>
+                <span>
+                  {maximum
+                    ? `最高值 ${maximum.value}${maximum.unit ?? ''}${maximum.provisional ? '（待審核）' : ''}`
+                    : '最高值未知'}
+                </span>
+                {maximum && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      update(row.key, {
+                        text: String(maximum.value),
+                        confirmed: false,
+                        valueMode: 'MAX',
+                        original: undefined,
+                      })
+                    }
+                  >
+                    填入{position}滿值
+                  </button>
+                )}
+              </div>
+            )}
+            {!position && (
+              <>
+                <label className="check-label">
+                  <input
+                    aria-label={'已確認' + title + ' ' + (index + 1)}
+                    type="checkbox"
+                    checked={row.confirmed}
+                    disabled={row.text.trim() === ''}
+                    onChange={(event) =>
+                      update(row.key, {
+                        confirmed: event.target.checked,
+                        original: undefined,
+                      })
+                    }
+                  />
+                  已人工核對此值
+                </label>
+                <span className="muted">
+                  {row.original &&
+                  row.text === row.originalText &&
+                  row.label === row.originalLabel &&
+                  row.confirmed === row.originalConfirmed
+                    ? valueStatusLabel(row.original)
+                    : row.confirmed
+                      ? '手動輸入（待儲存）'
+                      : '未知（原文待確認）'}
+                </span>
+              </>
+            )}
+            {kind === 'affix' && !position && (
+              <>
+                <label htmlFor={row.key + '-mode'}>
+                  有效值模式 {index + 1}
+                </label>
+                <select
+                  id={row.key + '-mode'}
+                  value={row.valueMode ?? (chengYin ? 'CHENG_YIN' : 'MANUAL')}
+                  onChange={(event) =>
+                    update(row.key, {
+                      valueMode: event.target.value as ManualRow['valueMode'],
+                      maxOnChengYinConfirmed: event.target.value === 'MAX',
+                    })
+                  }
+                >
+                  <option value="MANUAL">目前值（人工確認優先）</option>
+                  <option value="CHENG_YIN">
+                    承音（人工覆寫／實值／適用模型）
+                  </option>
+                  <option value="MAX">明確選擇當階滿值（取代承音預覽）</option>
+                </select>
+                <p className="field-note">
+                  模式只影響有效值，不改寫原值。承音模式保留已確認的實例覆寫；選擇滿值即明確解除同詞條承音衝突。
+                </p>
+              </>
+            )}
+            {row.ocr && (
+              <details className="ocr-evidence">
+                <summary>辨識原文與信心</summary>
+                <p>{row.ocr.rawText}</p>
+                <p>
+                  辨識信心：
+                  {row.ocr.confidence === null
+                    ? '未知'
+                    : Math.round(row.ocr.confidence * 100) + '%'}
+                  ；尚需人工核對
+                </p>
+                <p>
+                  原候選：{row.ocr.recognizedLabel}{' '}
+                  {row.ocr.recognizedValue ?? '未知'}
+                  {row.ocr.unit}
+                </p>
+              </details>
+            )}
+            {row.original && (
+              <details>
+                <summary>原數值依據</summary>
+                <pre>{JSON.stringify(row.original, null, 2)}</pre>
+              </details>
+            )}
+            {!position && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() =>
+                  setRows((previous) =>
+                    previous.filter((item) => item.key !== row.key),
+                  )
                 }
               >
-                <option value="MANUAL">目前值（人工確認優先）</option>
-                <option value="CHENG_YIN">
-                  承音（人工覆寫／實值／適用模型）
-                </option>
-                <option value="MAX">明確選擇當階滿值（取代承音預覽）</option>
-              </select>
-              <p className="field-note">
-                模式只影響有效值，不改寫原值。承音模式保留已確認的實例覆寫；選擇滿值即明確解除同詞條承音衝突。
-              </p>
-            </>
-          )}
-          {row.ocr && (
-            <details className="ocr-evidence">
-              <summary>辨識原文與信心</summary>
-              <p>{row.ocr.rawText}</p>
-              <p>
-                辨識信心：
-                {row.ocr.confidence === null
-                  ? '未知'
-                  : Math.round(row.ocr.confidence * 100) + '%'}
-                ；尚需人工核對
-              </p>
-              <p>
-                原候選：{row.ocr.recognizedLabel}{' '}
-                {row.ocr.recognizedValue ?? '未知'}
-                {row.ocr.unit}
-              </p>
-            </details>
-          )}
-          {row.original && (
-            <details>
-              <summary>原數值依據</summary>
-              <pre>{JSON.stringify(row.original, null, 2)}</pre>
-            </details>
-          )}
-          <button
-            type="button"
-            className="text-button"
-            onClick={() =>
-              setRows((previous) =>
-                previous.filter((item) => item.key !== row.key),
-              )
-            }
-          >
-            移除{title} {index + 1}
-          </button>
-        </div>
-      ))}
-      <button
-        className="secondary-button"
-        type="button"
-        onClick={() => setRows((previous) => [...previous, newRow()])}
-      >
-        新增{title}
-      </button>
+                移除{title} {index + 1}
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {!positions && (
+        <button
+          className="secondary-button"
+          type="button"
+          onClick={() => setRows((previous) => [...previous, newRow()])}
+        >
+          新增{title}
+        </button>
+      )}
     </fieldset>
   );
 }

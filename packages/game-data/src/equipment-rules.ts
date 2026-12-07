@@ -65,6 +65,8 @@ export function resolveEquipment(
       ? release.equipment.filter(
           (def) =>
             (item.definitionId === undefined || item.definitionId === def.id) &&
+            (item.setId === undefined || item.setId === def.setId) &&
+            (!item.affixLayout || item.equipmentLevel === def.requiredLevel) &&
             def.slotId === item.slotId &&
             def.tierId === item.tierId &&
             def.quality === item.quality,

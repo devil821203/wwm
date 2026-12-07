@@ -1,0 +1,120 @@
+import { expect, test } from '@playwright/test';
+import { rulesFixture } from '../../packages/game-data/src/test/equipment-rules-fixture.js';
+
+test('生成六詞綴裝備並從資料庫加入配置', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('角色名稱').fill('裝備測試角色');
+  await page.getByRole('button', { name: '建立角色', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('角色已建立。');
+
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByRole('button', { name: '生成裝備', exact: true }).click();
+  await expect(page.getByLabel('裝備等級')).toHaveValue('100');
+  await page.getByLabel('裝備名稱（玩家標籤）').fill('玉斗測試劍');
+  await page.getByLabel('裝備部位', { exact: true }).selectOption('sword');
+  await page.getByLabel('裝備品質', { exact: true }).selectOption('gold');
+  await expect(
+    page.getByText('基礎屬性未知，待同等級、部位與品質資料。'),
+  ).toBeVisible();
+  for (const [label, name] of [
+    ['固定詞', '最大外功攻擊'],
+    ['隨機詞 1', '最大外功攻擊'],
+    ['隨機詞 2', '勁'],
+    ['隨機詞 3', '劍武學增傷'],
+    ['隨機詞 4', '勢'],
+    ['定音詞', '外功穿透'],
+  ]) {
+    await page.getByLabel(label, { exact: true }).selectOption(name);
+  }
+
+  await page.getByLabel('固定詞數值', { exact: true }).fill('81');
+  await page
+    .getByRole('button', { name: '填入隨機詞 1滿值', exact: true })
+    .click();
+  await expect(page.getByLabel('隨機詞 1數值', { exact: true })).toHaveValue(
+    '90.6',
+  );
+  await page.getByLabel('定音詞數值', { exact: true }).fill('9.8');
+  await page.getByLabel('套裝', { exact: true }).selectOption('yudou');
+  await page
+    .getByRole('button', { name: '生成並儲存裝備', exact: true })
+    .click();
+  await expect(page.getByRole('status')).toHaveText(
+    '裝備已儲存，尚未完成合法值驗證。',
+  );
+
+  await page.reload();
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByRole('button', { name: /玉斗測試劍.*生成/ }).click();
+  await expect(page.getByLabel('固定詞數值', { exact: true })).toHaveValue(
+    '81',
+  );
+  await expect(page.getByLabel('隨機詞 1數值', { exact: true })).toHaveValue(
+    '90.6',
+  );
+  await expect(page.getByLabel('定音詞數值', { exact: true })).toHaveValue(
+    '9.8',
+  );
+  await expect(page.getByLabel('套裝', { exact: true })).toHaveValue('yudou');
+  await page
+    .getByLabel('加入配置（待驗證）')
+    .selectOption({ label: '裝備測試角色 / 預設配置' });
+  await page.getByRole('button', { name: '加入配置', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText(
+    '已加入配置；裝備仍待合法性驗證。',
+  );
+});
+
+test('基礎屬性和滿值依裝備等級、品質與版本切換', async ({ page }) => {
+  const { release, definition } = rulesFixture();
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('匯入玩家備份').setInputFiles({
+    name: 'synthetic-equipment-rules.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'WWM_PLAYER_ARCHIVE',
+        schemaVersion: '1.0.0',
+        exportedAt: new Date().toISOString(),
+        characters: [],
+        builds: [],
+        equipment: [],
+        overrides: [],
+        dataReleases: [release],
+      }),
+    ),
+  });
+  await page.getByRole('button', { name: '匯入已檢查備份' }).click();
+  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByRole('button', { name: '生成裝備', exact: true }).click();
+  await page
+    .getByLabel('裝備資料版本', { exact: true })
+    .selectOption(release.version.id);
+  await page
+    .getByLabel('裝備部位', { exact: true })
+    .selectOption(definition.slotId);
+  await page
+    .getByLabel('裝備品質', { exact: true })
+    .selectOption(definition.quality);
+  await page
+    .getByLabel('裝備等級', { exact: true })
+    .fill(String(definition.requiredLevel));
+  const base = page.getByRole('group', { name: '裝備基礎屬性' });
+  await expect(base).toContainText('80');
+  await page.getByLabel('調律階段', { exact: true }).fill('0');
+  await page
+    .getByLabel('固定詞', { exact: true })
+    .selectOption('Synthetic affix');
+  await page
+    .getByRole('button', { name: '填入固定詞滿值', exact: true })
+    .click();
+  await expect(page.getByLabel('固定詞數值')).toHaveValue('100');
+  await page
+    .getByLabel('裝備等級', { exact: true })
+    .fill(String(Number(definition.requiredLevel) + 1));
+  await expect(base).toContainText('基礎屬性未知');
+  await expect(page.getByLabel('固定詞數值')).toHaveValue('');
+});
