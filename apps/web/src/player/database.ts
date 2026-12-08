@@ -9,7 +9,8 @@ import {
   CharacterSchema,
   PlayerArchiveSchema,
   canonicalJson,
-  archerySlot,
+  placeEquipment,
+  isEquipmentWeapon,
   resolveEquipment,
   parsePlayerBackup,
   PlayerBackupSchema,
@@ -468,6 +469,13 @@ export class PlayerRepository {
           ? {
               ...build,
               equipmentIds: build.equipmentIds.filter((item) => item !== id),
+              weaponHands:
+                build.weaponHands &&
+                Object.fromEntries(
+                  Object.entries(build.weaponHands).filter(
+                    ([item]) => item !== id,
+                  ),
+                ),
               updatedAt: new Date(
                 Math.max(Date.now(), Date.parse(build.updatedAt) + 1),
               ).toISOString(),
@@ -485,7 +493,11 @@ export class PlayerRepository {
       );
     });
   }
-  async assignEquipment(buildId: string, equipmentId: string) {
+  async assignEquipment(
+    buildId: string,
+    equipmentId: string,
+    hand?: 'MAIN' | 'OFF',
+  ) {
     await this.mutate((state) => {
       const item = state.equipment.find((entry) => entry.id === equipmentId);
       const build = state.builds.find((entry) => entry.id === buildId);
@@ -497,14 +509,18 @@ export class PlayerRepository {
 
       if (!item.slotId)
         throw new Error('裝備部位尚未確認，請先在編輯器補上部位。');
-      const previousIds = build.equipmentIds.filter((id) => {
-        const slot = state.equipment.find((entry) => entry.id === id)?.slotId;
-        return (
-          (archerySlot(slot) ?? slot) !==
-          (archerySlot(item.slotId) ?? item.slotId)
-        );
-      });
-      build.equipmentIds = [...previousIds, equipmentId];
+      if (hand && !isEquipmentWeapon(item.slotId))
+        throw new Error('只有武器可指定主副位置。');
+      Object.assign(
+        build,
+        placeEquipment(
+          build.equipmentIds,
+          build.weaponHands,
+          state.equipment,
+          item,
+          hand,
+        ),
+      );
       build.updatedAt = new Date(
         Math.max(Date.now(), Date.parse(build.updatedAt) + 1),
       ).toISOString();
@@ -517,6 +533,7 @@ export class PlayerRepository {
       build.equipmentIds = build.equipmentIds.filter(
         (id) => id !== equipmentId,
       );
+      if (build.weaponHands) delete build.weaponHands[equipmentId];
       build.updatedAt = new Date(
         Math.max(Date.now(), Date.parse(build.updatedAt) + 1),
       ).toISOString();

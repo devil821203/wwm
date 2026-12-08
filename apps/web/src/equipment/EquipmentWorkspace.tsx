@@ -6,6 +6,8 @@ import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   EquipmentInstanceSchema,
+  equipmentWeaponTypes,
+  isEquipmentWeapon,
   archerySlot,
   equipmentSetGroup,
   resolveEquipment,
@@ -36,8 +38,7 @@ import {
 } from './tier100-review';
 
 const equipmentSlots = [
-  ['sword', '劍'],
-  ['spear', '槍'],
+  ...Object.entries(equipmentWeaponTypes),
   ['ring', '環'],
   ['pendant', '佩'],
   ['head', '頭盔'],
@@ -86,6 +87,7 @@ export default function EquipmentWorkspace({
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [buildId, setBuildId] = useState('');
+  const [weaponHand, setWeaponHand] = useState<'MAIN' | 'OFF'>('MAIN');
   const data = result?.data;
   const open = (
     item: EquipmentInstance,
@@ -272,6 +274,22 @@ export default function EquipmentWorkspace({
                     </option>
                   ))}
                 </select>
+                {isEquipmentWeapon(expected.slotId) && (
+                  <label>
+                    配裝武器位置
+                    <select
+                      value={weaponHand}
+                      onChange={(event) =>
+                        setWeaponHand(
+                          event.target.value === 'OFF' ? 'OFF' : 'MAIN',
+                        )
+                      }
+                    >
+                      <option value="MAIN">主武器</option>
+                      <option value="OFF">副武器</option>
+                    </select>
+                  </label>
+                )}
                 <button
                   className="secondary-button"
                   disabled={busy || !buildId || !expected.slotId}
@@ -280,6 +298,9 @@ export default function EquipmentWorkspace({
                       await playerRepository.assignEquipment(
                         buildId,
                         expected.id,
+                        isEquipmentWeapon(expected.slotId)
+                          ? weaponHand
+                          : undefined,
                       );
                     }, '已加入配置；裝備仍待合法性驗證。')
                   }
@@ -501,6 +522,7 @@ function EquipmentEditor({
         value: cap.maximum.value,
         unit: cap.unit,
         statusLabel: valueStatusLabel(cap.maximum),
+        review: undefined,
       };
     if (!usesReview) return undefined;
     const candidate = reviewMaximum(row.label, draft.slotId, index);
@@ -1092,6 +1114,33 @@ function EquipmentEditor({
           kind="base"
         />
       )}
+      {!isArchery && structured && (
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={busy}
+          onClick={() =>
+            setAffixRows((rows) =>
+              rows.map((row, index) => {
+                const cap = maximumFor(row, index);
+                return cap
+                  ? {
+                      ...row,
+                      text: String(cap.value),
+                      confirmed: false,
+                      valueMode: 'MAX',
+                      maxOnChengYinConfirmed: true,
+                      original: undefined,
+                      reviewMaximum: cap.review,
+                    }
+                  : row;
+              }),
+            )
+          }
+        >
+          填入所有已知滿值
+        </button>
+      )}
       {!isArchery && (
         <ManualRows
           title="既有詞條"
@@ -1104,9 +1153,22 @@ function EquipmentEditor({
           positions={structured ? affixPositions : undefined}
           maximumFor={structured ? maximumFor : undefined}
           choicesFor={
-            usesReview && structured
-              ? (index) => reviewChoices(draft.slotId, index)
-              : undefined
+            selectedDefinition?.affixPositions && release
+              ? (index) => {
+                  const role =
+                    index === 0
+                      ? 'fixed'
+                      : index === 5
+                        ? 'attunement'
+                        : 'random';
+                  const pool = selectedDefinition.affixPositions![role];
+                  return release.affixes
+                    .filter((entry) => pool.includes(entry.id))
+                    .map((entry) => entry.name);
+                }
+              : (usesReview || release?.equipmentDevelopment) && structured
+                ? (index) => reviewChoices(draft.slotId, index)
+                : undefined
           }
           arenaChoices={arenaChoices}
           quality={draft.quality}

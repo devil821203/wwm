@@ -5,6 +5,7 @@ import {
   GameDataReleaseSchema,
   archerySlot,
   equipmentSetGroup,
+  equipmentLoadoutSlot,
   resolveArenaEffects,
   resolveEquipment,
   summarizeProvenance,
@@ -45,6 +46,13 @@ export type Aggregation = {
   outgoingFourPiece?: NonNullable<
     NonNullable<GameDataRelease['equipmentSets']>[number]['pveFourPiece']
   >[];
+  activeSets?: {
+    id: string;
+    name: string;
+    count: number;
+    threshold: number;
+    effectiveLevel?: number | null;
+  }[];
   arenaEffects?: ReturnType<
     typeof resolveArenaEffects<{ effectId: string; quality: string }>
   >;
@@ -225,11 +233,12 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         continue;
       }
       const slot = archerySlot(item.slotId) ?? item.slotId;
-      if (!slot || slots.has(slot)) {
+      const loadoutSlot = equipmentLoadoutSlot(slot, build.weaponHands?.[id]);
+      if (!slot || !loadoutSlot || slots.has(loadoutSlot)) {
         issues.push('裝備部位未知或重複：' + id);
         continue;
       }
-      slots.add(slot);
+      slots.add(loadoutSlot);
       const definitions = release.equipment.filter(
         (d) =>
           (item.definitionId === undefined || d.id === item.definitionId) &&
@@ -250,7 +259,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       if (setId) {
         const byGroup = setGroups.get(setId) ?? new Map<string, Set<string>>();
         const members = byGroup.get(group) ?? new Set<string>();
-        members.add(slot);
+        members.add(loadoutSlot);
         byGroup.set(group, members);
         setGroups.set(setId, byGroup);
       }
@@ -352,6 +361,14 @@ export function aggregateStats(request: EngineRequest): Aggregation {
             (character.level === null || character.level < bonus.effectiveLevel)
           )
             continue;
+          result.activeSets ??= [];
+          result.activeSets.push({
+            id,
+            name: set.name,
+            count: members.size,
+            threshold: bonus.pieces,
+            effectiveLevel: bonus.effectiveLevel,
+          });
           for (const stat of bonus.stats) {
             contributions.get(stat.statId)?.push({
               id:

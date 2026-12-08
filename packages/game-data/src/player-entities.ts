@@ -43,6 +43,7 @@ export const BuildSchema = z.strictObject({
     .max(20)
     .optional(),
   equipmentIds: z.array(IdSchema),
+  weaponHands: z.record(IdSchema, z.enum(['MAIN', 'OFF'])).optional(),
   martialArts: z.array(
     z.strictObject({
       id: IdSchema,

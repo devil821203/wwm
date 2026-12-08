@@ -1,4 +1,8 @@
-import { archerySlot, equipmentSetGroup } from '@wwm/game-data';
+import {
+  archerySlot,
+  equipmentSetGroup,
+  isEquipmentWeapon,
+} from '@wwm/game-data';
 import data from '../../../../data/staging/equipment-affixes/100-v4-review.json';
 import attunements from '../../../../data/staging/equipment-affixes/100-attunements-v4.json';
 
@@ -53,20 +57,20 @@ export function reviewSets(slot: string | undefined) {
 }
 
 export function reviewBase(slot: string | undefined, quality: string | null) {
-  const sourceSlot = slot === 'spear' || slot === 'weapon' ? 'sword' : slot;
+  const sourceSlot = isEquipmentWeapon(slot) ? 'sword' : slot;
   return data.base.items.find(
     (row) => row.slot === sourceSlot && row.quality.toLowerCase() === quality,
   );
 }
 
 export function reviewArena(slot: string | undefined) {
-  const pool = slot === 'sword' || slot === 'spear' ? 'weapon' : slot;
+  const pool = isEquipmentWeapon(slot) ? 'weapon' : slot;
   return attunements.arena.filter((entry) => entry.slot === pool);
 }
 
 export function reviewChoices(slot: string | undefined, index: number) {
   if (archerySlot(slot)) return [];
-  const pool = slot === 'sword' || slot === 'spear' ? 'weapon' : slot;
+  const pool = isEquipmentWeapon(slot) ? 'weapon' : slot;
   if (index === 0 && pool && pool !== 'status')
     return (
       data.review.fixedPools[
@@ -74,7 +78,7 @@ export function reviewChoices(slot: string | undefined, index: number) {
       ] ?? []
     );
   if (index === 5) {
-    const attunementSlot = slot === 'weapon' ? 'sword' : slot;
+    const attunementSlot = isEquipmentWeapon(slot) ? 'sword' : slot;
     const ordinary =
       attunementSlot && !['status', 'complete'].includes(attunementSlot)
         ? (data.review.attunementPools[

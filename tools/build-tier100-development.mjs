@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import weaponTypes from '../packages/game-data/src/weapon-types.json' with { type: 'json' };
 
 const directory = 'data/staging/equipment-affixes/';
 const read = (file) => JSON.parse(readFileSync(directory + file, 'utf8'));
 const source = read('100-v4-review.json');
 const catalog = read('100-attunements-v4.json');
 const targetBuild = source.targetBuild;
-const gameVersionId = 'global-100-1-0-334-64785-development-v1';
+const gameVersionId = 'global-100-1-0-334-64785-development-v2';
 const date = '2026-12-08T00:00:00+08:00';
 const model = 'issue-021-chengyin-v1';
 const sourceId = 'issue-021-v4-user-evidence';
@@ -340,7 +341,7 @@ const equipment = [];
 for (const item of source.base.items) {
   for (const slotId of item.slot === 'sword' &&
   source.base.weaponScopeStatus === 'CONFIRMED'
-    ? ['sword', 'spear']
+    ? Object.keys(weaponTypes)
     : [item.slot]) {
     const quality = item.quality.toLowerCase();
     equipment.push({
@@ -351,6 +352,32 @@ for (const item of source.base.items) {
       tierId: 'tier-100',
       quality,
       requiredLevel: 100,
+      affixPositions: {
+        fixed: (
+          v4.fixedPools[slotId] ??
+          (Object.hasOwn(weaponTypes, slotId) ? v4.fixedPools.weapon : [])
+        )
+          .filter((name) => caps.has(name))
+          .map((name) => intern('affix', name)),
+        random: [...caps.values()]
+          .filter(
+            (entry) =>
+              entry.scope === 'NORMAL' &&
+              (!entry.allowedSlots || entry.allowedSlots.includes(slotId)) &&
+              (!v4.slotRestrictionsReview[entry.name] ||
+                v4.slotRestrictionsReview[entry.name].includes(slotId)),
+          )
+          .map((entry) => intern('affix', entry.name)),
+        attunement: [...caps.values()]
+          .filter(
+            (entry) =>
+              entry.scope === 'ATTUNEMENT' &&
+              (entry.allowedSlots
+                ? entry.allowedSlots.includes(slotId)
+                : !armors.has(slotId)),
+          )
+          .map((entry) => intern('affix', entry.name)),
+      },
       baseStats: Object.entries(item.stats).map(([key, value]) => ({
         statId: stat(baseLabels[key], 'points'),
         value: recorded(value.value, value.source ?? item.evidence),
@@ -439,7 +466,7 @@ const archive = {
   overrides: [],
   dataReleases: [release],
 };
-const filename = directory + '100-pve-development-v1.json';
+const filename = directory + '100-equipment-panel-development-v2.json';
 const output = JSON.stringify(archive, null, 2) + '\n';
 if (process.argv.includes('--check')) {
   if (readFileSync(filename, 'utf8').replace(/\r\n/g, '\n') !== output)

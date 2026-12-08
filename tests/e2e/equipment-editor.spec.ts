@@ -2,6 +2,108 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { rulesFixture } from '../../packages/game-data/src/test/equipment-rules-fixture.js';
 
+test('100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備', async ({
+  page,
+}) => {
+  const archive = JSON.parse(
+    await readFile(
+      'data/staging/equipment-affixes/100-equipment-panel-development-v2.json',
+      'utf8',
+    ),
+  );
+  const release = archive.dataReleases[0];
+  const gameVersionId = release.version.id;
+  const time = archive.exportedAt;
+  archive.characters.push({
+    id: 'panel-character',
+    name: '100 階面板角色',
+    level: 100,
+    realm: '',
+    gameVersionId,
+    pathId: 'bellstrike_splendor',
+    createdAt: time,
+    updatedAt: time,
+  });
+  archive.builds.push({
+    id: 'panel-build',
+    characterId: 'panel-character',
+    name: '裝備比較',
+    panelMode: 'BASE_ONLY',
+    stats: [
+      {
+        statId: 'max-physical-attack',
+        value: {
+          status: 'RECORDED',
+          gameVersionId,
+          value: 100,
+          sourceIds: [release.sources[0].id],
+        },
+      },
+    ],
+    equipmentIds: [],
+    martialArts: [],
+    innerWays: [],
+    mysticSkillIds: [],
+    talentIds: [],
+    notes: '',
+    createdAt: time,
+    updatedAt: time,
+  });
+  for (const [id, name, creationMethod] of [
+    ['owned-fan', '持有扇', 'MANUAL'],
+    ['virtual-fan', '生成扇', 'GENERATED'],
+  ]) {
+    archive.equipment.push({
+      id,
+      name,
+      creationMethod,
+      gameVersionId,
+      slotId: 'fan',
+      definitionId: 'tier-100-fan-gold',
+      tierId: 'tier-100',
+      equipmentLevel: 100,
+      quality: 'gold',
+      isChengYin: false,
+      tuningStage: null,
+      evidenceIds: [],
+      baseStats: [],
+      affixes: [],
+      validation: { status: 'UNVERIFIED', reasons: [] },
+    });
+  }
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('匯入玩家備份').setInputFiles({
+    name: 'equipment-panel-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(archive)),
+  });
+  await page.getByRole('button', { name: '匯入已檢查備份' }).click();
+  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  const panel = page.getByRole('region', { name: '人物數值面板' });
+  const attack = panel.getByRole('row').filter({ hasText: '最大外功攻擊' });
+  await expect(attack.getByRole('cell').first()).toHaveText('100');
+  await page.getByLabel('主武器', { exact: true }).selectOption('owned-fan');
+  await page.getByLabel('副武器', { exact: true }).selectOption('virtual-fan');
+  await expect(attack.getByRole('cell').first()).toHaveText(
+    '450（包含預估資料）',
+  );
+  await expect(attack.getByRole('cell').last()).toHaveText('+350');
+  await attack.getByText('最大外功攻擊', { exact: true }).click();
+  await expect(attack.getByText(/持有扇 基礎屬性/)).toBeVisible();
+  await expect(attack.getByText(/生成扇 基礎屬性/)).toBeVisible();
+  await page.getByRole('button', { name: '儲存配置', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('配置已儲存。');
+  await page.reload();
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await expect(page.getByLabel('主武器', { exact: true })).toHaveValue(
+    'owned-fan',
+  );
+  await expect(page.getByLabel('副武器', { exact: true })).toHaveValue(
+    'virtual-fan',
+  );
+});
+
 test('匯入獨立 100 階開發包並儲存可計算的承音裝備', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '角色與配置', exact: true }).click();

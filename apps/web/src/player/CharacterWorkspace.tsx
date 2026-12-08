@@ -2,6 +2,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   parsePlayerBackup,
+  equipmentLoadoutSlot,
+  isEquipmentWeapon,
+  equipmentWeaponTypes,
+  placeEquipment,
+  weaponHandFor,
   pathCatalog,
   pathCoverage,
   valueStatusLabel,
@@ -12,6 +17,19 @@ import {
 } from '@wwm/game-data';
 import { playerRepository } from './database';
 import { ConfigurationSummary } from './ConfigurationSummary';
+import { CharacterPanel } from './CharacterPanel';
+
+function ExistingDamageReference(
+  props: Parameters<typeof ConfigurationSummary>[0],
+) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>既有傷害與模擬參考</summary>
+      {open && <ConfigurationSummary {...props} />}
+    </details>
+  );
+}
 
 const messageFor = (error: unknown) => {
   if (error && typeof error === 'object' && 'issues' in error)
@@ -344,7 +362,7 @@ export default function CharacterWorkspace() {
             </section>
           )}
           {selectedBuild && (
-            <ConfigurationSummary
+            <ExistingDamageReference
               archive={data}
               build={selectedBuild}
               character={selected}
@@ -573,6 +591,7 @@ function BuildEditor({
   const [stats, setStats] = useState(build.stats);
   const [martialArts, setMartialArts] = useState(build.martialArts);
   const [equipmentIds, setEquipmentIds] = useState(build.equipmentIds);
+  const [weaponHands, setWeaponHands] = useState(build.weaponHands);
   const [recordedPanel, setRecordedPanel] = useState(build.recordedPanel ?? []);
   const [recordedInnerWays, setRecordedInnerWays] = useState(
     (build.recordedInnerWays ?? []).join('\n'),
@@ -590,6 +609,19 @@ function BuildEditor({
     release?.martialArts.filter((item) =>
       path?.martialArtIds.includes(item.id),
     ) ?? [];
+  const weapons = equipment.filter((item) => isEquipmentWeapon(item.slotId));
+  const handFor = (id: string) =>
+    weaponHands?.[id] ??
+    weaponHandFor(weapons.find((entry) => entry.id === id)?.slotId);
+  const preview = {
+    ...build,
+    name: name.trim() || build.name,
+    panelMode: mode,
+    stats,
+    equipmentIds,
+    weaponHands,
+    recordedPanel,
+  };
   return (
     <form
       className="panel"
@@ -603,6 +635,7 @@ function BuildEditor({
           stats,
           martialArts,
           equipmentIds,
+          weaponHands,
           recordedPanel,
           recordedInnerWays: recordedInnerWays
             .split(/\r?\n/)
@@ -643,38 +676,114 @@ function BuildEditor({
       />
       <fieldset disabled={busy}>
         <legend>目前裝備</legend>
+        {weapons.length > 0 &&
+          (['MAIN', 'OFF'] as const).map((hand) => (
+            <div key={hand}>
+              <label htmlFor={'build-weapon-' + hand}>
+                {hand === 'MAIN' ? '主武器' : '副武器'}
+              </label>
+              <select
+                id={'build-weapon-' + hand}
+                value={
+                  equipmentIds.find(
+                    (id) =>
+                      weapons.some((item) => item.id === id) &&
+                      handFor(id) === hand,
+                  ) ?? ''
+                }
+                onChange={(event) => {
+                  const item = weapons.find(
+                    (entry) => entry.id === event.target.value,
+                  );
+                  if (item) {
+                    const placed = placeEquipment(
+                      equipmentIds,
+                      weaponHands,
+                      equipment,
+                      item,
+                      hand,
+                    );
+                    setEquipmentIds(placed.equipmentIds);
+                    setWeaponHands(placed.weaponHands);
+                  } else {
+                    const ids = equipmentIds.filter(
+                      (id) =>
+                        !weapons.some((entry) => entry.id === id) ||
+                        handFor(id) !== hand,
+                    );
+                    setEquipmentIds(ids);
+                    setWeaponHands(
+                      Object.fromEntries(
+                        Object.entries(weaponHands ?? {}).filter(([id]) =>
+                          ids.includes(id),
+                        ),
+                      ),
+                    );
+                  }
+                }}
+              >
+                <option value="">未裝備</option>
+                {weapons.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name ?? item.id} ·{' '}
+                    {equipmentWeaponTypes[item.slotId ?? ''] ?? '武器'} ·{' '}
+                    {item.creationMethod === 'GENERATED'
+                      ? '虛擬生成'
+                      : '玩家持有'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
         {equipment.length === 0 ? (
           <p>裝備庫尚無裝備，請先新增或匯入。</p>
         ) : (
-          equipment.map((item) => (
-            <label className="check-label" key={item.id}>
-              <input
-                type="checkbox"
-                checked={equipmentIds.includes(item.id)}
-                onChange={(event) => {
-                  const checked = event.target.checked;
-                  setEquipmentIds((previous) => {
-                    const remaining = previous.filter((id) => {
-                      if (id === item.id) return false;
-                      const selected = equipment.find(
-                        (entry) => entry.id === id,
-                      );
-                      return (
-                        !checked ||
-                        !item.slotId ||
-                        selected?.slotId !== item.slotId
-                      );
+          equipment
+            .filter((item) => !isEquipmentWeapon(item.slotId))
+            .map((item) => (
+              <label className="check-label" key={item.id}>
+                <input
+                  type="checkbox"
+                  checked={equipmentIds.includes(item.id)}
+                  onChange={(event) => {
+                    const checked = event.target.checked;
+                    setEquipmentIds((previous) => {
+                      const remaining = previous.filter((id) => {
+                        if (id === item.id) return false;
+                        const selected = equipment.find(
+                          (entry) => entry.id === id,
+                        );
+                        return (
+                          !checked ||
+                          !item.slotId ||
+                          equipmentLoadoutSlot(selected?.slotId) !==
+                            equipmentLoadoutSlot(item.slotId)
+                        );
+                      });
+                      return checked ? [...remaining, item.id] : remaining;
                     });
-                    return checked ? [...remaining, item.id] : remaining;
-                  });
-                }}
-              />
-              {item.name ?? '未命名裝備'}
-              {item.slotId ? ` · ${item.slotId}` : ' · 部位未確認'}
-            </label>
-          ))
+                  }}
+                />
+                {item.name ?? '未命名裝備'}
+                {item.slotId ? ` · ${item.slotId}` : ' · 部位未確認'}
+                {item.creationMethod === 'GENERATED'
+                  ? ' · 虛擬生成'
+                  : ' · 玩家持有'}
+              </label>
+            ))
         )}
       </fieldset>
+      <CharacterPanel
+        savedBuild={build}
+        request={{
+          build: preview,
+          character,
+          equipment,
+          release,
+          onlyExplicit: false,
+          evaluatedAt: build.updatedAt,
+        }}
+      />
       <fieldset disabled={busy}>
         <legend>裝備心法</legend>
         <label htmlFor="recorded-inner-ways">心法名稱（每行一個）</label>

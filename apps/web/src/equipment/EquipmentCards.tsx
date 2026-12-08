@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { archerySlot } from '@wwm/game-data';
+import { archerySlot, equipmentWeaponTypes } from '@wwm/game-data';
 import type {
   Build,
   EquipmentImage,
@@ -10,6 +10,8 @@ import type {
 type Filter =
   | 'all'
   | 'equipped'
+  | 'owned'
+  | 'virtual'
   | 'sword'
   | 'spear'
   | 'ring'
@@ -23,6 +25,8 @@ type Filter =
 const filters: [Filter, string][] = [
   ['all', '全部'],
   ['equipped', '已配裝'],
+  ['owned', '玩家持有裝備'],
+  ['virtual', '虛擬生成裝備'],
   ['sword', '劍'],
   ['spear', '槍'],
   ['ring', '環'],
@@ -35,6 +39,7 @@ const filters: [Filter, string][] = [
   ['archery-ring', '射玦'],
 ];
 const slotLabels: Record<string, string> = {
+  ...equipmentWeaponTypes,
   sword: '劍',
   spear: '槍',
   ring: '環',
@@ -88,7 +93,13 @@ export default function EquipmentCards({
   const visible = equipment.filter(
     (item) =>
       filter === 'all' ||
-      (filter === 'equipped' ? equipped.has(item.id) : slot(item) === filter),
+      (filter === 'equipped'
+        ? equipped.has(item.id)
+        : filter === 'owned'
+          ? item.creationMethod !== 'GENERATED'
+          : filter === 'virtual'
+            ? item.creationMethod === 'GENERATED'
+            : slot(item) === filter),
   );
   return (
     <section className="equipment-library" aria-labelledby="inventory-title">

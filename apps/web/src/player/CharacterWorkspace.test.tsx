@@ -63,6 +63,7 @@ describe('角色與配置畫面', () => {
       ],
     });
     render(<CharacterWorkspace />);
+    await userEvent.click(await screen.findByText('既有傷害與模擬參考'));
     const summary = await screen.findByRole('region', {
       name: '目前配置屬性與期望DPS',
     });

@@ -5,7 +5,25 @@ import {
   resolveEquipment,
 } from '@wwm/game-data';
 import archive from '../../../../data/staging/equipment-affixes/100-pve-development-v1.json';
+import panelArchive from '../../../../data/staging/equipment-affixes/100-equipment-panel-development-v2.json';
 import { emptyEquipment } from './editor-model';
+
+it('covers each of the ten supported weapons and all six other main equipment positions at both qualities', () => {
+  const [release] = PlayerArchiveSchema.parse(panelArchive).dataReleases;
+  expect(release.equipment).toHaveLength(32);
+  for (const slot of new Set(release.equipment.map((entry) => entry.slotId))) {
+    const rows = release.equipment.filter((entry) => entry.slotId === slot);
+    expect(rows.map((row) => row.quality).sort()).toEqual(['gold', 'purple']);
+    for (const row of rows) {
+      expect(row.baseStats.every((stat) => stat.value.value != null)).toBe(
+        true,
+      );
+      expect(row.affixPositions?.fixed.length).toBeGreaterThan(0);
+      expect(row.affixPositions?.random.length).toBeGreaterThan(0);
+      expect(row.affixPositions?.attunement.length).toBeGreaterThan(0);
+    }
+  }
+});
 
 it('imports the development package with source boundaries and all 60 local event mappings', () => {
   const [release] = PlayerArchiveSchema.parse(archive).dataReleases;

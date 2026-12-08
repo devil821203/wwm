@@ -275,6 +275,12 @@ export function resolveEquipment(
       );
     if (definition && !definition.allowedAffixIds.includes(affix.affixId))
       invalid.push(affix.affixId + ' 不在可用詞條池');
+    if (definition?.affixPositions && item.affixLayout) {
+      const role =
+        index === 0 ? 'fixed' : index === 5 ? 'attunement' : 'random';
+      if (!definition.affixPositions[role].includes(affix.affixId))
+        invalid.push(affix.affixId + ' 不符合詞綴位置：' + role);
+    }
     if (effective.status !== 'UNKNOWN') {
       if (maximum.status === 'UNKNOWN' || !explicit(maximum))
         unknown.push(affix.affixId + ' 缺少明確當階上限');

@@ -1,0 +1,21 @@
+
+> wwm-dps-workspace@0.1.0 build G:\git\wwm
+> pnpm -r build
+
+Scope: 5 of 6 workspace projects
+packages/game-data build$ tsc -p tsconfig.build.json
+packages/game-data build: Done
+packages/stat-engine build$ tsc -p tsconfig.build.json
+packages/stat-engine build: Done
+packages/combat-engine build$ tsc -p tsconfig.build.json
+packages/combat-engine build: Done
+packages/optimizer build$ tsc -p tsconfig.build.json
+packages/optimizer build: Done
+apps/web build$ tsc --noEmit && node ../../tools/prepare-ocr-assets.mjs && vite build
+apps/web build: src/equipment/EquipmentWorkspace.tsx(1133,42): error TS2339: Property 'review' does not exist on type '{ value: number; unit: string; statusLabel: string; } | { statusLabel: "未知" | "已確認（審核資料）" | "待審核" | "預估值"; review: { source: string; status: "UNKNOWN" | "ESTIMATED" | "CONFIRMED" | "REVIEW_PENDING"; value: number; unit: string | null; }; value: number; unit: string | null; status: string; }'.
+apps/web build:   Property 'review' does not exist on type '{ value: number; unit: string; statusLabel: string; }'.
+apps/web build: Failed
+G:\git\wwm\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wwm/web@0.1.0 build: `tsc --noEmit && node ../../tools/prepare-ocr-assets.mjs && vite build`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 2.

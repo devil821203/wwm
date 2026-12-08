@@ -422,6 +422,13 @@ export const EquipmentDefinitionSchema = z.strictObject({
   setId: IdSchema.optional(),
   baseStats: Stats,
   allowedAffixIds: z.array(IdSchema),
+  affixPositions: z
+    .strictObject({
+      fixed: z.array(IdSchema),
+      random: z.array(IdSchema),
+      attunement: z.array(IdSchema),
+    })
+    .optional(),
   legality: EquipmentLegalitySchema.optional(),
 });
 export const AffixDefinitionSchema = z.strictObject({
@@ -830,6 +837,17 @@ export const GameDataReleaseSchema = z
       item.allowedAffixIds.forEach((id, j) =>
         ref('affixes', id, ['equipment', i, 'allowedAffixIds', j]),
       );
+      for (const [position, ids] of Object.entries(item.affixPositions ?? {})) {
+        if (
+          new Set(ids).size !== ids.length ||
+          ids.some((id) => !item.allowedAffixIds.includes(id))
+        )
+          ctx.addIssue({
+            code: 'custom',
+            path: ['equipment', i, 'affixPositions', position],
+            message: 'Position pool must reference unique allowed affixes',
+          });
+      }
     });
     release.affixCaps.forEach((item, i) => {
       ref('affixes', item.affixId, ['affixCaps', i, 'affixId']);

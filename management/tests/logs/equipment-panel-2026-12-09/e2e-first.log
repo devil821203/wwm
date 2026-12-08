@@ -1,0 +1,115 @@
+
+Running 20 tests using 2 workers
+
+pnpm.cmd : (node:34316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+位於 線路:15 字元:1
++ pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts test ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:34316) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [desktop-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.4s)
+  ok  3 [desktop-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.7s)
+  ok  4 [desktop-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.5s)
+  ok  5 [desktop-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.3s)
+  ok  6 [desktop-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (2.1s)
+(node:31768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:5:1 › 100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備 (30.1s)
+(node:29824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:107:1 › 匯入獨立 100 階開發包並儲存可計算的承音裝備 (1.2s)
+  ok  9 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:171:1 › 生成六詞綴裝備並從資料庫加入配置 (2.1s)
+  ok 10 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:240:1 › 弓箭與射玦使用獨立套裝欄，生成後保留資料 (1.8s)
+  ok 11 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:266:1 › 基礎屬性和滿值依裝備等級、品質與版本切換 (849ms)
+(node:25016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 12 [mobile-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (1.8s)
+  x   7 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:5:1 › 100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備 (30.1s)
+  ok 13 [mobile-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.7s)
+(node:27676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 14 [mobile-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.4s)
+  ok 15 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:107:1 › 匯入獨立 100 階開發包並儲存可計算的承音裝備 (1.2s)
+  ok 17 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:171:1 › 生成六詞綴裝備並從資料庫加入配置 (1.5s)
+  ok 16 [mobile-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.1s)
+  ok 18 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:240:1 › 弓箭與射玦使用獨立套裝欄，生成後保留資料 (1.3s)
+  ok 19 [mobile-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (1.6s)
+  ok 20 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:266:1 › 基礎屬性和滿值依裝備等級、品質與版本切換 (849ms)
+
+
+  1) [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:5:1 › 100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備 ───
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('主武器', { exact: true })
+
+
+      84 |   const attack = panel.getByRole('row').filter({ hasText: '最大外功攻擊' });
+      85 |   await expect(attack.getByRole('cell').first()).toHaveText('100');
+    > 86 |   await page.getByLabel('主武器', { exact: true }).selectOption('owned-fan');
+         |                                                 ^
+      87 |   await page.getByLabel('副武器', { exact: true }).selectOption('virtual-fan');
+      88 |   await expect(attack.getByRole('cell').first()).toHaveText(
+      89 |     '450（包含預估資料）',
+        at G:\git\wwm\tests\e2e\equipment-editor.spec.ts:86:49
+
+    Error Context: test-results\equipment-editor-100-階面板可即時比較同武器類型的主副槽及持有與虛擬裝備-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\equipment-editor-100-階面板可即時比較同武器類型的主副槽及持有與虛擬裝備-desktop-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\equipment-editor-100-階面板可即時比較同武器類型的主副槽及持有與虛擬裝備-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:5:1 › 100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備 ────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('主武器', { exact: true })
+
+
+      84 |   const attack = panel.getByRole('row').filter({ hasText: '最大外功攻擊' });
+      85 |   await expect(attack.getByRole('cell').first()).toHaveText('100');
+    > 86 |   await page.getByLabel('主武器', { exact: true }).selectOption('owned-fan');
+         |                                                 ^
+      87 |   await page.getByLabel('副武器', { exact: true }).selectOption('virtual-fan');
+      88 |   await expect(attack.getByRole('cell').first()).toHaveText(
+      89 |     '450（包含預估資料）',
+        at G:\git\wwm\tests\e2e\equipment-editor.spec.ts:86:49
+
+    Error Context: test-results\equipment-editor-100-階面板可即時比較同武器類型的主副槽及持有與虛擬裝備-mobile-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\equipment-editor-100-階面板可即時比較同武器類型的主副槽及持有與虛擬裝備-mobile-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\equipment-editor-100-階面板可即時比較同武器類型的主副槽及持有與虛擬裝備-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:5:1 › 100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備 ────
+    [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:5:1 › 100 階面板可即時比較同武器類型的主副槽及持有與虛擬裝備 ─────
+  18 passed (47.4s)

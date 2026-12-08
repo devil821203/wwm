@@ -576,3 +576,11 @@ Windows、Node 22.14.0、pnpm 10.6.5。資料階段：node tools/build-tier100-d
 軟體階段：首次單元測試有 1 項斷言把 JSON 缺少選用欄位視為顯式 undefined 屬性，已修正並重跑。最終 pnpm.cmd lint、pnpm.cmd build、pnpm.cmd test 通過，單元及整合共 370 項（176／53／42／9／90）。核對未知合法下限時已知手填仍可模擬，缺必要值時保持未知。另驗證承音、定音依事件、四件套門檻、無裝配的效果隔離與弓箭只計配對。
 
 瀏覽器階段：pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list。桌面及手機 Chromium 合計 18 項通過（17.4 秒），包含獨立開發包匯入、承音裝備儲存及 JSON 回讀，以及既有手動／截圖／工坊／配裝回歸。日誌見 management/tests/logs/tier100-pve-2026-12-09/。
+
+## 2026-12-09 裝備與人物面板 S1–S7
+
+Windows、Node 22.14.0、pnpm 10.6.5。Node 盤點驗證通過 832 列與 135 個來源雜湊。node tools/build-tier100-development.mjs --check 通過，V2 32 件定義及 31 組套裝可解析。原 100.json 及 V1 開發包 Git blob 均相同。
+
+首輪修正面板字面型別、Lint 全形空白及已知滿值來源可選欄位。第一次 Playwright 18 項通過、2 項逾時，修正主副武器 label 與 select 的明確關聯後重測。最終 pnpm.cmd lint、pnpm.cmd build、pnpm.cmd test 通過，單元及整合共 371 項（176／53／42／9／91）。
+
+pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list，共 20 項通過（18 秒）。新增回歸驗證同類型主副武器、持有與虛擬裝備混用、即時差值、來源及保存重開。既有裝備匯入、手動與截圖編輯、弓箭、承音及工坊測試通過。日誌位於 management/tests/logs/equipment-panel-2026-12-09/。

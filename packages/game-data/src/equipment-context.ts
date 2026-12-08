@@ -32,3 +32,57 @@ export function resolveArenaEffects<
   }
   return { active, unresolved };
 }
+import weaponTypes from './weapon-types.json' with { type: 'json' };
+
+export const equipmentWeaponTypes: Readonly<Record<string, string>> =
+  weaponTypes;
+
+export function isEquipmentWeapon(slot: string | undefined) {
+  return (
+    slot === 'weapon' ||
+    (slot !== undefined && Object.hasOwn(weaponTypes, slot))
+  );
+}
+
+export function equipmentLoadoutSlot(
+  slot: string | undefined,
+  hand?: 'MAIN' | 'OFF',
+) {
+  if (hand && isEquipmentWeapon(slot))
+    return hand === 'MAIN' ? 'main-weapon' : 'off-weapon';
+  return archerySlot(slot) ?? slot;
+}
+
+export function weaponHandFor(slot: string | undefined) {
+  return slot === 'spear' ? 'OFF' : 'MAIN';
+}
+
+export function placeEquipment(
+  equipmentIds: string[],
+  weaponHands: Record<string, 'MAIN' | 'OFF'> | undefined,
+  equipment: readonly { id: string; slotId?: string }[],
+  selected: { id: string; slotId?: string },
+  hand?: 'MAIN' | 'OFF',
+) {
+  const target = equipmentLoadoutSlot(selected.slotId, hand);
+  const ids = equipmentIds.filter((id) => {
+    if (id === selected.id) return false;
+    const slot = equipment.find((entry) => entry.id === id)?.slotId;
+    return (
+      !target ||
+      equipmentLoadoutSlot(
+        slot,
+        weaponHands?.[id] ??
+          (hand && isEquipmentWeapon(slot) ? weaponHandFor(slot) : undefined),
+      ) !== target
+    );
+  });
+  const hands = Object.fromEntries(
+    Object.entries(weaponHands ?? {}).filter(([id]) => ids.includes(id)),
+  );
+  if (hand) hands[selected.id] = hand;
+  return {
+    equipmentIds: [...ids, selected.id],
+    weaponHands: Object.keys(hands).length ? hands : undefined,
+  };
+}

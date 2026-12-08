@@ -1,0 +1,12 @@
+
+> wwm-dps-workspace@0.1.0 lint G:\git\wwm
+> eslint .
+
+
+G:\git\wwm\apps\web\src\player\CharacterPanel.tsx
+  79:44  error  Irregular whitespace not allowed  no-irregular-whitespace
+  94:32  error  Irregular whitespace not allowed  no-irregular-whitespace
+
+✖ 2 problems (2 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
