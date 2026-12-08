@@ -185,6 +185,52 @@ export function calculateDamage(request: DamageRequest): DamageResult {
   const multipliers = Object.fromEntries(
     multiplierKeys.map((key) => [key, read(key, 'ratio')]),
   );
+  let equipmentMultiplier = 1;
+  if (release && skill) {
+    const eventIds = variant
+      ? variant.equipmentEventIds
+      : skill.equipmentEventIds;
+    const active: ResolvedValue[] = [];
+    for (const affix of release.affixes) {
+      const scope = affix.equipmentScope;
+      if (
+        !scope ||
+        scope.kind !== 'DAMAGE' ||
+        (scope.martialArtId && scope.martialArtId !== skill.martialArtId)
+      )
+        continue;
+      const bonuses = aggregation.stats[affix.statId]?.contributions ?? [];
+      if (!bonuses.length) continue;
+      if (!eventIds) {
+        issues.push('裝備定音缺少此技能事件分類：' + affix.name);
+        continue;
+      }
+      if (!eventIds.includes(scope.eventId)) continue;
+      for (const contribution of bonuses) {
+        dependencies[contribution.id] = contribution.value;
+        active.push(contribution.value);
+      }
+    }
+    for (const effect of aggregation.outgoingFourPiece ?? []) {
+      if (effect.status === 'PENDING') {
+        if (effect.scope === 'OUTGOING')
+          issues.push('已配裝的四件套傷害規則待驗證');
+        continue;
+      }
+      if (!eventIds) {
+        issues.push('四件套缺少此技能事件分類');
+        continue;
+      }
+      if (!eventIds.includes(effect.eventId)) continue;
+      dependencies['equipment:four-piece:' + effect.eventId] = effect.bonus;
+      active.push(effect.bonus);
+    }
+    if (active.length > 1) issues.push('同一事件的裝備增傷乘區尚未驗證');
+    if (active.length === 1 && active[0].value !== null) {
+      equipmentMultiplier += active[0].value / 100;
+      extraEstimates.push('equipment:single-bonus-multiplier-development');
+    }
+  }
   if (attack !== null && attack < 0) issues.push('攻擊值不可為負數');
   if (Object.values(probability).some((p) => p !== null && (p < 0 || p > 1)))
     issues.push('命中機率必須介於0與1');
@@ -230,6 +276,7 @@ export function calculateDamage(request: DamageRequest): DamageResult {
         : base *
           multipliers['damage-multiplier']! *
           multipliers['enemy-multiplier']! *
+          equipmentMultiplier *
           weighted!;
     return { id: hit.id, expectedDamage: damage, baseDamage: base };
   });
@@ -280,7 +327,8 @@ export function calculateDamage(request: DamageRequest): DamageResult {
               multiplier:
                 multipliers[kind + '-multiplier']! *
                 multipliers['damage-multiplier']! *
-                multipliers['enemy-multiplier']!,
+                multipliers['enemy-multiplier']! *
+                equipmentMultiplier,
             })),
             { probability: probability['miss-probability']!, multiplier: 0 },
           ],

@@ -568,3 +568,11 @@ Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過�
 Windows、Node 22.14.0、pnpm 10.6.5、Playwright Chromium。資料查驗通過 135 個 SHA-256、60 條普通定音、94 條止戈、來源引用及 11.4% 預估標記。舊 100.json blob 維持 ce244557e140bf4ecb91ef468e8997c9969da57d。
 
 首三次單元回歸依序修正弓箭合成樣本空陣列、舊版無類別套裝計數、普通武器定音使用錯誤部位鍵。最終 `pnpm.cmd lint`、`pnpm.cmd build` 通過。`pnpm.cmd test` 通過 365 項（176／51／41／9／88）。`pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list` 通過 16 項（15.7 秒）。涵蓋舊資料與匯入、生成、裝備部位與滿值、止戈、弓箭套裝存檔。單元測試含弓箭配對、套裝分組、PvE／PvP 止戈、弓箭非套裝數值對 DPS 的隔離。日誌位於 management/tests/logs/tier100-v4-2026-12-09/。
+
+## 2026-12-09 ISSUE-021 第二階段
+
+Windows、Node 22.14.0、pnpm 10.6.5。資料階段：node tools/build-tier100-development.mjs --check 通過，核對原 v4 135 個檔案雜湊與 100.json 原 blob。開發包可通過 PlayerArchiveSchema，含 16 件基礎定義、60 個本地技能事件預留條目、31 組套裝。正式標記拒絕測試通過。
+
+軟體階段：首次單元測試有 1 項斷言把 JSON 缺少選用欄位視為顯式 undefined 屬性，已修正並重跑。最終 pnpm.cmd lint、pnpm.cmd build、pnpm.cmd test 通過，單元及整合共 370 項（176／53／42／9／90）。核對未知合法下限時已知手填仍可模擬，缺必要值時保持未知。另驗證承音、定音依事件、四件套門檻、無裝配的效果隔離與弓箭只計配對。
+
+瀏覽器階段：pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list。桌面及手機 Chromium 合計 18 項通過（17.4 秒），包含獨立開發包匯入、承音裝備儲存及 JSON 回讀，以及既有手動／截圖／工坊／配裝回歸。日誌見 management/tests/logs/tier100-pve-2026-12-09/。

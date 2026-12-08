@@ -1,0 +1,144 @@
+
+> wwm-dps-workspace@0.1.0 test G:\git\wwm
+> pnpm -r test
+
+Scope: 5 of 6 workspace projects
+packages/game-data test$ vitest run
+packages/game-data test:  RUN  v3.2.7 G:/git/wwm/packages/game-data
+packages/game-data test:  ✓ src/path-coverage.test.ts (2 tests) 3ms
+packages/game-data test:  ✓ src/ocr-trace.test.ts (3 tests) 11ms
+packages/game-data test:  ✓ src/damage-contract.test.ts (3 tests) 16ms
+packages/game-data test:  ✓ src/version-contracts.test.ts (5 tests) 12ms
+packages/game-data test:  ✓ src/equipment-evidence.test.ts (5 tests) 24ms
+packages/game-data test:  ✓ src/player-schemas.test.ts (14 tests) 44ms
+packages/game-data test:  ✓ src/import-review.test.ts (16 tests) 48ms
+packages/game-data test:  ✓ src/value-resolution.test.ts (33 tests) 48ms
+packages/game-data test:  ✓ src/schemas.test.ts (51 tests) 46ms
+packages/game-data test:  ✓ src/equipment-rules.test.ts (35 tests) 66ms
+packages/game-data test:  ✓ src/equipment-generation.test.ts (9 tests) 71ms
+packages/game-data test:  Test Files  11 passed (11)
+packages/game-data test:       Tests  176 passed (176)
+packages/game-data test:    Start at  00:58:19
+packages/game-data test:    Duration  623ms (transform 590ms, setup 0ms, collect 2.47s, tests 390ms, environment 3ms, prepare 1.48s)
+packages/game-data test: Done
+packages/stat-engine test$ pnpm --filter @wwm/game-data build && vitest run
+packages/stat-engine test: > @wwm/game-data@0.1.0 build G:\git\wwm\packages\game-data
+packages/stat-engine test: > tsc -p tsconfig.build.json
+packages/stat-engine test:  RUN  v3.2.7 G:/git/wwm/packages/stat-engine
+packages/stat-engine test:  ✓ src/sets.test.ts (5 tests) 37ms
+packages/stat-engine test:  ✓ src/paths.test.ts (1 test) 49ms
+packages/stat-engine test:  ✓ src/measurement.test.ts (13 tests) 59ms
+packages/stat-engine test:  ✓ src/engine.test.ts (33 tests) 84ms
+packages/stat-engine test:  Test Files  4 passed (4)
+packages/stat-engine test:       Tests  52 passed (52)
+packages/stat-engine test:    Start at  00:58:21
+packages/stat-engine test:    Duration  713ms (transform 205ms, setup 0ms, collect 1.49s, tests 230ms, environment 0ms, prepare 451ms)
+packages/stat-engine test: Done
+packages/combat-engine test$ pnpm --filter @wwm/stat-engine... build && vitest run
+packages/combat-engine test: Scope: 2 of 6 workspace projects
+packages/combat-engine test: ../game-data build$ tsc -p tsconfig.build.json
+packages/combat-engine test: ../game-data build: Done
+packages/combat-engine test: ../stat-engine build$ tsc -p tsconfig.build.json
+packages/combat-engine test: ../stat-engine build: Done
+packages/combat-engine test:  RUN  v3.2.7 G:/git/wwm/packages/combat-engine
+packages/combat-engine test:  ✓ src/paths.test.ts (1 test) 82ms
+packages/combat-engine test:  ✓ src/engine.test.ts (30 tests) 130ms
+packages/combat-engine test:  ✓ src/simulation.test.ts (10 tests) 1222ms
+packages/combat-engine test:    ✓ S11 synthetic simulation > uses distinct seeds, exact outcomes and an analytic expectation  832ms
+packages/combat-engine test:  Test Files  3 passed (3)
+packages/combat-engine test:       Tests  41 passed (41)
+packages/combat-engine test:    Start at  00:58:25
+packages/combat-engine test:    Duration  1.88s (transform 196ms, setup 0ms, collect 1.21s, tests 1.43s, environment 0ms, prepare 331ms)
+packages/combat-engine test: Done
+packages/optimizer test$ pnpm --filter @wwm/combat-engine... build && vitest run
+packages/optimizer test: Scope: 3 of 6 workspace projects
+packages/optimizer test: ../game-data build$ tsc -p tsconfig.build.json
+packages/optimizer test: ../game-data build: Done
+packages/optimizer test: ../stat-engine build$ tsc -p tsconfig.build.json
+packages/optimizer test: ../stat-engine build: Done
+packages/optimizer test: ../combat-engine build$ tsc -p tsconfig.build.json
+packages/optimizer test: ../combat-engine build: Done
+packages/optimizer test:  RUN  v3.2.7 G:/git/wwm/packages/optimizer
+packages/optimizer test:  ✓ src/index.test.ts (9 tests) 182ms
+packages/optimizer test:  Test Files  1 passed (1)
+packages/optimizer test:       Tests  9 passed (9)
+packages/optimizer test:    Start at  00:58:30
+packages/optimizer test:    Duration  857ms (transform 127ms, setup 0ms, collect 434ms, tests 182ms, environment 0ms, prepare 74ms)
+packages/optimizer test: Done
+apps/web test$ pnpm --filter @wwm/optimizer... build && vitest run
+apps/web test: Scope: 4 of 6 workspace projects
+apps/web test: ../../packages/game-data build$ tsc -p tsconfig.build.json
+apps/web test: ../../packages/game-data build: Done
+apps/web test: ../../packages/stat-engine build$ tsc -p tsconfig.build.json
+apps/web test: ../../packages/stat-engine build: Done
+apps/web test: ../../packages/combat-engine build$ tsc -p tsconfig.build.json
+apps/web test: ../../packages/combat-engine build: Done
+apps/web test: ../../packages/optimizer build$ tsc -p tsconfig.build.json
+apps/web test: ../../packages/optimizer build: Done
+apps/web test:  RUN  v3.2.7 G:/git/wwm/apps/web
+apps/web test:  ✓ src/equipment/ocr/OcrPanel.test.tsx (2 tests) 851ms
+apps/web test:    ✓ OCR candidate review UI > requires an explicit add action and exposes unknown confidence  459ms
+apps/web test:    ✓ OCR candidate review UI > does not claim metadata was applied when a manual value is protected  391ms
+apps/web test:  ✓ src/measurement/MeasurementWorkspace.test.tsx (3 tests) 1679ms
+apps/web test:    ✓ S09 observation UI and input > saves explicit form input without changing coefficient data  1640ms
+apps/web test:  ✓ src/equipment/EquipmentWorkshop.test.tsx (3 tests) 907ms
+apps/web test:    ✓ S12 equipment workshop > previews chengyin estimates, opens shared editor and clears stale output  733ms
+apps/web test:  ✓ src/player/CharacterWorkspace.test.tsx (3 tests) 511ms
+apps/web test:  ✓ src/preview/SplendorPreview.test.tsx (2 tests) 570ms
+apps/web test:    ✓ 鳴金·虹試算配置 > 切換配置時顯示所選面板並保留所選心法  339ms
+apps/web test:  ✓ src/rotation/RotationWorkspace.test.tsx (2 tests) 531ms
+apps/web test:    ✓ S10 rotation editor > validates a fixed rotation and reports cooldown errors after editing  348ms
+apps/web test:  ✓ src/calculation/DamageWorkspace.test.tsx (2 tests) 403ms
+apps/web test:  ✓ src/optimization/OptimizationWorkspace.test.tsx (3 tests) 363ms
+apps/web test:  ❯ src/equipment/tier100-development.test.ts (2 tests | 1 failed) 63ms
+apps/web test:    × imports the development package with source boundaries and all 60 local event mappings 40ms
+apps/web test:      → expected { …(13) } to match object { Object (maximum, minimum, ...) }
+apps/web test: (15 matching properties omitted from actual)
+apps/web test:    ✓ allows known manual or estimated ordinary affixes without marking automatic generation legal 23ms
+apps/web test:  ✓ src/equipment/EquipmentCards.test.tsx (2 tests) 307ms
+apps/web test:  ✓ src/simulation/SimulationWorkspace.test.tsx (3 tests) 333ms
+apps/web test:  ✓ src/App.test.tsx (2 tests) 184ms
+apps/web test:  ✓ src/equipment/EquipmentRulesPanel.test.tsx (3 tests) 265ms
+apps/web test:  ✓ src/equipment/equipment-storage.test.ts (8 tests) 108ms
+apps/web test:  ✓ src/optimization/optimization-storage.test.ts (1 test) 105ms
+apps/web test:  ✓ src/player/database.test.ts (12 tests) 86ms
+apps/web test:  ✓ src/measurement/measurement-storage.test.ts (3 tests) 80ms
+apps/web test:  ✓ src/equipment/generation-storage.test.ts (1 test) 60ms
+apps/web test:  ✓ src/rotation/rotation-storage.test.ts (2 tests) 73ms
+apps/web test:  ✓ src/equipment/editor-model.test.ts (7 tests) 8ms
+apps/web test:  ✓ src/equipment/ocr/ocr.test.ts (16 tests) 13ms
+apps/web test:  ✓ src/player/splendor-reference.test.ts (2 tests) 4ms
+apps/web test:  ✓ src/equipment/tier100-review.test.ts (1 test) 4ms
+apps/web test:  ✓ src/player/recorded-mapping.test.ts (2 tests) 3ms
+apps/web test:  ✓ src/equipment/image-input.test.ts (3 tests) 3ms
+apps/web test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+apps/web test:  FAIL  src/equipment/tier100-development.test.ts > imports the development package with source boundaries and all 60 local event mappings
+apps/web test: AssertionError: expected { …(13) } to match object { Object (maximum, minimum, ...) }
+apps/web test: (15 matching properties omitted from actual)
+apps/web test: - Expected
+apps/web test: + Received
+apps/web test: @@ -1,7 +1,6 @@
+apps/web test:   {
+apps/web test: -   "chengYinModel": undefined,
+apps/web test:     "maximum": {
+apps/web test:       "status": "ESTIMATED",
+apps/web test:       "value": 11.4,
+apps/web test:     },
+apps/web test:     "minimum": {
+apps/web test:  ❯ src/equipment/tier100-development.test.ts:37:5
+apps/web test:      35|   expect(
+apps/web test:      36|     release.affixCaps.find((entry) => entry.affixId === odd.id),
+apps/web test:      37|   ).toMatchObject({
+apps/web test:        |     ^
+apps/web test:      38|     maximum: { value: 11.4, status: 'ESTIMATED' },
+apps/web test:      39|     minimum: { value: 6.8, status: 'ESTIMATED' },
+apps/web test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+apps/web test:  Test Files  1 failed | 24 passed (25)
+apps/web test:       Tests  1 failed | 89 passed (90)
+apps/web test:    Start at  00:58:36
+apps/web test:    Duration  14.25s (transform 636ms, setup 4.17s, collect 3.62s, tests 7.51s, environment 9.29s, prepare 1.42s)
+apps/web test: Failed
+G:\git\wwm\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wwm/web@0.1.0 test: `pnpm --filter @wwm/optimizer... build && vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.

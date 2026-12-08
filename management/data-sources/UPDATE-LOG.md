@@ -31,3 +31,5 @@
 ## 2026-12-09 ISSUE-021 v4 資料包
 
 使用者提供本機 README、6 份 JSON 及 128 張 WebP。保留原有輸入目錄，於 100-v4-review.json 記錄 135 檔 SHA-256。dev 原始 100.json 的 Git blob 仍為 ce244557e140bf4ecb91ef468e8997c9969da57d；來源標注的目標 build 與可核實的 build 分開保存。由原圖轉寫普通武學定音與止戈詞庫到 100-attunements-v4.json，仍為審核資料。
+
+2026-12-09 ISSUE-021 第二階段：新增 100-pve-development-v1.json 可選匯入資料。以 V4 用戶截圖及確認規則為來源，目標 Build 1.0.334.64785，verifiedBuild=null，正式資料及 100.json 保留原樣。外部候選授權待核，沒有納入開發包或正式發布。

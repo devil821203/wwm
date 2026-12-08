@@ -42,6 +42,9 @@ export type Aggregation = {
   stats: Record<string, AggregatedStat>;
   issues: string[];
   warnings: string[];
+  outgoingFourPiece?: NonNullable<
+    NonNullable<GameDataRelease['equipmentSets']>[number]['pveFourPiece']
+  >[];
   arenaEffects?: ReturnType<
     typeof resolveArenaEffects<{ effectId: string; quality: string }>
   >;
@@ -184,18 +187,23 @@ export function aggregateStats(request: EngineRequest): Aggregation {
   }
   const contributions = new Map<string, Contribution[]>();
   for (const stat of release.stats) {
-    contributions.set(stat.id, [
-      {
-        id: 'panel:' + stat.id,
-        label:
-          build.panelMode === 'EQUIPMENT_INCLUDED'
-            ? '已含裝備面板'
-            : '角色基礎面板',
-        value:
-          build.stats.find((s) => s.statId === stat.id)?.value ??
-          unknown(version, '缺少明確面板值，不能假設基礎為0'),
-      },
-    ]);
+    contributions.set(
+      stat.id,
+      stat.equipmentContributionOnly
+        ? []
+        : [
+            {
+              id: 'panel:' + stat.id,
+              label:
+                build.panelMode === 'EQUIPMENT_INCLUDED'
+                  ? '已含裝備面板'
+                  : '角色基礎面板',
+              value:
+                build.stats.find((s) => s.statId === stat.id)?.value ??
+                unknown(version, '缺少明確面板值，不能假設基礎為0'),
+            },
+          ],
+    );
   }
   if (build.panelMode === 'EQUIPMENT_INCLUDED') {
     warnings.push(
@@ -225,7 +233,9 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       const definitions = release.equipment.filter(
         (d) =>
           (item.definitionId === undefined || d.id === item.definitionId) &&
-          (item.setId === undefined || d.setId === item.setId) &&
+          (release.equipmentDevelopment ||
+            item.setId === undefined ||
+            d.setId === item.setId) &&
           (!item.affixLayout || d.requiredLevel === item.equipmentLevel) &&
           (archerySlot(d.slotId) ?? d.slotId) === slot &&
           d.tierId === item.tierId &&
@@ -234,7 +244,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       const definition = definitions.length === 1 ? definitions[0] : undefined;
       const group = equipmentSetGroup(slot);
       const setId =
-        group === 'ARCHERY'
+        group === 'ARCHERY' || release.equipmentDevelopment
           ? (item.setId ?? definition?.setId)
           : definition?.setId;
       if (setId) {
@@ -254,7 +264,10 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       warnings.push(...resolved.warnings);
       if (resolved.equipment.validation.status === 'INVALID')
         issues.push('裝備不合法：' + id);
-      else if (resolved.equipment.validation.status === 'UNVERIFIED')
+      else if (
+        resolved.equipment.validation.status === 'UNVERIFIED' &&
+        !resolved.canSimulateKnownValues
+      )
         warnings.push(
           '裝備 ' + id + ' 尚未通過完整合法性驗證；本次只作數值預覽',
         );
@@ -323,6 +336,10 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         if (!set?.verified) {
           issues.push('套裝完整效果未驗證：' + id);
           continue;
+        }
+        if (members.size >= 4 && set.pveFourPiece) {
+          result.outgoingFourPiece ??= [];
+          result.outgoingFourPiece.push(set.pveFourPiece);
         }
         for (const bonus of set.bonuses) {
           if (

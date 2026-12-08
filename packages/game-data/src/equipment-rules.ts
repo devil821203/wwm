@@ -66,7 +66,9 @@ export function resolveEquipment(
       ? release.equipment.filter(
           (def) =>
             (item.definitionId === undefined || item.definitionId === def.id) &&
-            (item.setId === undefined || item.setId === def.setId) &&
+            (release.equipmentDevelopment ||
+              item.setId === undefined ||
+              item.setId === def.setId) &&
             (!item.affixLayout || item.equipmentLevel === def.requiredLevel) &&
             def.slotId === item.slotId &&
             def.tierId === item.tierId &&
@@ -84,6 +86,7 @@ export function resolveEquipment(
       equipment: item,
       warnings,
       canApplyLegalMaximum: false,
+      canSimulateKnownValues: true,
       provenance: summarizeProvenance({}, [], version ?? ''),
     };
   }
@@ -169,10 +172,15 @@ export function resolveEquipment(
               cap.tierId === item.tierId &&
               cap.quality === item.quality &&
               cap.affixId === affix.affixId &&
-              cap.tuningStage === item.tuningStage,
+              (cap.tuningStage === item.tuningStage ||
+                (release.equipmentDevelopment && cap.tuningStage === null)),
           )
         : [];
-    const cap = found.length === 1 ? found[0] : undefined;
+    const exact = found.filter(
+      (candidate) => candidate.tuningStage === item.tuningStage,
+    );
+    const applicable = exact.length ? exact : found;
+    const cap = applicable.length === 1 ? applicable[0] : undefined;
     if (cap) caps.set(affix.affixId, cap);
     const stat = release?.stats.find(
       (s) =>
@@ -281,12 +289,11 @@ export function resolveEquipment(
         !unitMatches ||
         !cap?.precisionVerified ||
         cap.step === null ||
-        cap.roundingRule === null
+        cap.roundingRule === null ||
+        minimum?.value == null
       )
         unknown.push(affix.affixId + ' 缺少已驗證單位／步進／精度');
-      else if (
-        !nearInteger((effective.value - (minimum?.value ?? 0)) / cap.step)
-      )
+      else if (!nearInteger((effective.value - minimum.value) / cap.step))
         invalid.push(affix.affixId + ' 不符合步進');
       if (effective.status === 'ESTIMATED')
         unknown.push(affix.affixId + ' 使用預估值，不能宣稱精確合法');
@@ -350,7 +357,16 @@ export function resolveEquipment(
     structuralProblems.length === 0 &&
     item.effectiveBaseStats.length > 0 &&
     item.effectiveBaseStats.every((s) => explicit(s.value));
-  return { equipment: item, warnings, provenance, canApplyLegalMaximum };
+  const canSimulateKnownValues =
+    item.validation.status === 'VALID' ||
+    (!!release?.equipmentDevelopment && !!definition && !invalid.length);
+  return {
+    equipment: item,
+    warnings,
+    provenance,
+    canApplyLegalMaximum,
+    canSimulateKnownValues,
+  };
 }
 
 export type EquipmentResolution = {
@@ -358,4 +374,5 @@ export type EquipmentResolution = {
   warnings: string[];
   provenance: ReturnType<typeof summarizeProvenance>;
   canApplyLegalMaximum: boolean;
+  canSimulateKnownValues: boolean;
 };

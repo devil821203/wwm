@@ -15,6 +15,42 @@ function fixture(): SimulationRequest {
   return { combat, mode: 'MONTE_CARLO', seed: 0, samples: 100 };
 }
 describe('S11 synthetic simulation', () => {
+  it('allows known manual equipment values in development without requiring known generation bounds', () => {
+    const combat = combatFixture();
+    combat.release.equipmentDevelopment = {
+      status: 'DRAFT_REVIEW',
+      targetBuild: '1.0.334.64785',
+      verifiedBuild: null,
+      pve: 'DEVELOPMENT_ONLY',
+      pvp: 'DATA_ONLY',
+      idAuthority: 'PROJECT_LOCAL',
+    };
+    const affix = combat.equipment[0].affixes[0];
+    affix.valueMode = 'MANUAL';
+    affix.current = {
+      status: 'MANUAL_CONFIRMED',
+      gameVersionId: combat.release.version.id,
+      value: 85.2,
+      confirmation: {
+        origin: 'MANUAL',
+        confirmedAt: combat.evaluatedAt,
+        evidenceIds: ['synthetic-manual'],
+      },
+    };
+    const cap = combat.release.affixCaps[0];
+    delete cap.minimum;
+    cap.step = null;
+    cap.roundingRule = null;
+    const request = { combat, mode: 'EXPECTED' as const, seed: 0, samples: 1 };
+    expect(simulate(request).meanDps).toBeGreaterThan(0);
+    affix.current = {
+      status: 'UNKNOWN',
+      gameVersionId: combat.release.version.id,
+      value: null,
+      reason: 'test unknown',
+    };
+    expect(simulate(request).meanDps).toBeNull();
+  });
   it('does not use archery base, affixes or tuning as DPS inputs', () => {
     const combat = combatFixture();
     const request = { combat, mode: 'EXPECTED' as const, seed: 0, samples: 1 };

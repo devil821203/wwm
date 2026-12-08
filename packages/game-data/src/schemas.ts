@@ -188,6 +188,7 @@ export const StatDefinitionSchema = z.strictObject({
   name: Text,
   unit: Text,
   description: Text,
+  equipmentContributionOnly: z.literal(true).optional(),
 });
 export const StatValueSchema = z.strictObject({
   statId: IdSchema,
@@ -318,6 +319,7 @@ export const SkillVariantSchema = z
   .strictObject({
     id: IdSchema,
     name: Text,
+    equipmentEventIds: z.array(IdSchema).optional(),
     applicability: z.strictObject({
       characterLevels: z.array(Level).min(1),
       martialArtLevels: z.array(Level).min(1),
@@ -359,6 +361,7 @@ export const SkillSchema = z
   .strictObject({
     ...entityBase,
     name: Text,
+    equipmentEventIds: z.array(IdSchema).optional(),
     martialArtId: IdSchema,
     formulaId: IdSchema.nullable(),
     cooldownMs: Milliseconds.nullable(),
@@ -425,6 +428,13 @@ export const AffixDefinitionSchema = z.strictObject({
   ...entityBase,
   statId: IdSchema,
   name: Text,
+  equipmentScope: z
+    .strictObject({
+      martialArtId: IdSchema.optional(),
+      eventId: IdSchema,
+      kind: z.enum(['DAMAGE', 'HEALING', 'SHIELD']),
+    })
+    .optional(),
 });
 export const AffixCapRuleSchema = z.strictObject({
   ...entityBase,
@@ -607,6 +617,16 @@ export const GameDataReleaseSchema = z
   .strictObject({
     schemaVersion: z.literal('1.0.0'),
     purpose: z.enum(['GAME_DATA', 'SYNTHETIC_TEST']),
+    equipmentDevelopment: z
+      .strictObject({
+        status: z.literal('DRAFT_REVIEW'),
+        targetBuild: Text,
+        verifiedBuild: z.null(),
+        pve: z.literal('DEVELOPMENT_ONLY'),
+        pvp: z.literal('DATA_ONLY'),
+        idAuthority: z.literal('PROJECT_LOCAL'),
+      })
+      .optional(),
     version: GameVersionSchema,
     paths: z.array(PathSchema),
     martialArts: z.array(MartialArtSchema),
@@ -624,6 +644,19 @@ export const GameDataReleaseSchema = z
           name: Text,
           group: z.enum(['MAIN_HAND_ACCESSORY', 'ARMOR', 'ARCHERY']).optional(),
           verified: z.boolean(),
+          pveFourPiece: z
+            .discriminatedUnion('status', [
+              z.strictObject({
+                status: z.literal('PENDING'),
+                scope: z.enum(['OUTGOING', 'DEFENSIVE']),
+              }),
+              z.strictObject({
+                status: z.literal('DEVELOPMENT'),
+                eventId: IdSchema,
+                bonus: ResolvedValueSchema,
+              }),
+            ])
+            .optional(),
           sourceIds: z.array(IdSchema).min(1),
           bonuses: z.array(
             z.strictObject({
@@ -639,6 +672,13 @@ export const GameDataReleaseSchema = z
   })
   .superRefine((release, ctx) => {
     checkNestedVersions(release, release.version.id, ctx);
+    if (release.equipmentDevelopment && release.purpose !== 'SYNTHETIC_TEST')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['equipmentDevelopment'],
+        message:
+          'Development equipment data may not be marked as published game data',
+      });
     const collections = [
       'paths',
       'martialArts',
@@ -767,9 +807,16 @@ export const GameDataReleaseSchema = z
       if (item.formulaId !== null)
         ref('formulas', item.formulaId, ['skills', i, 'formulaId']);
     });
-    release.affixes.forEach((item, i) =>
-      ref('stats', item.statId, ['affixes', i, 'statId']),
-    );
+    release.affixes.forEach((item, i) => {
+      ref('stats', item.statId, ['affixes', i, 'statId']);
+      if (item.equipmentScope?.martialArtId)
+        ref('martialArts', item.equipmentScope.martialArtId, [
+          'affixes',
+          i,
+          'equipmentScope',
+          'martialArtId',
+        ]);
+    });
     release.equipment.forEach((item, i) => {
       if (
         item.requiredLevel !== null &&

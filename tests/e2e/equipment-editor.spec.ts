@@ -1,5 +1,70 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { rulesFixture } from '../../packages/game-data/src/test/equipment-rules-fixture.js';
+
+test('匯入獨立 100 階開發包並儲存可計算的承音裝備', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page
+    .getByLabel('匯入玩家備份')
+    .setInputFiles(
+      'data/staging/equipment-affixes/100-pve-development-v1.json',
+    );
+  await page.getByRole('button', { name: '匯入已檢查備份' }).click();
+  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByRole('button', { name: '生成裝備', exact: true }).click();
+  await page
+    .getByLabel('裝備資料版本', { exact: true })
+    .selectOption('global-100-1-0-334-64785-development-v1');
+  await page.getByLabel('裝備部位', { exact: true }).selectOption('sword');
+  await page.getByLabel('裝備品質', { exact: true }).selectOption('gold');
+  await page.getByLabel('套裝', { exact: true }).selectOption('yudou');
+  await page.getByLabel(/使用承音/).check();
+  for (const [label, name] of [
+    ['固定詞', '最大外功攻擊'],
+    ['隨機詞 1', '會心率'],
+    ['隨機詞 2', '勁'],
+    ['隨機詞 3', '勢'],
+    ['隨機詞 4', '全奇術增傷'],
+    ['定音詞', '外功穿透'],
+  ])
+    await page.getByLabel(label, { exact: true }).selectOption(name);
+  await page.getByLabel('固定詞數值', { exact: true }).fill('85.2');
+  await page
+    .getByRole('button', { name: '填入隨機詞 4滿值', exact: true })
+    .click();
+  await page.getByLabel('定音詞數值', { exact: true }).fill('12.8');
+  await page
+    .getByRole('button', { name: '生成並儲存裝備', exact: true })
+    .click();
+  await expect(page.getByRole('status')).toHaveText(
+    '裝備已儲存，尚未完成合法值驗證。',
+  );
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: '下載 JSON 備份' }).click();
+  const exported = JSON.parse(
+    await readFile((await (await downloading).path())!, 'utf8'),
+  );
+  const [item] = exported.equipment;
+  expect(item.setId).toBe('yudou');
+  expect(
+    item.effectiveBaseStats.map(
+      (entry: { value: { value: number } }) => entry.value.value,
+    ),
+  ).toEqual([75, 175]);
+  expect(item.affixes[0].effective).toMatchObject({
+    value: 85.2,
+    status: 'MANUAL_CONFIRMED',
+  });
+  expect(item.affixes[1].effective.value).toBeCloseTo(9.776);
+  expect(item.affixes[4].effective).toMatchObject({
+    value: 11.4,
+    status: 'ESTIMATED',
+  });
+  expect(item.affixes[5].effective.value).toBe(12.8);
+});
 
 test('生成六詞綴裝備並從資料庫加入配置', async ({ page }) => {
   await page.goto('/');

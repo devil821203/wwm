@@ -53,7 +53,7 @@ export function simulate(
             request.combat.plan.onlyExplicit ||
             item.onlyExplicit === true,
           estimatedAt: request.combat.evaluatedAt,
-        }).equipment.validation.status !== 'VALID'
+        }).canSimulateKnownValues === false
       )
         issues.push('裝備合法性尚未完整驗證：' + id);
     }

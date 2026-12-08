@@ -7,6 +7,84 @@ import {
   unknown,
   estimated,
 } from './test/fixtures.js';
+
+it('applies ordinary attunement only to its declared martial art event', () => {
+  const request = damageFixture();
+  const before = calculateDamage(request).expectedDamage!;
+  const { release } = request;
+  release.stats[1].equipmentContributionOnly = true;
+  release.affixes[1].equipmentScope = {
+    martialArtId: 'synthetic-sword',
+    eventId: 'charged-test',
+    kind: 'DAMAGE',
+  };
+  const selected = request.equipment[0];
+  selected.affixes.push({
+    affixId: 'unused-affix',
+    valueMode: 'MANUAL',
+    current: recorded(7),
+    maximum: unknown(),
+    effective: unknown(),
+  });
+  release.skills[0].equipmentEventIds = [];
+  expect(calculateDamage(request).expectedDamage).toBe(before);
+  release.skills[0].equipmentEventIds = ['charged-test'];
+  expect(calculateDamage(request).expectedDamage).toBeCloseTo(before * 1.07);
+  expect(calculateDamage(request).provenance.containsEstimates).toBe(true);
+  delete release.skills[0].equipmentEventIds;
+  expect(calculateDamage(request).expectedDamage).toBeNull();
+  request.build.equipmentIds = [];
+  expect(calculateDamage(request).issues).not.toContain(
+    '裝備定音缺少此技能事件分類：未使用詞條',
+  );
+});
+
+it('applies a development four-piece boost only to the tagged event after four equipped pieces', () => {
+  const f = damageFixture();
+  const def = f.release.equipment[0];
+  const item = f.equipment[0];
+  def.setId = 'test-four-piece';
+  for (const slotId of ['sword', 'ring', 'pendant']) {
+    const copy = { ...structuredClone(def), slotId, id: slotId + '-def' };
+    const extra = {
+      ...structuredClone(item),
+      slotId,
+      id: slotId + '-item',
+      definitionId: copy.id,
+    };
+    f.release.equipment.push(copy);
+    f.equipment.push(extra);
+    f.build.equipmentIds.push(extra.id);
+  }
+  f.release.equipmentSets = [
+    {
+      id: def.setId,
+      gameVersionId: def.gameVersionId,
+      name: 'Synthetic four-piece',
+      group: 'MAIN_HAND_ACCESSORY',
+      verified: true,
+      sourceIds: ['synthetic-source'],
+      bonuses: [],
+      pveFourPiece: {
+        status: 'DEVELOPMENT',
+        eventId: 'airborne-heavy',
+        bonus: estimated(10),
+      },
+    },
+  ];
+  f.release.skills[0].equipmentEventIds = [];
+  const before = calculateDamage(f).expectedDamage;
+  expect(before).toBeGreaterThan(0);
+  f.release.skills[0].equipmentEventIds = ['airborne-heavy'];
+  expect(calculateDamage(f).expectedDamage).toBeCloseTo(before! * 1.1);
+  f.release.equipmentSets[0].pveFourPiece = {
+    status: 'PENDING',
+    scope: 'OUTGOING',
+  };
+  expect(calculateDamage(f).expectedDamage).toBeNull();
+  f.build.equipmentIds.pop();
+  expect(calculateDamage(f).expectedDamage).toBeGreaterThan(0);
+});
 describe('S08 source-aware aggregation — synthetic only', () => {
   it('adds explicit base panel, purple base and existing affix without rounding', () => {
     const f = damageFixture();

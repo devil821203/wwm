@@ -451,14 +451,19 @@ function EquipmentEditor({
   const observedBase = usesReview
     ? reviewBase(draft.slotId, draft.quality)
     : undefined;
-  const arenaChoices = usesReview ? reviewArena(draft.slotId) : [];
+  const arenaChoices =
+    usesReview || release?.equipmentDevelopment
+      ? reviewArena(draft.slotId)
+      : [];
   const definitions =
     release?.equipment.filter(
       (entry) =>
         entry.requiredLevel === draft.equipmentLevel &&
         entry.slotId === draft.slotId &&
         entry.quality === draft.quality &&
-        (!draft.setId || entry.setId === draft.setId),
+        (release.equipmentDevelopment ||
+          !draft.setId ||
+          entry.setId === draft.setId),
     ) ?? [];
   const selectedDefinition =
     definitions.find((entry) => entry.id === draft.definitionId) ??
@@ -480,11 +485,23 @@ function EquipmentEditor({
           cap.affixId === row.id &&
           cap.tierId === (selectedDefinition?.tierId ?? draft.tierId) &&
           cap.quality === draft.quality &&
-          cap.tuningStage === draft.tuningStage,
+          (cap.tuningStage === draft.tuningStage ||
+            (release.equipmentDevelopment && cap.tuningStage === null)),
       ) ?? [];
-    const cap = caps.length === 1 ? caps[0] : undefined;
-    if (cap?.maximum.status === 'RECORDED')
-      return { value: cap.maximum.value, unit: cap.unit, statusLabel: '' };
+    const exact = caps.filter(
+      (entry) => entry.tuningStage === draft.tuningStage,
+    );
+    const applicable = exact.length ? exact : caps;
+    const cap = applicable.length === 1 ? applicable[0] : undefined;
+    if (
+      cap?.maximum.status === 'RECORDED' ||
+      cap?.maximum.status === 'ESTIMATED'
+    )
+      return {
+        value: cap.maximum.value,
+        unit: cap.unit,
+        statusLabel: valueStatusLabel(cap.maximum),
+      };
     if (!usesReview) return undefined;
     const candidate = reviewMaximum(row.label, draft.slotId, index);
     if (!candidate) return undefined;
@@ -938,6 +955,28 @@ function EquipmentEditor({
           )}
           {!isArchery && (
             <>
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={draft.isChengYin}
+                  onChange={(event) => {
+                    const enabled = event.target.checked;
+                    context({ isChengYin: enabled });
+                    setAffixRows((rows) =>
+                      rows.map((row, index) =>
+                        index < 5
+                          ? {
+                              ...row,
+                              valueMode: enabled ? 'CHENG_YIN' : 'MANUAL',
+                              maxOnChengYinConfirmed: false,
+                            }
+                          : row,
+                      ),
+                    );
+                  }}
+                />
+                使用承音（已確認實值優先，普通詞缺值時依適用規則預估）
+              </label>
               <label htmlFor="generated-stage">調律階段</label>
               <input
                 id="generated-stage"
@@ -1297,7 +1336,7 @@ function ManualRows({
                     confirmed: false,
                     ...(position && {
                       text: '',
-                      valueMode: 'MANUAL',
+                      valueMode: chengYin && index < 5 ? 'CHENG_YIN' : 'MANUAL',
                       reviewMaximum: undefined,
                     }),
                   });
@@ -1418,7 +1457,8 @@ function ManualRows({
                       text: event.target.value,
                       confirmed: !!position && event.target.value !== '',
                       ...(position && {
-                        valueMode: 'MANUAL',
+                        valueMode:
+                          chengYin && index < 5 ? 'CHENG_YIN' : 'MANUAL',
                         reviewMaximum: undefined,
                       }),
                     })
@@ -1440,6 +1480,7 @@ function ManualRows({
                             text: String(maximum.value),
                             confirmed: false,
                             valueMode: 'MAX',
+                            maxOnChengYinConfirmed: true,
                             original: undefined,
                             reviewMaximum: maximum.review,
                           })
