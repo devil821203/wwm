@@ -1,0 +1,2086 @@
+{
+  "equipmentLevel": 100,
+  "gameBuild": null,
+  "publication": "DRAFT_REVIEW",
+  "ordinary": [
+    {
+      "martialArt": "十方破陣",
+      "category": "武學技增傷",
+      "name": "十方破陣・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145144).webp"
+    },
+    {
+      "martialArt": "十方破陣",
+      "category": "蓄力技增傷",
+      "name": "十方破陣・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145144).webp"
+    },
+    {
+      "martialArt": "斬雪刀法",
+      "category": "蓄力技增傷",
+      "name": "斬雪刀法・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145144).webp"
+    },
+    {
+      "martialArt": "斬雪刀法",
+      "category": "武學技增傷",
+      "name": "斬雪刀法・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145144).webp"
+    },
+    {
+      "martialArt": "斬雪刀法",
+      "category": "輕重擊派生技增傷",
+      "name": "斬雪刀法・輕重擊派生技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145144).webp"
+    },
+    {
+      "martialArt": "九重春色",
+      "category": "高頻彈道增傷",
+      "name": "九重春色・高頻彈道增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145150).webp"
+    },
+    {
+      "martialArt": "九重春色",
+      "category": "輕重擊及派生增傷",
+      "name": "九重春色・輕重擊及派生增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145150).webp"
+    },
+    {
+      "martialArt": "九重春色",
+      "category": "武學技增傷",
+      "name": "九重春色・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145150).webp"
+    },
+    {
+      "martialArt": "青山執筆",
+      "category": "特殊及追擊技增傷",
+      "name": "青山執筆・特殊及追擊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145150).webp"
+    },
+    {
+      "martialArt": "青山執筆",
+      "category": "蓄力技增傷",
+      "name": "青山執筆・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145150).webp"
+    },
+    {
+      "martialArt": "泥犁三垢",
+      "category": "武學技增傷",
+      "name": "泥犁三垢・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145153).webp"
+    },
+    {
+      "martialArt": "泥犁三垢",
+      "category": "特殊技增傷",
+      "name": "泥犁三垢・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145153).webp"
+    },
+    {
+      "martialArt": "泥犁三垢",
+      "category": "強效輕擊增傷",
+      "name": "泥犁三垢・強效輕擊增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145153).webp"
+    },
+    {
+      "martialArt": "粟子遊塵",
+      "category": "武學技增傷",
+      "name": "粟子遊塵・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145153).webp"
+    },
+    {
+      "martialArt": "粟子遊塵",
+      "category": "鼠鼠增傷",
+      "name": "粟子遊塵・鼠鼠增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145153).webp"
+    },
+    {
+      "martialArt": "積矩九劍",
+      "category": "武學技增傷",
+      "name": "積矩九劍・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145157).webp"
+    },
+    {
+      "martialArt": "積矩九劍",
+      "category": "流血增傷",
+      "name": "積矩九劍・流血增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145157).webp"
+    },
+    {
+      "martialArt": "積矩九劍",
+      "category": "特殊技增傷",
+      "name": "積矩九劍・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145157).webp"
+    },
+    {
+      "martialArt": "九曲驚神槍",
+      "category": "武學技增傷",
+      "name": "九曲驚神槍・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145157).webp"
+    },
+    {
+      "martialArt": "九曲驚神槍",
+      "category": "蓄力技增傷",
+      "name": "九曲驚神槍・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145157).webp"
+    },
+    {
+      "martialArt": "嗟夫刀法",
+      "category": "護盾增效",
+      "name": "嗟夫刀法・護盾增效",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145201).webp"
+    },
+    {
+      "martialArt": "嗟夫刀法",
+      "category": "特殊技增傷",
+      "name": "嗟夫刀法・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145201).webp"
+    },
+    {
+      "martialArt": "嗟夫刀法",
+      "category": "蓄力技增傷",
+      "name": "嗟夫刀法・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145201).webp"
+    },
+    {
+      "martialArt": "八方風雷槍",
+      "category": "蓄力技增傷",
+      "name": "八方風雷槍・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145201).webp"
+    },
+    {
+      "martialArt": "八方風雷槍",
+      "category": "特殊技增傷",
+      "name": "八方風雷槍・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145201).webp"
+    },
+    {
+      "martialArt": "明川藥典",
+      "category": "武學技增療",
+      "name": "明川藥典・武學技增療",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145207).webp"
+    },
+    {
+      "martialArt": "明川藥典",
+      "category": "治療技增療",
+      "name": "明川藥典・治療技增療",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145207).webp"
+    },
+    {
+      "martialArt": "明川藥典",
+      "category": "特殊技增療",
+      "name": "明川藥典・特殊技增療",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145207).webp"
+    },
+    {
+      "martialArt": "千香引魂蠱",
+      "category": "武學技增療",
+      "name": "千香引魂蠱・武學技增療",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145207).webp"
+    },
+    {
+      "martialArt": "千香引魂蠱",
+      "category": "特殊技增療",
+      "name": "千香引魂蠱・特殊技增療",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145207).webp"
+    },
+    {
+      "martialArt": "醉夢遊春",
+      "category": "武學技增傷",
+      "name": "醉夢遊春・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145212).webp"
+    },
+    {
+      "martialArt": "醉夢遊春",
+      "category": "特殊技增傷",
+      "name": "醉夢遊春・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145212).webp"
+    },
+    {
+      "martialArt": "栗子行雲",
+      "category": "蓄力技增傷",
+      "name": "栗子行雲・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145212).webp"
+    },
+    {
+      "martialArt": "栗子行雲",
+      "category": "武學技增傷",
+      "name": "栗子行雲・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145212).webp"
+    },
+    {
+      "martialArt": "栗子行雲",
+      "category": "特殊技增傷",
+      "name": "栗子行雲・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145212).webp"
+    },
+    {
+      "martialArt": "天志垂象",
+      "category": "蓄力技增傷",
+      "name": "天志垂象・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145215).webp"
+    },
+    {
+      "martialArt": "天志垂象",
+      "category": "輕擊及派生技增傷",
+      "name": "天志垂象・輕擊及派生技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145215).webp"
+    },
+    {
+      "martialArt": "天志垂象",
+      "category": "武學技增傷",
+      "name": "天志垂象・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145215).webp"
+    },
+    {
+      "martialArt": "千機索天",
+      "category": "重擊增傷",
+      "name": "千機索天・重擊增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145215).webp"
+    },
+    {
+      "martialArt": "千機索天",
+      "category": "特殊技增傷",
+      "name": "千機索天・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145215).webp"
+    },
+    {
+      "martialArt": "文動霓裳",
+      "category": "武學技增傷",
+      "name": "文動霓裳・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145218).webp"
+    },
+    {
+      "martialArt": "文動霓裳",
+      "category": "輕重擊及派生增傷",
+      "name": "文動霓裳・輕重擊及派生增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145218).webp"
+    },
+    {
+      "martialArt": "文動霓裳",
+      "category": "特殊技增傷",
+      "name": "文動霓裳・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145218).webp"
+    },
+    {
+      "martialArt": "杏遊草野",
+      "category": "武學技增傷",
+      "name": "杏遊草野・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145218).webp"
+    },
+    {
+      "martialArt": "杏遊草野",
+      "category": "重擊及派生技增傷",
+      "name": "杏遊草野・重擊及派生技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145218).webp"
+    },
+    {
+      "martialArt": "懸身斷水",
+      "category": "濃醺技能增傷",
+      "name": "懸身斷水・濃醺技能增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145223).webp"
+    },
+    {
+      "martialArt": "斷水雙訣",
+      "category": "輕擊增傷",
+      "name": "斷水雙訣・輕擊增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145223).webp"
+    },
+    {
+      "martialArt": "斷水雙訣",
+      "category": "武學技增傷",
+      "name": "斷水雙訣・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145223).webp"
+    },
+    {
+      "martialArt": "懸身拳法",
+      "category": "武學技增傷",
+      "name": "懸身拳法・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145223).webp"
+    },
+    {
+      "martialArt": "懸身拳法",
+      "category": "特殊技增傷",
+      "name": "懸身拳法・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145223).webp"
+    },
+    {
+      "martialArt": "撥山取月槍",
+      "category": "武學技增傷",
+      "name": "撥山取月槍・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145228).webp"
+    },
+    {
+      "martialArt": "撥山取月槍",
+      "category": "特殊技增傷",
+      "name": "撥山取月槍・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145228).webp"
+    },
+    {
+      "martialArt": "決獄懸鋒槍",
+      "category": "武學技增傷",
+      "name": "決獄懸鋒槍・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145228).webp"
+    },
+    {
+      "martialArt": "決獄懸鋒槍",
+      "category": "特殊技增傷",
+      "name": "決獄懸鋒槍・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145228).webp"
+    },
+    {
+      "martialArt": "懸鋒取月",
+      "category": "輕重擊派生增傷",
+      "name": "懸鋒取月・輕重擊派生增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(20261208-145228).webp"
+    },
+    {
+      "martialArt": "無名劍法",
+      "category": "武學技增傷",
+      "name": "無名劍法・武學技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(7).webp"
+    },
+    {
+      "martialArt": "無名劍法",
+      "category": "特殊技增傷",
+      "name": "無名劍法・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(7).webp"
+    },
+    {
+      "martialArt": "無名劍法",
+      "category": "蓄力技增傷",
+      "name": "無名劍法・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(7).webp"
+    },
+    {
+      "martialArt": "無名槍法",
+      "category": "蓄力技增傷",
+      "name": "無名槍法・蓄力技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(7).webp"
+    },
+    {
+      "martialArt": "無名槍法",
+      "category": "特殊技增傷",
+      "name": "無名槍法・特殊技增傷",
+      "skillId": null,
+      "slotStatus": "REVIEW_PENDING",
+      "value": {
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      "evidence": "image(7).webp"
+    }
+  ],
+  "arena": [
+    {
+      "id": "arena-guard-break-qi",
+      "slot": "weapon",
+      "name": "破防真氣",
+      "skillId": null,
+      "trigger": "破防成功",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害12，間隔5秒",
+        "gold": "真氣傷害15、自回10真氣，間隔5秒"
+      },
+      "evidence": "image(20261208-154104).webp"
+    },
+    {
+      "id": "arena-guard-break-vulnerability",
+      "slot": "weapon",
+      "name": "破防易傷",
+      "skillId": null,
+      "trigger": "破防成功",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "3秒易傷10%",
+        "gold": "5秒易傷12%"
+      },
+      "evidence": "image(20261208-154104).webp"
+    },
+    {
+      "id": "arena-counter-tenacity",
+      "slot": "weapon",
+      "name": "防禦反擊強韌",
+      "skillId": null,
+      "trigger": "反擊造成傷害",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "強韌1.5秒",
+        "gold": "強韌1.5秒、回30耐力"
+      },
+      "evidence": "image(20261208-154104).webp"
+    },
+    {
+      "id": "arena-counter-qi",
+      "slot": "weapon",
+      "name": "反擊追加真氣",
+      "skillId": null,
+      "trigger": "反擊命中未防禦目標後6秒內直傷命中受擊／受控目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害4，最多4次",
+        "gold": "先回5真氣，追加真氣傷害5，最多4次"
+      },
+      "evidence": "image(20261208-154112).webp"
+    },
+    {
+      "id": "arena-execute-essence",
+      "slot": "weapon",
+      "name": "處決精元",
+      "skillId": null,
+      "trigger": "使用處決",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回20精元，8秒內治療額外回2精元，最多5次",
+        "gold": "同紫，另8秒奇術傷害+20%"
+      },
+      "evidence": "image(20261208-154112).webp"
+    },
+    {
+      "id": "arena-execute-endurance",
+      "slot": "weapon",
+      "name": "處決耐力",
+      "skillId": null,
+      "trigger": "使用處決",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回50耐力",
+        "gold": "回50耐力、強韌3秒"
+      },
+      "evidence": "image(9).webp"
+    },
+    {
+      "id": "arena-break-control-tenacity",
+      "slot": "head",
+      "name": "解控強韌",
+      "skillId": null,
+      "trigger": "成功解控、霸體結束",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "強韌2秒",
+        "gold": "強韌2.8秒"
+      },
+      "evidence": "image(20261208-154730).webp"
+    },
+    {
+      "id": "arena-break-control-endurance",
+      "slot": "head",
+      "name": "解控耐力",
+      "skillId": null,
+      "trigger": "成功解控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回30耐力",
+        "gold": "回30耐力、解控調息減4秒，上限4秒"
+      },
+      "evidence": "image(20261208-154730).webp"
+    },
+    {
+      "id": "arena-break-control-damage",
+      "slot": "head",
+      "name": "解控增傷",
+      "skillId": null,
+      "trigger": "成功解控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "5秒真氣傷害+20%",
+        "gold": "5秒氣血與真氣傷害+20%"
+      },
+      "evidence": "image(20261208-154730).webp"
+    },
+    {
+      "id": "arena-controlled-mitigation",
+      "slot": "chest",
+      "name": "受擊受控減傷",
+      "skillId": null,
+      "trigger": "受擊或受控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "減傷20%",
+        "gold": "減傷28%"
+      },
+      "evidence": "image(20261208-154741).webp"
+    },
+    {
+      "id": "arena-mystic-mitigation",
+      "slot": "chest",
+      "name": "奇術減傷",
+      "skillId": null,
+      "trigger": "受到奇術傷害",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "減傷25%",
+        "gold": "減傷35%"
+      },
+      "evidence": "image(20261208-154741).webp"
+    },
+    {
+      "id": "arena-martial-mitigation",
+      "slot": "chest",
+      "name": "武學減傷",
+      "skillId": null,
+      "trigger": "受到武學傷害",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "減傷25%",
+        "gold": "減傷35%"
+      },
+      "evidence": "image(20261208-154741).webp"
+    },
+    {
+      "id": "arena-dodge-qi",
+      "slot": "legs",
+      "name": "閃避回真氣",
+      "skillId": null,
+      "trigger": "閃避抵消攻擊",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回15真氣，間隔10秒",
+        "gold": "回20真氣，間隔10秒"
+      },
+      "evidence": "image(20261208-154331).webp"
+    },
+    {
+      "id": "arena-dodge-hp",
+      "slot": "legs",
+      "name": "閃避回血",
+      "skillId": null,
+      "trigger": "閃避抵消攻擊",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回最大氣血6%，間隔10秒",
+        "gold": "回最大氣血8%，間隔10秒"
+      },
+      "evidence": "image(20261208-154331).webp"
+    },
+    {
+      "id": "arena-dodge-endurance",
+      "slot": "legs",
+      "name": "閃避回耐力",
+      "skillId": null,
+      "trigger": "閃避抵消攻擊",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回20耐力，間隔5秒",
+        "gold": "回20耐力，2秒閃避無耐力消耗，間隔5秒"
+      },
+      "evidence": "image(20261208-154331).webp"
+    },
+    {
+      "id": "arena-deflect-essence",
+      "slot": "wrist",
+      "name": "卸勢精元",
+      "skillId": null,
+      "trigger": "卸勢成功",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回8精元，間隔5秒",
+        "gold": "回8精元、5秒奇術傷害+12%，間隔5秒"
+      },
+      "evidence": "image(20261208-154349).webp"
+    },
+    {
+      "id": "arena-deflect-qi-recovery",
+      "slot": "wrist",
+      "name": "卸勢回真氣",
+      "skillId": null,
+      "trigger": "卸勢成功",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回12真氣，間隔10秒",
+        "gold": "回16真氣，間隔10秒"
+      },
+      "evidence": "image(20261208-154349).webp"
+    },
+    {
+      "id": "arena-deflect-qi-damage",
+      "slot": "wrist",
+      "name": "卸勢真氣傷害",
+      "skillId": null,
+      "trigger": "卸勢成功",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害+25%",
+        "gold": "間隔不超過1.5秒的連續卸勢逐次+25／30／35／40%"
+      },
+      "evidence": "image(20261208-154349).webp"
+    },
+    {
+      "id": "arena-qiankun-root",
+      "slot": "ring",
+      "name": "乾坤定・定身",
+      "skillId": null,
+      "trigger": "定身命中",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "延長0.5秒，結束後硬直0.2秒",
+        "gold": "同紫，強韌目標再延長0.4秒"
+      },
+      "evidence": "image(20261208-153552).webp"
+    },
+    {
+      "id": "arena-tuiyi-qi",
+      "slot": "ring",
+      "name": "退亦有方",
+      "skillId": null,
+      "trigger": "劍氣命中",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "受擊目標追加10真氣傷害",
+        "gold": "受擊或受控目標追加12真氣傷害"
+      },
+      "evidence": "image(20261208-153552).webp"
+    },
+    {
+      "id": "arena-qiankun-cooldown",
+      "slot": "ring",
+      "name": "乾坤定・調息",
+      "skillId": null,
+      "trigger": "命中",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "解控調息減4秒",
+        "gold": "解控調息減4秒且回10真氣"
+      },
+      "evidence": "image(20261208-153552).webp"
+    },
+    {
+      "id": "arena-wanjunpo",
+      "slot": "ring",
+      "name": "萬軍破",
+      "skillId": null,
+      "trigger": "命中強韌目標，間隔5秒",
+      "status": "CONFIRMED",
+      "quality": {
+        "purple": "真氣傷害15，定身0.5秒",
+        "gold": "真氣傷害20，定身0.5秒，回20耐力"
+      },
+      "evidence": "image(20261208-153552).webp",
+      "parameters": {
+        "purple": {
+          "qiDamage": 15,
+          "rootSeconds": 0.5
+        },
+        "gold": {
+          "qiDamage": 20,
+          "rootSeconds": 0.5,
+          "enduranceRecovery": 20
+        },
+        "cooldownSeconds": 5
+      }
+    },
+    {
+      "id": "arena-bairen",
+      "slot": "ring",
+      "name": "白刃殺將",
+      "skillId": null,
+      "trigger": "派生斬或刺命中受擊／受控目標，間隔3秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回1刀勢",
+        "gold": "回1刀勢與15真氣"
+      },
+      "evidence": "image(20261208-153558).webp"
+    },
+    {
+      "id": "arena-feihong",
+      "slot": "ring",
+      "name": "飛鴻踏雪",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加15%傷害",
+        "gold": "追加20%傷害並吸取30%氣血"
+      },
+      "evidence": "image(20261208-153558).webp"
+    },
+    {
+      "id": "arena-huanqianjun",
+      "slot": "ring",
+      "name": "喚千軍",
+      "skillId": null,
+      "trigger": "安西軍命中未防禦目標，間隔3秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加10真氣傷害",
+        "gold": "追加15真氣傷害"
+      },
+      "evidence": "image(20261208-153558).webp"
+    },
+    {
+      "id": "arena-dangbahuang",
+      "slot": "ring",
+      "name": "蕩八荒",
+      "skillId": null,
+      "trigger": "使目標進入受擊／受控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒易傷10%",
+        "gold": "10秒易傷10%、自身強韌3秒"
+      },
+      "evidence": "image(20261208-153558).webp"
+    },
+    {
+      "id": "arena-paochun",
+      "slot": "ring",
+      "name": "拋春恨",
+      "skillId": null,
+      "trigger": "造成定身",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "延長0.6秒",
+        "gold": "延長0.6秒，強韌再延長0.4秒"
+      },
+      "evidence": "image(20261208-153603).webp"
+    },
+    {
+      "id": "arena-chunjin",
+      "slot": "ring",
+      "name": "春盡山空",
+      "skillId": null,
+      "trigger": "使目標受擊或受控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "5秒易傷12%",
+        "gold": "5秒易傷12%、強韌2秒"
+      },
+      "evidence": "image(20261208-153603).webp"
+    },
+    {
+      "id": "arena-pingshan",
+      "slot": "ring",
+      "name": "屏山斷翠",
+      "skillId": null,
+      "trigger": "彈道強化期間彈道命中，間隔1秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "受擊／受控目標額外3真氣傷害",
+        "gold": "未防禦目標額外3真氣傷害"
+      },
+      "evidence": "image(20261208-153603).webp"
+    },
+    {
+      "id": "arena-buxiehua",
+      "slot": "ring",
+      "name": "不謝花",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "3秒每層真氣易傷6%，最多5層",
+        "gold": "3秒每層真氣易傷10%，最多5層"
+      },
+      "evidence": "image(20261208-153603).webp"
+    },
+    {
+      "id": "arena-xiazhang",
+      "slot": "ring",
+      "name": "癡障",
+      "skillId": null,
+      "trigger": "命中低真氣目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣竭時每次疊處決增傷3%，最多10層",
+        "gold": "真氣低於30%時同效果"
+      },
+      "evidence": "image(20261208-153608).webp"
+    },
+    {
+      "id": "arena-qiansheng",
+      "slot": "ring",
+      "name": "牽繩引刃",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害10",
+        "gold": "真氣傷害12、禁止疾跑6秒"
+      },
+      "evidence": "image(20261208-153608).webp"
+    },
+    {
+      "id": "arena-tanhuo",
+      "slot": "ring",
+      "name": "貪禍",
+      "skillId": null,
+      "trigger": "貪禍或斷水追擊命中受擊／受控目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "2秒內癡障追加10真氣傷害",
+        "gold": "同紫，施放中強韌"
+      },
+      "evidence": "image(20261208-153608).webp"
+    },
+    {
+      "id": "arena-shushu",
+      "slot": "ring",
+      "name": "鼠鼠生成",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "3秒內每層受療-6%，最多5層",
+        "gold": "3秒內每層受療-10%，最多5層"
+      },
+      "evidence": "image(20261208-153608).webp"
+    },
+    {
+      "id": "arena-neiyi",
+      "slot": "ring",
+      "name": "內一衡徑數",
+      "skillId": null,
+      "trigger": "末段上斬命中受擊／受控目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "2層流血",
+        "gold": "2層流血、短暫定身"
+      },
+      "evidence": "image(20261208-153612).webp"
+    },
+    {
+      "id": "arena-cisan",
+      "slot": "ring",
+      "name": "次三衡徑數",
+      "skillId": null,
+      "trigger": "同一目標連擊，每次施放限一次",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "4次回20耐力",
+        "gold": "3次回25耐力"
+      },
+      "evidence": "image(20261208-153612).webp"
+    },
+    {
+      "id": "arena-chouwujiu",
+      "slot": "ring",
+      "name": "愁無酒",
+      "skillId": null,
+      "trigger": "取得湧泉／江流",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害+8／16%",
+        "gold": "真氣傷害+15／20%"
+      },
+      "evidence": "image(20261208-153612).webp"
+    },
+    {
+      "id": "arena-saoqianjun",
+      "slot": "ring",
+      "name": "掃千軍",
+      "skillId": null,
+      "trigger": "每命中一人，強韌目標雙倍，間隔15秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每人強韌0.5秒，最多4人",
+        "gold": "每人強韌0.6秒、回5耐力，最多5人"
+      },
+      "evidence": "image(20261208-153612).webp"
+    },
+    {
+      "id": "arena-fengleixiao",
+      "slot": "ring",
+      "name": "風雷嘯",
+      "skillId": null,
+      "trigger": "命中低真氣目標，目標10秒內免重複浮空",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣竭目標浮空",
+        "gold": "真氣低於30%目標浮空"
+      },
+      "evidence": "image(20261208-153616).webp"
+    },
+    {
+      "id": "arena-jingleizhen",
+      "slot": "ring",
+      "name": "驚雷震",
+      "skillId": null,
+      "trigger": "下砸使目標受擊或受控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "獲得摧鼓",
+        "gold": "摧鼓及霸體2秒"
+      },
+      "evidence": "image(20261208-153616).webp"
+    },
+    {
+      "id": "arena-zhuri",
+      "slot": "ring",
+      "name": "逐日追風",
+      "skillId": null,
+      "trigger": "末段橫掃每命中一人",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "強韌1.2秒，最多4.8秒",
+        "gold": "強韌1.5秒，最多6秒，命中至少兩人另霸體3秒"
+      },
+      "evidence": "image(20261208-153616).webp"
+    },
+    {
+      "id": "arena-yingyang",
+      "slot": "ring",
+      "name": "鷹揚虎視",
+      "skillId": null,
+      "trigger": "施放首秒受傷",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣血護盾、1戰意、附近敵方硬直",
+        "gold": "同紫，另霸體2秒"
+      },
+      "evidence": "image(20261208-153616).webp"
+    },
+    {
+      "id": "arena-baiyun",
+      "slot": "ring",
+      "name": "白雲無盡",
+      "skillId": null,
+      "trigger": "施放武學感知技",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣血恢復量-30%，範圍友方回10真氣",
+        "gold": "氣血恢復量-20%，範圍友方回10真氣，氣竭友方再回5"
+      },
+      "evidence": "image(20261208-153620).webp"
+    },
+    {
+      "id": "arena-qiangui",
+      "slot": "ring",
+      "name": "千苒餘響",
+      "skillId": null,
+      "trigger": "護衛目標，間隔60秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "前10秒免疫氣竭",
+        "gold": "同紫，每秒回2真氣"
+      },
+      "evidence": "image(20261208-153620).webp"
+    },
+    {
+      "id": "arena-yinian",
+      "slot": "ring",
+      "name": "一念浮生",
+      "skillId": null,
+      "trigger": "施放命中友方",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "依人數霸體1／2／3／4秒",
+        "gold": "霸體1.2／2.4／3.6／4.8秒"
+      },
+      "evidence": "image(20261208-153620).webp"
+    },
+    {
+      "id": "arena-zhaoyu",
+      "slot": "ring",
+      "name": "朝雨輕塵",
+      "skillId": null,
+      "trigger": "對受擊／受控單位施放",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "受療+30%持續5秒，間隔5秒",
+        "gold": "同紫，另3秒強韌，間隔15秒"
+      },
+      "evidence": "image(20261208-153620).webp"
+    },
+    {
+      "id": "arena-hongxiao",
+      "slot": "ring",
+      "name": "紅消香斷",
+      "skillId": null,
+      "trigger": "使目標受擊／受控，間隔3秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回半朵殘紅",
+        "gold": "回半朵殘紅、強韌2秒"
+      },
+      "evidence": "image(20261208-153624).webp"
+    },
+    {
+      "id": "arena-lvxu",
+      "slot": "ring",
+      "name": "履虛掃塵",
+      "skillId": null,
+      "trigger": "命中低真氣目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣竭時禁止疾跑跳躍5秒",
+        "gold": "真氣低於30%時禁止疾跑跳躍5秒"
+      },
+      "evidence": "image(20261208-153624).webp"
+    },
+    {
+      "id": "arena-liufeng",
+      "slot": "ring",
+      "name": "流風回雪",
+      "skillId": null,
+      "trigger": "同目標連擊間隔不超過2秒，目標5秒免重複",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "6次追加10真氣傷害",
+        "gold": "5次追加12真氣傷害"
+      },
+      "evidence": "image(20261208-153624).webp"
+    },
+    {
+      "id": "arena-fensuo",
+      "slot": "ring",
+      "name": "焚巢搗穴",
+      "skillId": null,
+      "trigger": "引爆命中，強韌目標額外一層，持續10秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每人增傷2%，最多計4人",
+        "gold": "每人增傷2.4%，最多計5人"
+      },
+      "evidence": "image(20261208-153624).webp"
+    },
+    {
+      "id": "arena-moru",
+      "slot": "ring",
+      "name": "莫如法天",
+      "skillId": null,
+      "trigger": "後退完美閃避，間隔3秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回10真氣，技能中免疫真氣傷害",
+        "gold": "同紫，另強韌3秒"
+      },
+      "evidence": "image(20261208-153627).webp"
+    },
+    {
+      "id": "arena-tianxia",
+      "slot": "ring",
+      "name": "天下歸義",
+      "skillId": null,
+      "trigger": "命中強韌目標，間隔15秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "強韌1.5秒",
+        "gold": "強韌1.5秒、回15真氣"
+      },
+      "evidence": "image(20261208-153627).webp"
+    },
+    {
+      "id": "arena-feilai",
+      "slot": "ring",
+      "name": "飛來勢",
+      "skillId": null,
+      "trigger": "使目標受擊／受控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒易傷10%",
+        "gold": "10秒易傷10%、強韌3秒"
+      },
+      "evidence": "image(20261208-153627).webp"
+    },
+    {
+      "id": "arena-suotian",
+      "slot": "ring",
+      "name": "索天勢",
+      "skillId": null,
+      "trigger": "每命中一名敵方，最多計5人",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回0.6天志",
+        "gold": "回0.6天志與3%最大氣血"
+      },
+      "evidence": "image(20261208-153627).webp"
+    },
+    {
+      "id": "arena-jinghe",
+      "slot": "ring",
+      "name": "驚鶴舞翅",
+      "skillId": null,
+      "trigger": "造成羅纏",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "延長0.6秒",
+        "gold": "延長0.6秒，強韌再延長0.4秒"
+      },
+      "evidence": "image(20261208-153633).webp"
+    },
+    {
+      "id": "arena-beifeng",
+      "slot": "ring",
+      "name": "北風捲地",
+      "skillId": null,
+      "trigger": "使目標受擊／受控",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒易傷10%",
+        "gold": "10秒易傷10%、追加15真氣傷害"
+      },
+      "evidence": "image(20261208-153633).webp"
+    },
+    {
+      "id": "arena-yishan",
+      "slot": "ring",
+      "name": "一扇生息",
+      "skillId": null,
+      "trigger": "命中強韌目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害15",
+        "gold": "真氣傷害20、回20雅意（每次施放一次）"
+      },
+      "evidence": "image(20261208-153633).webp"
+    },
+    {
+      "id": "arena-lingbo",
+      "slot": "ring",
+      "name": "凌波滴露",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每敵減傷8%一層，10秒最多3層",
+        "gold": "每敵減傷12%一層，10秒最多4層"
+      },
+      "evidence": "image(20261208-153633).webp"
+    },
+    {
+      "id": "arena-sword-light",
+      "slot": "pendant",
+      "name": "劍・輕擊",
+      "skillId": null,
+      "trigger": "每次命中疊劍引，4秒內5層引爆",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "真氣傷害10",
+        "gold": "真氣傷害10、目標8秒易傷5%"
+      },
+      "evidence": "image(20261208-154122).webp"
+    },
+    {
+      "id": "arena-wuyi",
+      "slot": "pendant",
+      "name": "無以為家",
+      "skillId": null,
+      "trigger": "劍氣命中未防禦目標，間隔3秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回15耐力",
+        "gold": "回15耐力、額外12%氣血傷害"
+      },
+      "evidence": "image(20261208-154122).webp"
+    },
+    {
+      "id": "arena-saolianshan",
+      "slot": "pendant",
+      "name": "掃連山",
+      "skillId": null,
+      "trigger": "命中同一目標多次",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "8次起，10秒蓄力技傷害+12%",
+        "gold": "6次起，10秒蓄力技傷害+15%"
+      },
+      "evidence": "image(20261208-154122).webp"
+    },
+    {
+      "id": "arena-spear-light",
+      "slot": "pendant",
+      "name": "槍・輕擊",
+      "skillId": null,
+      "trigger": "每秒最多一次",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "命中受擊／受控目標，當前武學主動技調息減0.4秒",
+        "gold": "命中未防禦目標，當前武學主動技調息減0.5秒"
+      },
+      "evidence": "image(20261208-154122).webp"
+    },
+    {
+      "id": "arena-boxue",
+      "slot": "pendant",
+      "name": "撥雪尋春",
+      "skillId": null,
+      "trigger": "反擊命中防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加20%傷害",
+        "gold": "追加25%傷害、回10真氣"
+      },
+      "evidence": "image(20261208-154128).webp"
+    },
+    {
+      "id": "arena-zhongshang",
+      "slot": "pendant",
+      "name": "塚上霜",
+      "skillId": null,
+      "trigger": "連中同目標，間隔不超過2秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "4次追加10真氣傷害",
+        "gold": "3次追加10真氣傷害、熱血難涼"
+      },
+      "evidence": "image(20261208-154128).webp"
+    },
+    {
+      "id": "arena-fencixin",
+      "slot": "pendant",
+      "name": "焚此心",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒受療-15%，強韌-30%",
+        "gold": "10秒受療-20%，強韌-40%"
+      },
+      "evidence": "image(20261208-154128).webp"
+    },
+    {
+      "id": "arena-quanxiadong",
+      "slot": "pendant",
+      "name": "泉下凍",
+      "skillId": null,
+      "trigger": "反擊命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒氣血吸取10%",
+        "gold": "10秒氣血吸取15%"
+      },
+      "evidence": "image(20261208-154128).webp"
+    },
+    {
+      "id": "arena-qingshan-charge",
+      "slot": "pendant",
+      "name": "青山執筆・輕擊蓄力",
+      "skillId": null,
+      "trigger": "命中低真氣目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣竭時乘風",
+        "gold": "真氣低於30%時乘風"
+      },
+      "evidence": "image(20261208-154132).webp"
+    },
+    {
+      "id": "arena-jiuchong-light",
+      "slot": "pendant",
+      "name": "九重春色・輕擊蓄力",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加1真氣傷害",
+        "gold": "追加1真氣傷害並疊春意，18層定身0.6秒"
+      },
+      "evidence": "image(20261208-154132).webp"
+    },
+    {
+      "id": "arena-umbrella-light",
+      "slot": "pendant",
+      "name": "傘・輕擊",
+      "skillId": null,
+      "trigger": "命中目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "受擊／受控時每層傷療+5%，6秒最多3層",
+        "gold": "未防禦時每層傷療+6%，6秒最多3層"
+      },
+      "evidence": "image(20261208-154132).webp"
+    },
+    {
+      "id": "arena-jiuchong-heavy",
+      "slot": "pendant",
+      "name": "九重春色・重擊蓄力",
+      "skillId": null,
+      "trigger": "下落範圍命中，目標10秒免重複浮空",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣竭目標浮空",
+        "gold": "真氣低於30%目標浮空"
+      },
+      "evidence": "image(20261208-154132).webp"
+    },
+    {
+      "id": "arena-tiannu",
+      "slot": "pendant",
+      "name": "天怒刀法",
+      "skillId": null,
+      "trigger": "連中同目標，間隔不超過2秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "逐次追加0／1／2真氣傷害",
+        "gold": "追加0／1／2／3真氣傷害，3次起癡障調息減3秒，間隔5秒"
+      },
+      "evidence": "image(20261208-154135).webp"
+    },
+    {
+      "id": "arena-fushu",
+      "slot": "pendant",
+      "name": "伏鼠之縛",
+      "skillId": null,
+      "trigger": "蓄力派生命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "8秒易傷12%",
+        "gold": "10秒易傷15%"
+      },
+      "evidence": "image(20261208-154135).webp"
+    },
+    {
+      "id": "arena-rope-card",
+      "slot": "pendant",
+      "name": "繩鏢・輕擊・思字牌",
+      "skillId": null,
+      "trigger": "連中同目標，間隔不超過2秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "4次得1枚思字牌",
+        "gold": "3次得1枚思字牌"
+      },
+      "evidence": "image(20261208-154135).webp"
+    },
+    {
+      "id": "arena-dual-light",
+      "slot": "pendant",
+      "name": "雙刀・輕擊",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每層8秒易傷2%，最多3層",
+        "gold": "每層8秒易傷3%，最多3層"
+      },
+      "evidence": "image(20261208-154135).webp"
+    },
+    {
+      "id": "arena-fengjuan",
+      "slot": "pendant",
+      "name": "風捲殘雲",
+      "skillId": null,
+      "trigger": "三檔蓄力命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加12真氣傷害",
+        "gold": "追加15真氣傷害、回30耐力，耐力回復間隔5秒"
+      },
+      "evidence": "image(20261208-154142).webp"
+    },
+    {
+      "id": "arena-zhanbafang",
+      "slot": "pendant",
+      "name": "戰八方",
+      "skillId": null,
+      "trigger": "蓄力命中",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "末段命中強韌目標定身0.8秒",
+        "gold": "未防禦目標傷害+30%，末段對強韌目標定身0.8秒"
+      },
+      "evidence": "image(20261208-154142).webp"
+    },
+    {
+      "id": "arena-shanbeng",
+      "slot": "pendant",
+      "name": "山崩地裂",
+      "skillId": null,
+      "trigger": "三檔蓄力命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回1戰意，回復間隔5秒",
+        "gold": "傷害+12%、回1戰意，回復間隔5秒"
+      },
+      "evidence": "image(20261208-154142).webp"
+    },
+    {
+      "id": "arena-diancui",
+      "slot": "pendant",
+      "name": "點翠沾衣",
+      "skillId": null,
+      "trigger": "對受擊／受控目標施放，治療間隔1秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "治療+30%",
+        "gold": "治療+30%、強韌3秒，強韌間隔15秒"
+      },
+      "evidence": "image(20261208-154145).webp"
+    },
+    {
+      "id": "arena-bailu",
+      "slot": "pendant",
+      "name": "百露凋殘",
+      "skillId": null,
+      "trigger": "命中敵方且自身真氣達門檻，間隔20秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "自身真氣高於50%時強韌2秒",
+        "gold": "自身真氣高於30%時強韌3秒"
+      },
+      "evidence": "image(20261208-154145).webp"
+    },
+    {
+      "id": "arena-mingchuan-switch",
+      "slot": "pendant",
+      "name": "明川藥典・易武",
+      "skillId": null,
+      "trigger": "對低真氣目標施放，間隔3秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "氣竭目標回10真氣",
+        "gold": "真氣低於30%目標回10真氣"
+      },
+      "evidence": "image(20261208-154145).webp"
+    },
+    {
+      "id": "arena-ebuyi",
+      "slot": "pendant",
+      "name": "惡不義",
+      "skillId": null,
+      "trigger": "輕擊派生命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒氣血吸取10%",
+        "gold": "10秒氣血吸取15%"
+      },
+      "evidence": "image(20261208-154152).webp"
+    },
+    {
+      "id": "arena-tianyuyi",
+      "slot": "pendant",
+      "name": "天欲義",
+      "skillId": null,
+      "trigger": "手甲輕擊命中未防禦目標，每秒最多疊1層",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每層12秒易傷2%，最多3層",
+        "gold": "每層12秒易傷2%，最多4層"
+      },
+      "evidence": "image(20261208-154152).webp"
+    },
+    {
+      "id": "arena-rope-tianzhi",
+      "slot": "pendant",
+      "name": "繩鏢・輕擊・天志",
+      "skillId": null,
+      "trigger": "連中同目標，間隔不超過2秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "4次加0.5天志",
+        "gold": "3次加0.5天志"
+      },
+      "evidence": "image(20261208-154152).webp"
+    },
+    {
+      "id": "arena-zongheng",
+      "slot": "pendant",
+      "name": "縱橫勢",
+      "skillId": null,
+      "trigger": "連中同目標，間隔不超過2秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "4次起後續每擊追加1真氣傷害",
+        "gold": "3次起先得0.2天志，後續每擊追加1真氣傷害"
+      },
+      "evidence": "image(20261208-154152).webp"
+    },
+    {
+      "id": "arena-huifeng",
+      "slot": "pendant",
+      "name": "回風斬草",
+      "skillId": null,
+      "trigger": "蓄力命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "10秒氣血吸取10%",
+        "gold": "10秒氣血吸取15%"
+      },
+      "evidence": "image(20261208-154156).webp"
+    },
+    {
+      "id": "arena-wuling",
+      "slot": "pendant",
+      "name": "舞綾鼓・重擊",
+      "skillId": null,
+      "trigger": "命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每層8秒易傷5%，最多2層",
+        "gold": "每層8秒易傷6%，最多3層"
+      },
+      "evidence": "image(20261208-154156).webp"
+    },
+    {
+      "id": "arena-guyue",
+      "slot": "pendant",
+      "name": "鼓樂和",
+      "skillId": null,
+      "trigger": "輕擊派生命中受擊／受控目標，間隔15秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回3%最大氣血",
+        "gold": "回3%最大氣血與10真氣"
+      },
+      "evidence": "image(20261208-154156).webp"
+    },
+    {
+      "id": "arena-shadongfeng",
+      "slot": "pendant",
+      "name": "煞盡東風",
+      "skillId": null,
+      "trigger": "收招擊飛命中受擊／受控目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "每目標8雅意",
+        "gold": "每目標10雅意，命中至少3個時強韌3秒"
+      },
+      "evidence": "image(20261208-154156).webp"
+    },
+    {
+      "id": "arena-yinlong",
+      "slot": "pendant",
+      "name": "飲龍・酩酊",
+      "skillId": null,
+      "trigger": "酩酊重擊命中受擊／受控目標，間隔15秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回8%最大氣血",
+        "gold": "回8%最大氣血與12真氣"
+      },
+      "evidence": "image(20261208-154201).webp"
+    },
+    {
+      "id": "arena-zuizhe",
+      "slot": "pendant",
+      "name": "醉折花",
+      "skillId": null,
+      "trigger": "酩酊輕擊命中未防禦目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加1真氣傷害",
+        "gold": "追加1真氣傷害、頹山調息減0.1秒"
+      },
+      "evidence": "image(20261208-154201).webp"
+    },
+    {
+      "id": "arena-sisheng",
+      "slot": "pendant",
+      "name": "死生同搏",
+      "skillId": null,
+      "trigger": "酩酊重擊命中受擊／受控目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "傷害+20%",
+        "gold": "傷害+20%，期間氣血吸取10%"
+      },
+      "evidence": "image(20261208-154201).webp"
+    },
+    {
+      "id": "arena-daozhi",
+      "slot": "pendant",
+      "name": "盜跖踏梁",
+      "skillId": null,
+      "trigger": "易武招架反擊命中，間隔15秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "回8%最大氣血",
+        "gold": "回8%最大氣血與12真氣"
+      },
+      "evidence": "image(20261208-154206).webp"
+    },
+    {
+      "id": "arena-zhiguan",
+      "slot": "pendant",
+      "name": "直貫其鋒",
+      "skillId": null,
+      "trigger": "易武命中未防禦目標，間隔15秒",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "追加10真氣傷害",
+        "gold": "追加10真氣傷害、金科盡詔調息減1秒"
+      },
+      "evidence": "image(20261208-154206).webp"
+    },
+    {
+      "id": "arena-tingyu",
+      "slot": "pendant",
+      "name": "聽雨斷罪",
+      "skillId": null,
+      "trigger": "派生或鋒銳命中受擊／受控目標",
+      "status": "REVIEW_PENDING",
+      "quality": {
+        "purple": "傷害+8%",
+        "gold": "傷害+8%，期間氣血吸取8%"
+      },
+      "evidence": "image(20261208-154206).webp"
+    }
+  ],
+  "completeness": "REVIEW_PENDING",
+  "unmappedSkillIdStatus": "UNKNOWN",
+  "duplicatePriority": "UNKNOWN"
+}

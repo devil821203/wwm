@@ -18,6 +18,9 @@ export type ManualRow = {
   originalText?: string;
   originalLabel?: string;
   originalConfirmed?: boolean;
+  reviewMaximum?: NonNullable<
+    EquipmentInstance['affixes'][number]['observation']
+  >['reviewMaximum'];
 };
 export function emptyEquipment(): EquipmentInstance {
   return {
@@ -103,6 +106,7 @@ export function rowsFrom(
           original: affix.current,
           valueMode: affix.valueMode,
           maxOnChengYinConfirmed: affix.maxOnChengYinConfirmed,
+          reviewMaximum: affix.observation?.reviewMaximum,
           ocr: affix.observation?.ocr,
           originalText: text,
           originalLabel: label,
@@ -197,6 +201,8 @@ export function applyManualRows(
     const unchanged =
       sameContext &&
       previous &&
+      row.reviewMaximum?.source ===
+        previous.observation?.reviewMaximum?.source &&
       row.text === row.originalText &&
       row.label === row.originalLabel &&
       row.confirmed === row.originalConfirmed;
@@ -227,6 +233,7 @@ export function applyManualRows(
             : 'SCREENSHOT'
           : origin,
         manuallyConfirmed: current.status === 'MANUAL_CONFIRMED',
+        reviewMaximum: row.reviewMaximum,
       },
     };
   });

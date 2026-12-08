@@ -5,6 +5,7 @@ import {
   EquipmentInstanceSchema,
   GameDataReleaseSchema,
   RotationPlanSchema,
+  equipmentSetGroup,
   resolveEquipment,
   type EquipmentInstance,
 } from '@wwm/game-data';
@@ -158,7 +159,7 @@ export function optimize(
     unknown ||= isUnknown;
     if (result.rejected.length < 100) result.rejected.push({ id, reason });
   };
-  const setByItem = new Map<string, string>();
+  const setByItem = new Map<string, { id: string; group: string }>();
   const slots = [...o.slots].sort(compareText),
     pools = new Map<string, EquipmentInstance[]>();
   slots.forEach((s) => pools.set(s, []));
@@ -183,6 +184,8 @@ export function optimize(
     const defs = release.equipment.filter(
       (d) =>
         (item.definitionId === undefined || item.definitionId === d.id) &&
+        (item.setId === undefined || item.setId === d.setId) &&
+        (!item.affixLayout || item.equipmentLevel === d.requiredLevel) &&
         d.slotId === item.slotId &&
         d.tierId === item.tierId &&
         d.quality === item.quality,
@@ -223,7 +226,17 @@ export function optimize(
       reject(item.id, '單件成本超過預算');
       continue;
     }
-    if (def.setId) setByItem.set(item.id, def.setId);
+    if (def.setId) {
+      const group = equipmentSetGroup(item.slotId);
+      const set = release.equipmentSets?.find(
+        (entry) => entry.id === def.setId,
+      );
+      if (!set?.group || set.group === group)
+        setByItem.set(item.id, {
+          id: def.setId,
+          group: set?.group ?? 'LEGACY',
+        });
+    }
     pools.get(item.slotId)!.push(resolved.equipment);
   }
   const finish = () => {
@@ -291,8 +304,13 @@ export function optimize(
     if (o.maximumCost !== null && (cost === null || cost > o.maximumCost))
       return;
     for (const [setId, minimum] of Object.entries(o.requiredSets)) {
-      if (ids.filter((id) => setByItem.get(id) === setId).length < minimum)
-        return;
+      const groups = new Map<string, number>();
+      for (const id of ids) {
+        const membership = setByItem.get(id);
+        if (membership?.id === setId)
+          groups.set(membership.group, (groups.get(membership.group) ?? 0) + 1);
+      }
+      if (![...groups.values()].some((count) => count >= minimum)) return;
     }
     const request = makeCombat(ids);
     if (Object.keys(o.minimumStats).length) {

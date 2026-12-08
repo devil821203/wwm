@@ -27,3 +27,7 @@
 
 使用者提供兩張截圖並確認所示為滿值。目視轉寫 9 條，合併同值同名後為 8 個詞條，保存於 `data/staging/level-100-affix-maxima-2026-12-01.json`，保留每筆截圖順序及列號。JSON、逐列內容與格式檢查通過，資料待審核。
 2026-12-01 補記：依使用者確認的等值及部位規則，新增 `data/staging/equipment-affixes/100.json`。八部位清單保留 96 階及 100 階既有截圖觀察的限制，待同階覆蓋確認。
+
+## 2026-12-09 ISSUE-021 v4 資料包
+
+使用者提供本機 README、6 份 JSON 及 128 張 WebP。保留原有輸入目錄，於 100-v4-review.json 記錄 135 檔 SHA-256。dev 原始 100.json 的 Git blob 仍為 ce244557e140bf4ecb91ef468e8997c9969da57d；來源標注的目標 build 與可核實的 build 分開保存。由原圖轉寫普通武學定音與止戈詞庫到 100-attunements-v4.json，仍為審核資料。

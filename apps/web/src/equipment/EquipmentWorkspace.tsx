@@ -6,6 +6,8 @@ import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   EquipmentInstanceSchema,
+  archerySlot,
+  equipmentSetGroup,
   resolveEquipment,
   valueStatusLabel,
   type EquipmentInstance,
@@ -22,6 +24,16 @@ import {
 } from './editor-model';
 import { readEquipmentImage } from './image-input';
 import level100 from '../../../../data/staging/equipment-affixes/100.json';
+import {
+  baseLabels,
+  reviewArena,
+  reviewBase,
+  reviewChoices,
+  reviewMaximum,
+  reviewSets,
+  reviewStatus,
+  type ReviewStatus,
+} from './tier100-review';
 
 const equipmentSlots = [
   ['sword', '劍'],
@@ -32,6 +44,8 @@ const equipmentSlots = [
   ['chest', '胸甲'],
   ['wrist', '腕甲'],
   ['legs', '脛甲'],
+  ['bow', '弓箭'],
+  ['archery-ring', '射玦'],
 ];
 const affixPositions = [
   '固定詞',
@@ -427,7 +441,17 @@ function EquipmentEditor({
   const release = releases.find(
     (entry) => entry.version.id === draft.gameVersionId,
   );
-  const structured = Boolean(draft.affixLayout);
+  const isArchery = Boolean(archerySlot(draft.slotId));
+  const structured = Boolean(draft.affixLayout) || isArchery;
+  const usesReview = !release && draft.equipmentLevel === 100;
+  const draftSets = usesReview ? reviewSets(draft.slotId) : provisionalSets;
+  const observedSet = usesReview
+    ? reviewSets(draft.slotId).find((entry) => entry.id === draft.setId)
+    : undefined;
+  const observedBase = usesReview
+    ? reviewBase(draft.slotId, draft.quality)
+    : undefined;
+  const arenaChoices = usesReview ? reviewArena(draft.slotId) : [];
   const definitions =
     release?.equipment.filter(
       (entry) =>
@@ -439,7 +463,13 @@ function EquipmentEditor({
   const selectedDefinition =
     definitions.find((entry) => entry.id === draft.definitionId) ??
     (definitions.length === 1 ? definitions[0] : undefined);
-  const sets = release?.equipmentSets ?? provisionalSets;
+  const sets = release
+    ? (release.equipmentSets ?? []).filter(
+        (set) =>
+          set.group === equipmentSetGroup(draft.slotId) ||
+          (!set.group && !isArchery),
+      )
+    : draftSets;
   const selectedSet = release?.equipmentSets?.find(
     (entry) => entry.id === (draft.setId ?? selectedDefinition?.setId),
   );
@@ -454,26 +484,20 @@ function EquipmentEditor({
       ) ?? [];
     const cap = caps.length === 1 ? caps[0] : undefined;
     if (cap?.maximum.status === 'RECORDED')
-      return { value: cap.maximum.value, unit: cap.unit, provisional: false };
-    if (
-      release ||
-      draft.equipmentLevel !== level100.equipmentLevel ||
-      index < 1 ||
-      index > 4
-    )
-      return undefined;
-    const restrictions =
-      level100.slotRestrictions[
-        row.label as keyof typeof level100.slotRestrictions
-      ];
-    if (restrictions && !restrictions.includes(draft.slotId ?? ''))
-      return undefined;
-    const candidate = level100.maxima.find((rule) =>
-      rule.affixes.includes(row.label),
-    );
-    return candidate
-      ? { value: candidate.value, unit: candidate.unit, provisional: true }
-      : undefined;
+      return { value: cap.maximum.value, unit: cap.unit, statusLabel: '' };
+    if (!usesReview) return undefined;
+    const candidate = reviewMaximum(row.label, draft.slotId, index);
+    if (!candidate) return undefined;
+    return {
+      ...candidate,
+      statusLabel: reviewStatus[candidate.status as ReviewStatus],
+      review: {
+        source: 'issue-021-review-v4',
+        status: candidate.status as ReviewStatus,
+        value: candidate.value,
+        unit: candidate.unit,
+      },
+    };
   }
   const context = (change: Partial<EquipmentInstance>) => {
     Object.keys(change).forEach((key) => touched.current.add(key));
@@ -490,7 +514,7 @@ function EquipmentEditor({
         ...(structured &&
         row.valueMode === 'MAX' &&
         (release || !('setId' in change))
-          ? { text: '', valueMode: 'MANUAL' as const }
+          ? { text: '', valueMode: 'MANUAL' as const, reviewMaximum: undefined }
           : {}),
       }));
     setBaseRows(invalidate);
@@ -500,6 +524,18 @@ function EquipmentEditor({
     event.preventDefault();
     setError('');
     try {
+      const arenaEffectId =
+        arenaChoices.find((entry) => entry.id === affixRows[5]?.id)?.id ??
+        (draft.arenaEffectId === affixRows[5]?.id
+          ? draft.arenaEffectId
+          : undefined);
+      if (
+        !isArchery &&
+        draft.affixLayout &&
+        draft.equipmentLevel === 100 &&
+        new Set(affixRows.slice(1, 5).map((row) => row.label.trim())).size !== 4
+      )
+        throw new Error('第 2 至 5 條隨機詞不可重複。');
       const matching = release?.equipment.filter(
         (def) =>
           def.name === draft.name &&
@@ -515,14 +551,20 @@ function EquipmentEditor({
       const assembled = applyManualRows(
         {
           ...draft,
+          affixLayout: isArchery ? undefined : draft.affixLayout,
+          arenaEffectId: isArchery ? undefined : arenaEffectId,
           equipmentLevel: draft.equipmentLevel ?? 100,
           definitionId: identified?.id ?? draft.definitionId,
           slotId: identified?.slotId ?? draft.slotId,
           tierId: identified?.tierId ?? draft.tierId,
           quality: identified?.quality ?? draft.quality,
         },
-        baseRows,
-        affixRows,
+        isArchery ? (item.createdAt ? baseRows : []) : baseRows,
+        isArchery
+          ? item.createdAt
+            ? affixRows.filter((row) => row.label)
+            : []
+          : affixRows,
         item,
       );
       assembled.imageIds = persist ? images.map((image) => image.id) : [];
@@ -752,9 +794,25 @@ function EquipmentEditor({
             id="generated-slot"
             required
             value={draft.slotId ?? ''}
-            onChange={(event) =>
-              context({ slotId: event.target.value || undefined, tierId: null })
-            }
+            onChange={(event) => {
+              const slotId = event.target.value || undefined;
+              context({
+                slotId,
+                tierId: null,
+                setId: undefined,
+                arenaEffectId: undefined,
+                affixLayout: archerySlot(slotId)
+                  ? undefined
+                  : 'FIXED_RANDOM_TUNED',
+              });
+              setAffixRows((rows) => {
+                if (isArchery && !archerySlot(slotId))
+                  return affixPositions.map(() => newRow());
+                return rows.map((row, index) =>
+                  index === 5 && row.id.startsWith('arena-') ? newRow() : row,
+                );
+              });
+            }}
           >
             <option value="">選擇部位</option>
             {[
@@ -846,7 +904,9 @@ function EquipmentEditor({
               </select>
             </>
           )}
-          {selectedDefinition?.baseStats.length ? (
+          {isArchery ? (
+            <p>弓箭與射玦只使用配對套裝效果。</p>
+          ) : selectedDefinition?.baseStats.length ? (
             <dl>
               {selectedDefinition.baseStats.map(({ statId, value }) => (
                 <div key={statId}>
@@ -860,23 +920,42 @@ function EquipmentEditor({
                 </div>
               ))}
             </dl>
+          ) : observedBase ? (
+            <dl>
+              {Object.entries(observedBase.stats)
+                .filter(([, stat]) => stat)
+                .map(([id, stat]) => (
+                  <div key={id}>
+                    <dt>{baseLabels[id]}</dt>
+                    <dd>
+                      {stat.value} · {reviewStatus[stat.status as ReviewStatus]}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
           ) : (
             <p>基礎屬性未知，待同等級、部位與品質資料。</p>
           )}
-          <label htmlFor="generated-stage">調律階段</label>
-          <input
-            id="generated-stage"
-            type="number"
-            min="0"
-            step="1"
-            value={draft.tuningStage ?? ''}
-            onChange={(event) =>
-              context({
-                tuningStage:
-                  event.target.value === '' ? null : event.target.valueAsNumber,
-              })
-            }
-          />
+          {!isArchery && (
+            <>
+              <label htmlFor="generated-stage">調律階段</label>
+              <input
+                id="generated-stage"
+                type="number"
+                min="0"
+                step="1"
+                value={draft.tuningStage ?? ''}
+                onChange={(event) =>
+                  context({
+                    tuningStage:
+                      event.target.value === ''
+                        ? null
+                        : event.target.valueAsNumber,
+                  })
+                }
+              />
+            </>
+          )}
         </fieldset>
       )}
       {!structured && (
@@ -964,25 +1043,36 @@ function EquipmentEditor({
           </details>
         </>
       )}
-      <ManualRows
-        title="基礎屬性"
-        rows={baseRows}
-        setRows={setBaseRows}
-        busy={busy}
-        release={release}
-        kind="base"
-      />
-      <ManualRows
-        title="既有詞條"
-        rows={affixRows}
-        setRows={setAffixRows}
-        busy={busy}
-        release={release}
-        kind="affix"
-        chengYin={draft.isChengYin}
-        positions={structured ? affixPositions : undefined}
-        maximumFor={structured ? maximumFor : undefined}
-      />
+      {!isArchery && (
+        <ManualRows
+          title="基礎屬性"
+          rows={baseRows}
+          setRows={setBaseRows}
+          busy={busy}
+          release={release}
+          kind="base"
+        />
+      )}
+      {!isArchery && (
+        <ManualRows
+          title="既有詞條"
+          rows={affixRows}
+          setRows={setAffixRows}
+          busy={busy}
+          release={release}
+          kind="affix"
+          chengYin={draft.isChengYin}
+          positions={structured ? affixPositions : undefined}
+          maximumFor={structured ? maximumFor : undefined}
+          choicesFor={
+            usesReview && structured
+              ? (index) => reviewChoices(draft.slotId, index)
+              : undefined
+          }
+          arenaChoices={arenaChoices}
+          quality={draft.quality}
+        />
+      )}
       {structured && (
         <fieldset disabled={busy}>
           <legend>套裝效果</legend>
@@ -1021,6 +1111,15 @@ function EquipmentEditor({
                 </li>
               ))}
             </ul>
+          ) : observedSet ? (
+            <p>
+              {observedSet.pieces} 件套 · {observedSet.stat} +
+              {observedSet.value ?? '未知'}
+              {observedSet.stat.endsWith('率') ? '%' : ''} ·{' '}
+              {reviewStatus[observedSet.status as ReviewStatus]} · 生效等級{' '}
+              {observedSet.effectiveLevel ?? '未知'}
+              {!isArchery && '；四件套事件待審核'}
+            </p>
           ) : (
             <p>套裝效果未知，待同版本資料。</p>
           )}
@@ -1120,6 +1219,9 @@ function ManualRows({
   chengYin = false,
   positions,
   maximumFor,
+  choicesFor,
+  arenaChoices = [],
+  quality,
 }: {
   title: string;
   rows: ManualRow[];
@@ -1136,9 +1238,13 @@ function ManualRows({
     | {
         value: number;
         unit: string | null;
-        provisional: boolean;
+        statusLabel: string;
+        review?: ManualRow['reviewMaximum'];
       }
     | undefined;
+  choicesFor?: (index: number) => string[];
+  arenaChoices?: ReturnType<typeof reviewArena>;
+  quality?: string | null;
 }) {
   const [customRows, setCustomRows] = useState<string[]>([]);
   const choices = [
@@ -1161,6 +1267,11 @@ function ManualRows({
       {rows.map((row, index) => {
         const position = positions?.[index];
         const maximum = maximumFor?.(row, index);
+        const rowChoices = choicesFor?.(index) ?? choices;
+        const arena =
+          index === 5
+            ? arenaChoices.find((entry) => entry.id === row.id)
+            : undefined;
         return (
           <div key={row.key} className="manual-row">
             <label htmlFor={row.key + '-name'}>
@@ -1170,8 +1281,8 @@ function ManualRows({
               (() => {
                 const custom =
                   customRows.includes(row.key) ||
-                  (!!row.label && !choices.includes(row.label));
-                const selected = custom ? '__custom' : row.label;
+                  (!!row.label && !arena && !rowChoices.includes(row.label));
+                const selected = arena?.id ?? (custom ? '__custom' : row.label);
                 const setLabel = (label: string) => {
                   const matches = release?.affixes.filter(
                     (def) => def.name === label,
@@ -1184,7 +1295,11 @@ function ManualRows({
                         : 'manual-' + crypto.randomUUID(),
                     original: undefined,
                     confirmed: false,
-                    ...(position && { text: '', valueMode: 'MANUAL' }),
+                    ...(position && {
+                      text: '',
+                      valueMode: 'MANUAL',
+                      reviewMaximum: undefined,
+                    }),
                   });
                 };
                 return (
@@ -1195,6 +1310,22 @@ function ManualRows({
                       required
                       onChange={(event) => {
                         const value = event.target.value;
+                        const effect =
+                          index === 5
+                            ? arenaChoices.find((entry) => entry.id === value)
+                            : undefined;
+                        if (effect) {
+                          update(row.key, {
+                            id: effect.id,
+                            label: effect.name,
+                            text: '',
+                            confirmed: false,
+                            valueMode: 'MANUAL',
+                            original: undefined,
+                            reviewMaximum: undefined,
+                          });
+                          return;
+                        }
                         setCustomRows((previous) =>
                           value === '__custom'
                             ? [...new Set([...previous, row.key])]
@@ -1204,11 +1335,20 @@ function ManualRows({
                       }}
                     >
                       <option value="">請選擇詞條</option>
-                      {choices.map((name) => (
+                      {rowChoices.map((name) => (
                         <option key={name} value={name}>
                           {name}
                         </option>
                       ))}
+                      {index === 5 && arenaChoices.length > 0 && (
+                        <optgroup label="止戈（僅 PvP）">
+                          {arenaChoices.map((entry) => (
+                            <option key={entry.id} value={entry.id}>
+                              {entry.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
                       <option value="__custom">其他（手動輸入）</option>
                     </select>
                     {custom && (
@@ -1251,48 +1391,66 @@ function ManualRows({
                 }}
               />
             )}
-            <label htmlFor={row.key + '-value'}>
-              {position
-                ? `${position}數值`
-                : `${title}數值 ${index + 1}（原單位）`}
-            </label>
-            <input
-              id={row.key + '-value'}
-              type="number"
-              step="any"
-              value={row.text}
-              onChange={(event) =>
-                update(row.key, {
-                  text: event.target.value,
-                  confirmed: !!position && event.target.value !== '',
-                  ...(position && { valueMode: 'MANUAL' }),
-                })
-              }
-            />
-            {position && row.label && (
-              <div>
-                <span>
-                  {maximum
-                    ? `最高值 ${maximum.value}${maximum.unit ?? ''}${maximum.provisional ? '（待審核）' : ''}`
-                    : '最高值未知'}
-                </span>
-                {maximum && (
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() =>
-                      update(row.key, {
-                        text: String(maximum.value),
-                        confirmed: false,
-                        valueMode: 'MAX',
-                        original: undefined,
-                      })
-                    }
-                  >
-                    填入{position}滿值
-                  </button>
+            {arena ? (
+              <p>
+                止戈 · 僅 PvP · {reviewStatus[arena.status as ReviewStatus]}。
+                {arena.trigger}。
+                {quality === 'gold'
+                  ? arena.quality.gold
+                  : quality === 'purple'
+                    ? arena.quality.purple
+                    : '依品質決定'}
+              </p>
+            ) : (
+              <>
+                <label htmlFor={row.key + '-value'}>
+                  {position
+                    ? `${position}數值`
+                    : `${title}數值 ${index + 1}（原單位）`}
+                </label>
+                <input
+                  id={row.key + '-value'}
+                  type="number"
+                  step="any"
+                  value={row.text}
+                  onChange={(event) =>
+                    update(row.key, {
+                      text: event.target.value,
+                      confirmed: !!position && event.target.value !== '',
+                      ...(position && {
+                        valueMode: 'MANUAL',
+                        reviewMaximum: undefined,
+                      }),
+                    })
+                  }
+                />
+                {position && row.label && (
+                  <div>
+                    <span>
+                      {maximum
+                        ? `最高值 ${maximum.value}${maximum.unit ?? ''}${maximum.statusLabel ? ' · ' + maximum.statusLabel : ''}`
+                        : '最高值未知'}
+                    </span>
+                    {maximum && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() =>
+                          update(row.key, {
+                            text: String(maximum.value),
+                            confirmed: false,
+                            valueMode: 'MAX',
+                            original: undefined,
+                            reviewMaximum: maximum.review,
+                          })
+                        }
+                      >
+                        填入{position}滿值
+                      </button>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
             {!position && (
               <>

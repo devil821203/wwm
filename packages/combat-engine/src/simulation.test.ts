@@ -15,6 +15,23 @@ function fixture(): SimulationRequest {
   return { combat, mode: 'MONTE_CARLO', seed: 0, samples: 100 };
 }
 describe('S11 synthetic simulation', () => {
+  it('does not use archery base, affixes or tuning as DPS inputs', () => {
+    const combat = combatFixture();
+    const request = { combat, mode: 'EXPECTED' as const, seed: 0, samples: 1 };
+    const baseline = simulate(request).meanDps;
+    expect(baseline).not.toBeNull();
+    const bow = {
+      ...structuredClone(combat.equipment[0]),
+      id: 'bow-dps-fixture',
+      slotId: 'bow',
+      baseStats: [{ statId: 'attack', value: recorded(1000000) }],
+      tuningStage: 42,
+      isChengYin: true,
+    };
+    combat.equipment.push(bow);
+    combat.build.equipmentIds.push(bow.id);
+    expect(simulate(request).meanDps).toBe(baseline);
+  });
   it('replays seed zero including serialized input without mutation', () => {
     const f = fixture(),
       before = JSON.stringify(f),

@@ -1,0 +1,92 @@
+
+> wwm-dps-workspace@0.1.0 test G:\git\wwm
+> pnpm -r test
+
+Scope: 5 of 6 workspace projects
+packages/game-data test$ vitest run
+packages/game-data test:  RUN  v3.2.7 G:/git/wwm/packages/game-data
+packages/game-data test:  ✓ src/path-coverage.test.ts (2 tests) 3ms
+packages/game-data test:  ✓ src/ocr-trace.test.ts (3 tests) 12ms
+packages/game-data test:  ✓ src/damage-contract.test.ts (3 tests) 14ms
+packages/game-data test:  ✓ src/version-contracts.test.ts (5 tests) 12ms
+packages/game-data test:  ✓ src/equipment-evidence.test.ts (5 tests) 20ms
+packages/game-data test:  ✓ src/player-schemas.test.ts (14 tests) 32ms
+packages/game-data test:  ✓ src/schemas.test.ts (51 tests) 38ms
+packages/game-data test:  ✓ src/import-review.test.ts (16 tests) 47ms
+packages/game-data test:  ✓ src/equipment-generation.test.ts (9 tests) 69ms
+packages/game-data test:  ✓ src/equipment-rules.test.ts (35 tests) 70ms
+packages/game-data test:  ✓ src/value-resolution.test.ts (33 tests) 55ms
+packages/game-data test:  Test Files  11 passed (11)
+packages/game-data test:       Tests  176 passed (176)
+packages/game-data test:    Start at  00:14:14
+packages/game-data test:    Duration  625ms (transform 652ms, setup 0ms, collect 2.47s, tests 370ms, environment 2ms, prepare 1.51s)
+packages/game-data test: Done
+packages/stat-engine test$ pnpm --filter @wwm/game-data build && vitest run
+packages/stat-engine test: > @wwm/game-data@0.1.0 build G:\git\wwm\packages\game-data
+packages/stat-engine test: > tsc -p tsconfig.build.json
+packages/stat-engine test:  RUN  v3.2.7 G:/git/wwm/packages/stat-engine
+packages/stat-engine test:  ✓ src/sets.test.ts (5 tests) 36ms
+packages/stat-engine test:  ✓ src/paths.test.ts (1 test) 50ms
+packages/stat-engine test:  ✓ src/engine.test.ts (32 tests) 77ms
+packages/stat-engine test:  ✓ src/measurement.test.ts (13 tests) 63ms
+packages/stat-engine test:  Test Files  4 passed (4)
+packages/stat-engine test:       Tests  51 passed (51)
+packages/stat-engine test:    Start at  00:14:16
+packages/stat-engine test:    Duration  662ms (transform 223ms, setup 0ms, collect 1.33s, tests 226ms, environment 1ms, prepare 453ms)
+packages/stat-engine test: Done
+packages/combat-engine test$ pnpm --filter @wwm/stat-engine... build && vitest run
+packages/combat-engine test: Scope: 2 of 6 workspace projects
+packages/combat-engine test: ../game-data build$ tsc -p tsconfig.build.json
+packages/combat-engine test: ../game-data build: Done
+packages/combat-engine test: ../stat-engine build$ tsc -p tsconfig.build.json
+packages/combat-engine test: ../stat-engine build: Done
+packages/combat-engine test:  RUN  v3.2.7 G:/git/wwm/packages/combat-engine
+packages/combat-engine test:  ✓ src/paths.test.ts (1 test) 77ms
+packages/combat-engine test:  ✓ src/engine.test.ts (30 tests) 128ms
+packages/combat-engine test:  ✓ src/simulation.test.ts (9 tests) 1245ms
+packages/combat-engine test:    ✓ S11 synthetic simulation > uses distinct seeds, exact outcomes and an analytic expectation  834ms
+packages/combat-engine test:  Test Files  3 passed (3)
+packages/combat-engine test:       Tests  40 passed (40)
+packages/combat-engine test:    Start at  00:14:19
+packages/combat-engine test:    Duration  1.89s (transform 172ms, setup 0ms, collect 1.21s, tests 1.45s, environment 0ms, prepare 305ms)
+packages/combat-engine test: Done
+packages/optimizer test$ pnpm --filter @wwm/combat-engine... build && vitest run
+packages/optimizer test: Scope: 3 of 6 workspace projects
+packages/optimizer test: ../game-data build$ tsc -p tsconfig.build.json
+packages/optimizer test: ../game-data build: Done
+packages/optimizer test: ../stat-engine build$ tsc -p tsconfig.build.json
+packages/optimizer test: ../stat-engine build: Done
+packages/optimizer test: ../combat-engine build$ tsc -p tsconfig.build.json
+packages/optimizer test: ../combat-engine build: Done
+packages/optimizer test:  RUN  v3.2.7 G:/git/wwm/packages/optimizer
+packages/optimizer test:  ❯ src/index.test.ts (9 tests | 1 failed) 159ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > matches independent exhaustive combinations for a small inventory with stable replay and no mutation 66ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > enforces slot locks, exclusions, zero cost, total budget and minimum stats 21ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > rejects unknown, over-level or invalid candidates instead of ranking them as zero 7ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > blocks inclusive panels, unknown references and duplicate inventory identity 1ms
+packages/optimizer test:    × S13 synthetic optimizer > uses complete set thresholds and sources in DPS and enforces set counts 7ms
+packages/optimizer test:      → Cannot read properties of undefined (reading 'meanDps')
+packages/optimizer test:    ✓ S13 synthetic optimizer > propagates estimated formula provenance and explicit-only rejection 18ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > improves a tied proxy through local full-cycle search and never claims Beam optimality 17ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > honors bounds and cancellation without exposing a partial ranking 12ms
+packages/optimizer test:    ✓ S13 synthetic optimizer > keeps exact zero DPS and avoids percent division by zero 9ms
+packages/optimizer test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+packages/optimizer test:  FAIL  src/index.test.ts > S13 synthetic optimizer > uses complete set thresholds and sources in DPS and enforces set counts
+packages/optimizer test: TypeError: Cannot read properties of undefined (reading 'meanDps')
+packages/optimizer test:  ❯ src/index.test.ts:105:21
+packages/optimizer test:     103|     );
+packages/optimizer test:     104|     const r = optimize(f);
+packages/optimizer test:     105|     expect(r.top[0].meanDps).toBe(1030);
+packages/optimizer test:        |                     ^
+packages/optimizer test:     106|     for (const item of f.combat.equipment) delete item.definitionId;
+packages/optimizer test:     107|     expect(optimize(f).top[0].meanDps).toBe(1030);
+packages/optimizer test:  Test Files  1 failed (1)
+packages/optimizer test:       Tests  1 failed | 8 passed (9)
+packages/optimizer test:    Start at  00:14:25
+packages/optimizer test:    Duration  869ms (transform 131ms, setup 0ms, collect 473ms, tests 159ms, environment 0ms, prepare 95ms)
+packages/optimizer test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+packages/optimizer test: Failed
+G:\git\wwm\packages\optimizer:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wwm/optimizer@0.1.0 test: `pnpm --filter @wwm/combat-engine... build && vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.

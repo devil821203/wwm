@@ -1,6 +1,7 @@
 import type { ResolvedValue, AffixCapRule } from './schemas.js';
 import { EquipmentInstanceSchema, GameDataReleaseSchema } from './schemas.js';
 import { summarizeProvenance } from './value-resolution.js';
+import { archerySlot } from './equipment-context.js';
 const missing = (version: string | null, reason: string): ResolvedValue => ({
   gameVersionId: version,
   status: 'UNKNOWN',
@@ -73,6 +74,19 @@ export function resolveEquipment(
         )
       : [];
   const definition = matches.length === 1 ? matches[0] : undefined;
+  if (archerySlot(item.slotId)) {
+    item.effectiveBaseStats = [];
+    item.validation = {
+      status: 'UNVERIFIED',
+      reasons: ['弓箭與射玦僅使用配對套裝效果'],
+    };
+    return {
+      equipment: item,
+      warnings,
+      canApplyLegalMaximum: false,
+      provenance: summarizeProvenance({}, [], version ?? ''),
+    };
+  }
   if (!definition) unknown.push('缺少唯一匹配的版本／部位／階級／品質裝備定義');
   const rules = definition?.legality;
   if (item.tuningStage === null) unknown.push('調律階段未知');
@@ -134,8 +148,19 @@ export function resolveEquipment(
         invalid.push('互斥詞條：' + group.join('、'));
     }
   }
+  if (item.equipmentLevel === 100 && item.affixLayout) {
+    const random = item.affixes
+      .slice(1, 5)
+      .map((affix) => (affix.observation?.rawName ?? affix.affixId).trim());
+    if (new Set(random).size !== random.length)
+      invalid.push('第 2 至 5 條隨機詞不可重複');
+  }
   const caps = new Map();
-  item.affixes = item.affixes.map((affix) => {
+  item.affixes = item.affixes.map((affix, index) => {
+    if (index === 5 && item.arenaEffectId) {
+      const unknownValue = missing(version, '止戈為 PvP 條件效果');
+      return { ...affix, effective: unknownValue, maximum: unknownValue };
+    }
     const found =
       release?.version.id === version
         ? release.affixCaps.filter(
@@ -271,8 +296,12 @@ export function resolveEquipment(
   const dependencies: Record<string, ResolvedValue> = {};
   for (const stat of item.effectiveBaseStats)
     dependencies['base:' + stat.statId] = stat.value;
-  for (const affix of item.affixes)
-    dependencies['affix:' + affix.affixId] = affix.effective;
+  for (const [index, affix] of item.affixes.entries()) {
+    if (index !== 5 || !item.arenaEffectId)
+      dependencies[
+        'affix:' + affix.affixId + (item.affixLayout ? ':' + index : '')
+      ] = affix.effective;
+  }
   const provenance = summarizeProvenance(
     dependencies,
     Object.keys(dependencies),

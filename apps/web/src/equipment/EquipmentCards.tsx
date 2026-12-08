@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { archerySlot } from '@wwm/game-data';
 import type {
   Build,
   EquipmentImage,
@@ -16,7 +17,9 @@ type Filter =
   | 'head'
   | 'chest'
   | 'legs'
-  | 'wrist';
+  | 'wrist'
+  | 'bow'
+  | 'archery-ring';
 const filters: [Filter, string][] = [
   ['all', '全部'],
   ['equipped', '已配裝'],
@@ -28,6 +31,8 @@ const filters: [Filter, string][] = [
   ['chest', '胸甲'],
   ['legs', '脛甲'],
   ['wrist', '腕甲'],
+  ['bow', '弓箭'],
+  ['archery-ring', '射玦'],
 ];
 const slotLabels: Record<string, string> = {
   sword: '劍',
@@ -40,9 +45,10 @@ const slotLabels: Record<string, string> = {
   wrist: '腕甲',
   weapon: '武器',
   bow: '弓箭',
+  'archery-ring': '射玦',
 };
 function slot(item: EquipmentInstance): string {
-  const id = item.slotId ?? '';
+  const id = archerySlot(item.slotId) ?? item.slotId ?? '';
   if (slotLabels[id]) return id;
   const text = item.validation.reasons.join(' ');
   const hints: [string, string][] = [
@@ -158,7 +164,9 @@ export default function EquipmentCards({
                   </span>
                 </div>
                 <div className="equipment-card-stats">
-                  {item.affixes.length ? (
+                  {archerySlot(item.slotId) ? (
+                    <span className="equipment-card-empty">弓箭配對套裝</span>
+                  ) : item.affixes.length ? (
                     item.affixes.map((affix, index) => {
                       const name =
                         affix.observation?.rawName ??
@@ -176,7 +184,12 @@ export default function EquipmentCards({
                         >
                           <span>
                             {name}
-                            {pending && <small>（待核對）</small>}
+                            {affix.observation?.reviewMaximum?.status ===
+                            'ESTIMATED' ? (
+                              <small>（預估值）</small>
+                            ) : (
+                              pending && <small>（待核對）</small>
+                            )}
                           </span>
                           <span>
                             {numberText(value, affix.observation?.rawText)}

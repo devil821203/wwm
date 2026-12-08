@@ -1,4 +1,4 @@
-import { resolveEquipment } from '@wwm/game-data';
+import { archerySlot, resolveEquipment } from '@wwm/game-data';
 import { runRotation, type CombatRequest } from './engine.js';
 export type SimulationRequest = {
   combat: CombatRequest;
@@ -39,6 +39,12 @@ export function simulate(
   if (request.combat.release) {
     for (const id of request.combat.build.equipmentIds) {
       const item = request.combat.equipment.find((e) => e.id === id);
+      if (
+        item &&
+        archerySlot(item.slotId) &&
+        item.gameVersionId === request.combat.release.version.id
+      )
+        continue;
       if (
         !item ||
         resolveEquipment(item, request.combat.release, {

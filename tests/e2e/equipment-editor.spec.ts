@@ -14,15 +14,13 @@ test('生成六詞綴裝備並從資料庫加入配置', async ({ page }) => {
   await page.getByLabel('裝備名稱（玩家標籤）').fill('玉斗測試劍');
   await page.getByLabel('裝備部位', { exact: true }).selectOption('sword');
   await page.getByLabel('裝備品質', { exact: true }).selectOption('gold');
-  await expect(
-    page.getByText('基礎屬性未知，待同等級、部位與品質資料。'),
-  ).toBeVisible();
+  await expect(page.getByText('175 · 已確認（審核資料）')).toBeVisible();
   for (const [label, name] of [
     ['固定詞', '最大外功攻擊'],
     ['隨機詞 1', '最大外功攻擊'],
     ['隨機詞 2', '勁'],
     ['隨機詞 3', '劍武學增傷'],
-    ['隨機詞 4', '勢'],
+    ['隨機詞 4', '全奇術增傷'],
     ['定音詞', '外功穿透'],
   ]) {
     await page.getByLabel(label, { exact: true }).selectOption(name);
@@ -35,6 +33,12 @@ test('生成六詞綴裝備並從資料庫加入配置', async ({ page }) => {
   await expect(page.getByLabel('隨機詞 1數值', { exact: true })).toHaveValue(
     '90.6',
   );
+  await expect(page.getByText('最高值 11.4% · 預估值')).toBeVisible();
+  await page
+    .getByLabel('定音詞', { exact: true })
+    .selectOption('arena-guard-break-qi');
+  await expect(page.getByText(/止戈 · 僅 PvP/)).toContainText('真氣傷害15');
+  await page.getByLabel('定音詞', { exact: true }).selectOption('外功穿透');
   await page.getByLabel('定音詞數值', { exact: true }).fill('9.8');
   await page.getByLabel('套裝', { exact: true }).selectOption('yudou');
   await page
@@ -64,6 +68,32 @@ test('生成六詞綴裝備並從資料庫加入配置', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText(
     '已加入配置；裝備仍待合法性驗證。',
   );
+});
+
+test('弓箭與射玦使用獨立套裝欄，生成後保留資料', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  for (const [slot, name] of [
+    ['bow', '飲羽弓'],
+    ['archery-ring', '飲羽射玦'],
+  ]) {
+    await page.getByRole('button', { name: '生成裝備', exact: true }).click();
+    await page.getByLabel('裝備名稱（玩家標籤）').fill(name);
+    await page.getByLabel('裝備部位', { exact: true }).selectOption(slot);
+    await page.getByLabel('裝備品質', { exact: true }).selectOption('gold');
+    await expect(page.getByLabel('定音詞', { exact: true })).toHaveCount(0);
+    await page.getByLabel('套裝', { exact: true }).selectOption('yinyu');
+    await expect(page.getByText(/精準率 \+4.7%/)).toContainText('生效等級 98');
+    await page
+      .getByRole('button', { name: '生成並儲存裝備', exact: true })
+      .click();
+    await expect(page.getByRole('status')).toContainText('裝備已儲存');
+  }
+  await page.reload();
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByRole('button', { name: /飲羽射玦.*生成/ }).click();
+  await expect(page.getByLabel('套裝', { exact: true })).toHaveValue('yinyu');
+  await expect(page.getByLabel('定音詞', { exact: true })).toHaveCount(0);
 });
 
 test('基礎屬性和滿值依裝備等級、品質與版本切換', async ({ page }) => {

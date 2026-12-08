@@ -3,6 +3,9 @@ import {
   CharacterSchema,
   EquipmentInstanceSchema,
   GameDataReleaseSchema,
+  archerySlot,
+  equipmentSetGroup,
+  resolveArenaEffects,
   resolveEquipment,
   summarizeProvenance,
   type Build,
@@ -20,6 +23,7 @@ export type EngineRequest = {
   release?: GameDataRelease;
   onlyExplicit: boolean;
   evaluatedAt: string;
+  combatMode?: 'PVE' | 'PVP';
 };
 export type Contribution = { id: string; label: string; value: ResolvedValue };
 export type DerivedValue = {
@@ -38,6 +42,9 @@ export type Aggregation = {
   stats: Record<string, AggregatedStat>;
   issues: string[];
   warnings: string[];
+  arenaEffects?: ReturnType<
+    typeof resolveArenaEffects<{ effectId: string; quality: string }>
+  >;
 };
 const unknown = (version: string | null, reason: string): ResolvedValue => ({
   status: 'UNKNOWN',
@@ -196,6 +203,8 @@ export function aggregateStats(request: EngineRequest): Aggregation {
     );
   } else if (build.panelMode === 'BASE_ONLY') {
     const slots = new Set<string>();
+    const setGroups = new Map<string, Map<string, Set<string>>>();
+    const arena: { effectId: string; quality: string }[] = [];
     for (const id of [...build.equipmentIds].sort()) {
       const matches = request.equipment.filter((e) => e.id === id);
       const item = matches.length === 1 ? matches[0] : undefined;
@@ -207,9 +216,37 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         issues.push('裝備版本不符：' + id);
         continue;
       }
-      if (!item.slotId || slots.has(item.slotId))
+      const slot = archerySlot(item.slotId) ?? item.slotId;
+      if (!slot || slots.has(slot)) {
         issues.push('裝備部位未知或重複：' + id);
-      if (item.slotId) slots.add(item.slotId);
+        continue;
+      }
+      slots.add(slot);
+      const definitions = release.equipment.filter(
+        (d) =>
+          (item.definitionId === undefined || d.id === item.definitionId) &&
+          (item.setId === undefined || d.setId === item.setId) &&
+          (!item.affixLayout || d.requiredLevel === item.equipmentLevel) &&
+          (archerySlot(d.slotId) ?? d.slotId) === slot &&
+          d.tierId === item.tierId &&
+          d.quality === item.quality,
+      );
+      const definition = definitions.length === 1 ? definitions[0] : undefined;
+      const group = equipmentSetGroup(slot);
+      const setId =
+        group === 'ARCHERY'
+          ? (item.setId ?? definition?.setId)
+          : definition?.setId;
+      if (setId) {
+        const byGroup = setGroups.get(setId) ?? new Map<string, Set<string>>();
+        const members = byGroup.get(group) ?? new Set<string>();
+        members.add(slot);
+        byGroup.set(group, members);
+        setGroups.set(setId, byGroup);
+      }
+      if (group === 'ARCHERY') continue;
+      if (item.arenaEffectId && item.quality)
+        arena.push({ effectId: item.arenaEffectId, quality: item.quality });
       const resolved = resolveEquipment(item, release, {
         onlyExplicit: request.onlyExplicit || item.onlyExplicit === true,
         estimatedAt: request.evaluatedAt,
@@ -221,16 +258,8 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         warnings.push(
           '裝備 ' + id + ' 尚未通過完整合法性驗證；本次只作數值預覽',
         );
-      const definitions = release.equipment.filter(
-        (d) =>
-          (item.definitionId === undefined || d.id === item.definitionId) &&
-          d.slotId === item.slotId &&
-          d.tierId === item.tierId &&
-          d.quality === item.quality,
-      );
       if (definitions.length !== 1)
         issues.push('缺少唯一裝備定義，無法確認屬性完整性：' + id);
-      const definition = definitions.length === 1 ? definitions[0] : undefined;
       if (definition?.requiredLevel === null)
         issues.push('裝備等級門檻未知：' + id);
       if (
@@ -250,49 +279,78 @@ export function aggregateStats(request: EngineRequest): Aggregation {
           value: base.value,
         });
       }
-      for (const affix of resolved.equipment.affixes) {
+      for (const [index, affix] of resolved.equipment.affixes.entries()) {
+        if (index === 5 && item.arenaEffectId) continue;
         const def = release.affixes.find((a) => a.id === affix.affixId);
         if (!def || !contributions.has(def.statId)) {
           issues.push('缺少詞條屬性對應：' + affix.affixId);
           continue;
         }
         contributions.get(def.statId)!.push({
-          id: 'gear:' + id + ':affix:' + affix.affixId,
+          id:
+            'gear:' +
+            id +
+            ':affix:' +
+            affix.affixId +
+            (item.affixLayout ? ':' + index : ''),
           label: (item.name ?? id) + ' 詞條 ' + def.name,
           value: affix.effective,
         });
       }
     }
-  }
-  if (build.panelMode === 'BASE_ONLY') {
-    const counts = new Map<string, number>();
-    for (const id of build.equipmentIds) {
-      const item = request.equipment.find((e) => e.id === id);
-      const definition = item?.definitionId
-        ? release.equipment.find((d) => d.id === item.definitionId)
-        : release.equipment.find(
-            (d) =>
-              d.slotId === item?.slotId &&
-              d.tierId === item?.tierId &&
-              d.quality === item?.quality,
-          );
-      if (definition?.setId)
-        counts.set(definition.setId, (counts.get(definition.setId) ?? 0) + 1);
-    }
-    for (const [id, count] of counts) {
+    if (request.combatMode === 'PVP')
+      result.arenaEffects = resolveArenaEffects(arena, 'PVP');
+    for (const [id, groups] of setGroups) {
       const set = release.equipmentSets?.find((s) => s.id === id);
-      if (!set?.verified) {
-        issues.push('套裝完整效果未驗證：' + id);
-        continue;
+      if (set && !set.group) {
+        const main = [
+          ...(groups.get('MAIN_HAND_ACCESSORY') ?? []),
+          ...(groups.get('ARMOR') ?? []),
+        ];
+        groups.delete('MAIN_HAND_ACCESSORY');
+        groups.delete('ARMOR');
+        if (main.length) groups.set('LEGACY', new Set(main));
       }
-      for (const bonus of set.bonuses.filter((b) => b.pieces <= count))
-        for (const stat of bonus.stats) {
-          contributions.get(stat.statId)?.push({
-            id: 'set:' + id + ':' + bonus.pieces + ':' + stat.statId,
-            label: set.name + ' ' + bonus.pieces + '件',
-            value: stat.value,
-          });
+      for (const [group, members] of groups) {
+        if (set?.group && set.group !== group) continue;
+        if (group === 'ARCHERY') {
+          if (members.size !== 2) continue;
+          if (set?.group !== group) {
+            issues.push('缺少同版本弓箭配對套裝效果：' + id);
+            continue;
+          }
         }
+        if (!set?.verified) {
+          issues.push('套裝完整效果未驗證：' + id);
+          continue;
+        }
+        for (const bonus of set.bonuses) {
+          if (
+            bonus.pieces > members.size ||
+            (group === 'ARCHERY' && bonus.pieces !== 2)
+          )
+            continue;
+          if (
+            bonus.effectiveLevel != null &&
+            (character.level === null || character.level < bonus.effectiveLevel)
+          )
+            continue;
+          for (const stat of bonus.stats) {
+            contributions.get(stat.statId)?.push({
+              id:
+                'set:' +
+                id +
+                ':' +
+                (groups.size > 1 ? group + ':' : '') +
+                bonus.pieces +
+                ':' +
+                stat.statId,
+              label: set.name + ' ' + bonus.pieces + '件',
+              value: stat.value,
+            });
+          }
+        }
+      }
     }
   }
   for (const stat of release.stats) {

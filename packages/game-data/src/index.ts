@@ -16,6 +16,7 @@ export * from './player-schemas.js';
 export * from './equipment-evidence.js';
 
 export * from './equipment-rules.js';
+export * from './equipment-context.js';
 
 export * from './measurement-schemas.js';
 

@@ -1,0 +1,57 @@
+
+> wwm-dps-workspace@0.1.0 test G:\git\wwm
+> pnpm -r test
+
+Scope: 5 of 6 workspace projects
+packages/game-data test$ vitest run
+packages/game-data test:  RUN  v3.2.7 G:/git/wwm/packages/game-data
+packages/game-data test:  ✓ src/ocr-trace.test.ts (3 tests) 11ms
+packages/game-data test:  ✓ src/damage-contract.test.ts (3 tests) 15ms
+packages/game-data test:  ✓ src/version-contracts.test.ts (5 tests) 10ms
+packages/game-data test:  ✓ src/path-coverage.test.ts (2 tests) 3ms
+packages/game-data test:  ✓ src/equipment-evidence.test.ts (5 tests) 24ms
+packages/game-data test:  ✓ src/player-schemas.test.ts (14 tests) 38ms
+packages/game-data test:  ✓ src/value-resolution.test.ts (33 tests) 44ms
+packages/game-data test:  ✓ src/import-review.test.ts (16 tests) 45ms
+packages/game-data test:  ✓ src/schemas.test.ts (51 tests) 45ms
+packages/game-data test:  ✓ src/equipment-rules.test.ts (35 tests) 69ms
+packages/game-data test:  ✓ src/equipment-generation.test.ts (9 tests) 69ms
+packages/game-data test:  Test Files  11 passed (11)
+packages/game-data test:       Tests  176 passed (176)
+packages/game-data test:    Start at  00:13:01
+packages/game-data test:    Duration  824ms (transform 847ms, setup 0ms, collect 2.92s, tests 374ms, environment 2ms, prepare 2.58s)
+packages/game-data test: Done
+packages/stat-engine test$ pnpm --filter @wwm/game-data build && vitest run
+packages/stat-engine test: > @wwm/game-data@0.1.0 build G:\git\wwm\packages\game-data
+packages/stat-engine test: > tsc -p tsconfig.build.json
+packages/stat-engine test:  RUN  v3.2.7 G:/git/wwm/packages/stat-engine
+packages/stat-engine test:  ❯ src/sets.test.ts (5 tests | 1 failed) 38ms
+packages/stat-engine test:    ✓ S13 versioned static set bonuses > adds each reached threshold once and preserves sources without double counting an inclusive panel 20ms
+packages/stat-engine test:    ✓ S13 versioned static set bonuses > rejects unknown set effects and invalid references or duplicate thresholds 3ms
+packages/stat-engine test:    × counts archery only as a matching pair and ignores non-set stats 9ms
+packages/stat-engine test:      → Cannot set properties of undefined (setting 'value')
+packages/stat-engine test:    ✓ separates armor from weapon set counts 4ms
+packages/stat-engine test:    ✓ excludes arena effects in PvE and does not guess duplicate quality priority 1ms
+packages/stat-engine test:  ✓ src/paths.test.ts (1 test) 49ms
+packages/stat-engine test:  ✓ src/engine.test.ts (32 tests) 79ms
+packages/stat-engine test:  ✓ src/measurement.test.ts (13 tests) 66ms
+packages/stat-engine test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+packages/stat-engine test:  FAIL  src/sets.test.ts > counts archery only as a matching pair and ignores non-set stats
+packages/stat-engine test: TypeError: Cannot set properties of undefined (setting 'value')
+packages/stat-engine test:  ❯ src/sets.test.ts:90:20
+packages/stat-engine test:      88|   f.build.equipmentIds.push(ring.id);
+packages/stat-engine test:      89|   expect(aggregateStats(f).stats.attack.value).toBe(before + 7);
+packages/stat-engine test:      90|   bow.baseStats[0].value = recorded(900000);
+packages/stat-engine test:        |                    ^
+packages/stat-engine test:      91|   bow.isChengYin = true;
+packages/stat-engine test:      92|   bow.tuningStage = 42;
+packages/stat-engine test:  Test Files  1 failed | 3 passed (4)
+packages/stat-engine test:       Tests  1 failed | 50 passed (51)
+packages/stat-engine test:    Start at  00:13:04
+packages/stat-engine test:    Duration  694ms (transform 199ms, setup 0ms, collect 1.47s, tests 231ms, environment 1ms, prepare 420ms)
+packages/stat-engine test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+packages/stat-engine test: Failed
+G:\git\wwm\packages\stat-engine:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @wwm/stat-engine@0.1.0 test: `pnpm --filter @wwm/game-data build && vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.

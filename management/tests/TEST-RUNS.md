@@ -562,3 +562,9 @@ Windows、Node 22.14.0、pnpm 10.6.5。受影響兩檔 Prettier 格式化完成�
 ## 2026-12-07 六欄裝備編輯器
 
 Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過。首輪 E2E 10 通過、2 失敗，原因是舊工坊候選缺裝備等級，編輯器補預設值後誤將數值視為條件變更；改為只對六欄配置比較等級。修正後 `pnpm.cmd lint`、`pnpm.cmd build` 通過，`pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list` 共 14 項通過（15.2 秒）。包含入庫與配裝、同版本基礎值和滿值、手動與截圖、既有工坊候選。日誌見 management/tests/logs/equipment-editor-2026-12-07/。
+
+## 2026-12-09 ISSUE-021 國際服 100 階 v4
+
+Windows、Node 22.14.0、pnpm 10.6.5、Playwright Chromium。資料查驗通過 135 個 SHA-256、60 條普通定音、94 條止戈、來源引用及 11.4% 預估標記。舊 100.json blob 維持 ce244557e140bf4ecb91ef468e8997c9969da57d。
+
+首三次單元回歸依序修正弓箭合成樣本空陣列、舊版無類別套裝計數、普通武器定音使用錯誤部位鍵。最終 `pnpm.cmd lint`、`pnpm.cmd build` 通過。`pnpm.cmd test` 通過 365 項（176／51／41／9／88）。`pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list` 通過 16 項（15.7 秒）。涵蓋舊資料與匯入、生成、裝備部位與滿值、止戈、弓箭套裝存檔。單元測試含弓箭配對、套裝分組、PvE／PvP 止戈、弓箭非套裝數值對 DPS 的隔離。日誌位於 management/tests/logs/tier100-v4-2026-12-09/。

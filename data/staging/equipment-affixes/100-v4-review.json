@@ -1,0 +1,1463 @@
+{
+  "equipmentLevel": 100,
+  "region": "GLOBAL",
+  "gameBuild": null,
+  "targetBuild": "1.0.334.64785",
+  "publication": "DRAFT_REVIEW",
+  "baseBlob": "ce244557e140bf4ecb91ef468e8997c9969da57d",
+  "legacyMaxima": [
+    {
+      "affixes": ["會意率"],
+      "value": 5.2,
+      "unit": "%",
+      "screenshotAffix": "會意率",
+      "status": "REVIEW_PENDING"
+    },
+    {
+      "affixes": ["最大外功攻擊"],
+      "value": 90.6,
+      "unit": null,
+      "screenshotAffix": "最大外功攻擊",
+      "status": "REVIEW_PENDING"
+    },
+    {
+      "affixes": ["外功防禦"],
+      "value": 45.4,
+      "unit": null,
+      "screenshotAffix": "外功防禦",
+      "status": "REVIEW_PENDING"
+    },
+    {
+      "affixes": ["精準率"],
+      "value": 9.4,
+      "unit": "%",
+      "screenshotAffix": "精準率",
+      "status": "REVIEW_PENDING"
+    },
+    {
+      "affixes": ["勁", "御", "敏", "勢", "體"],
+      "value": 57.4,
+      "unit": null,
+      "screenshotAffix": "勁",
+      "status": "REVIEW_PENDING"
+    },
+    {
+      "affixes": [
+        "最大破竹攻擊",
+        "最大鳴金攻擊",
+        "最大牽絲攻擊",
+        "最大裂石攻擊",
+        "最大無相攻擊"
+      ],
+      "value": 51.4,
+      "unit": null,
+      "screenshotAffix": "最大破竹攻擊",
+      "status": "REVIEW_PENDING"
+    },
+    {
+      "affixes": ["對玩家單位增效", "對首領單位增傷"],
+      "value": 3.8,
+      "unit": "%",
+      "screenshotAffix": "對玩家單位增效",
+      "status": "REVIEW_PENDING"
+    }
+  ],
+  "review": {
+    "equipmentLevel": 100,
+    "publication": "DRAFT_REVIEW",
+    "gameBuild": null,
+    "targetBuild": "1.0.334.64785",
+    "baseBlob": "ce244557e140bf4ecb91ef468e8997c9969da57d",
+    "mergeMode": "REVIEW_SIDECAR_ONLY",
+    "sources": {
+      "global": "https://github.com/greydust/where-datas-mine/blob/b021a2cac8c1a723e0c2b5c06b8ca29197415010/data/items.json",
+      "community": "https://github.com/AruSeito/yysls-equipment-simulator/blob/7fdf5fe9cc1f35352e5dec89ab07fe3aed202a2f/src/lib/data/commonData.ts",
+      "localCandidate": "data/staging/external-comparison-2026-11-27/equipment.json",
+      "observations": "equiement-recognition.md",
+      "transferScreenshot": "IMG_8408.webp (user supplied 2026-12-08)"
+    },
+    "candidateMaxima": [
+      {
+        "affix": "劍武學增傷",
+        "candidateAlias": "劍武學增效",
+        "value": 7.4,
+        "unit": "%",
+        "status": "CONFIRMED",
+        "kind": "TUNING",
+        "source": "USER_SCREENSHOT_OR_SERIES_RULE",
+        "observed": 7,
+        "confirmedMaximum": 7.4
+      },
+      {
+        "affix": "會心率",
+        "value": 10.4,
+        "unit": "%",
+        "status": "CONFIRMED",
+        "kind": "TUNING",
+        "source": "global+community",
+        "sourceIndices": [125, 126],
+        "relayed": 9.776,
+        "observed": 9.6,
+        "confirmedMaximum": 10.4,
+        "confirmationScope": "legs TRANSFER screenshot; not formal versioned tuning rule",
+        "confirmationSource": "transferScreenshot",
+        "confirmedMinimum": 5.2
+      },
+      {
+        "affix": "外功穿透",
+        "value": 12.8,
+        "unit": null,
+        "status": "CONFIRMED",
+        "kind": "ATTUNEMENT",
+        "source": "USER_SCREENSHOT_OR_SERIES_RULE",
+        "sourceIndices": [123, 124, 125, 126],
+        "relayed": null,
+        "confirmedMaximum": 12.8
+      },
+      {
+        "affix": "全武學增效",
+        "value": 3.8,
+        "unit": "%",
+        "status": "CONFIRMED",
+        "kind": "TUNING",
+        "source": "USER_SERIES_RULE",
+        "sourceIndices": [123, 124],
+        "relayed": 3.384,
+        "confirmedMaximum": 3.8
+      },
+      {
+        "affix": "無名劍法・蓄力技增傷",
+        "value": 7,
+        "unit": "%",
+        "status": "CONFIRMED",
+        "kind": "ATTUNEMENT",
+        "source": "USER_SCREENSHOT_OR_SERIES_RULE",
+        "sourceIndices": [121, 122],
+        "relayed": null,
+        "confirmedMaximum": 7
+      }
+    ],
+    "fixedPools": {
+      "status": "REVIEW_PENDING",
+      "weapon": ["勢", "最大外功攻擊", "最小外功攻擊", "最大無相攻擊", "敏"],
+      "ring": ["最小外功攻擊", "最大外功攻擊"],
+      "pendant": ["最小外功攻擊", "最大外功攻擊"],
+      "legs": ["勁", "精準率", "會心率", "會意率", "氣血最大值", "外功防禦"],
+      "wrist": ["勁", "精準率", "會心率", "會意率", "氣血最大值", "外功防禦"],
+      "head": ["精準率", "會心率", "會意率", "氣血最大值", "外功防禦"],
+      "chest": ["精準率", "會心率", "會意率", "氣血最大值", "外功防禦"]
+    },
+    "attunementPools": {
+      "status": "REVIEW_PENDING",
+      "sword": ["外功穿透", "外功抗性", "無相穿透"],
+      "spear": ["外功穿透", "外功抗性", "無相穿透"],
+      "ring": ["外功穿透", "外功抗性", "無相穿透"],
+      "pendant": ["外功穿透", "外功抗性", "無相穿透"],
+      "legs": ["無名劍法・蓄力技增傷"],
+      "wrist": ["無名劍法・蓄力技增傷"],
+      "head": null,
+      "chest": null,
+      "complete": false
+    },
+    "chengYin": {
+      "factor": 0.94,
+      "status": "ESTIMATED",
+      "appliesTo": "initial/tuning only when supported",
+      "attunementFactor": null,
+      "rounding": null,
+      "examples": [
+        {
+          "max": 90.6,
+          "raw": 85.164,
+          "displayObserved": 85.2
+        },
+        {
+          "max": 57.4,
+          "raw": 53.956,
+          "displayObserved": 54
+        },
+        {
+          "max": 5.2,
+          "raw": 4.888,
+          "displayObserved": 4.9
+        }
+      ]
+    },
+    "sets": [
+      {
+        "name": "玉斗",
+        "pieces": 2,
+        "observedActivationLevel": 97,
+        "stat": "最大外功攻擊",
+        "value": 91,
+        "status": "REVIEW_PENDING",
+        "fourPiece": null
+      },
+      {
+        "name": "撼天",
+        "pieces": 2,
+        "observedActivationLevel": null,
+        "stat": "最小外功攻擊",
+        "value": 91,
+        "status": "REVIEW_PENDING",
+        "fourPiece": null
+      },
+      {
+        "name": "易相",
+        "pieces": 2,
+        "observedActivationLevel": 97,
+        "stat": "外功防禦",
+        "value": 45,
+        "status": "REVIEW_PENDING",
+        "fourPiece": null
+      }
+    ],
+    "confirmedUserRules": {
+      "status": "CONFIRMED",
+      "scope": "user rule, not published game build",
+      "maximumVariesBySlot": false,
+      "maximumVariesByQuality": false,
+      "bossPlayerSlots": ["legs", "wrist"],
+      "fixedValueSameAsNormal": true,
+      "fixedCount": 1,
+      "uniquePositions": [2, 3, 4, 5],
+      "weaponPoolsShared": true,
+      "equipmentPoolsShared": true
+    },
+    "unknown": {
+      "status": "UNKNOWN",
+      "minimum": null,
+      "step": null,
+      "tuningStage": null,
+      "mutualExclusion": null,
+      "completeSlotPools": null,
+      "sourceLicense": null
+    },
+    "allowEffectiveValues": false,
+    "allowAutomaticGeneration": false,
+    "transferEvidence": {
+      "slot": "legs",
+      "equipmentLevel": 100,
+      "gameBuild": null,
+      "tuningStage": null,
+      "kind": "TRANSFER",
+      "source": "transferScreenshot",
+      "ranges": [
+        {
+          "affix": "最大外功攻擊",
+          "min": 45.3,
+          "max": 90.6,
+          "unit": null,
+          "status": "CONFIRMED"
+        },
+        {
+          "affix": "最大鳴金攻擊",
+          "min": 25.7,
+          "max": 51.4,
+          "unit": null,
+          "status": "CONFIRMED"
+        },
+        {
+          "affix": "會心率",
+          "min": 5.2,
+          "max": 10.4,
+          "unit": "%",
+          "status": "CONFIRMED"
+        },
+        {
+          "affix": "會意率",
+          "min": 2.6,
+          "max": 5.2,
+          "unit": "%",
+          "status": "CONFIRMED"
+        },
+        {
+          "affix": "勁",
+          "min": 28.7,
+          "max": 57.4,
+          "unit": null,
+          "status": "CONFIRMED"
+        },
+        {
+          "affix": "勢",
+          "min": 28.7,
+          "max": 57.4,
+          "unit": null,
+          "status": "CONFIRMED"
+        }
+      ],
+      "poolComplete": false,
+      "step": null,
+      "observedMinMaxRatio": 0.5,
+      "universalRatioConfirmed": false
+    },
+    "transferSeriesRules": [
+      {
+        "affixes": ["最小外功攻擊", "最大外功攻擊"],
+        "min": 45.3,
+        "max": 90.6,
+        "unit": null,
+        "status": "CONFIRMED",
+        "basis": "USER_SERIES_RULE",
+        "slotEligibilityConfirmed": false
+      },
+      {
+        "affixes": [
+          "最小鳴金攻擊",
+          "最小破竹攻擊",
+          "最小牽絲攻擊",
+          "最小裂石攻擊",
+          "最小無相攻擊",
+          "最大鳴金攻擊",
+          "最大破竹攻擊",
+          "最大牽絲攻擊",
+          "最大裂石攻擊",
+          "最大無相攻擊"
+        ],
+        "min": 25.7,
+        "max": 51.4,
+        "unit": null,
+        "status": "CONFIRMED",
+        "basis": "USER_SERIES_RULE",
+        "slotEligibilityConfirmed": false
+      },
+      {
+        "affixes": ["勁", "敏", "勢", "體", "御"],
+        "min": 28.7,
+        "max": 57.4,
+        "unit": null,
+        "status": "CONFIRMED",
+        "basis": "USER_SERIES_RULE",
+        "slotEligibilityConfirmed": false
+      }
+    ],
+    "additionalRanges": [
+      {
+        "affix": "氣血最大值",
+        "min": 1722,
+        "max": 3444,
+        "unit": null,
+        "status": "CONFIRMED"
+      },
+      {
+        "affix": "外功防禦",
+        "min": 22.7,
+        "max": 45.4,
+        "unit": null,
+        "status": "CONFIRMED"
+      },
+      {
+        "affix": "外功穿透",
+        "min": 7.7,
+        "max": 12.8,
+        "unit": null,
+        "status": "CONFIRMED"
+      },
+      {
+        "affix": "外功抗性",
+        "min": 7.7,
+        "max": 12.8,
+        "unit": null,
+        "status": "CONFIRMED"
+      },
+      {
+        "affix": "無相穿透",
+        "min": 9.1,
+        "max": 15.2,
+        "unit": null,
+        "status": "CONFIRMED"
+      },
+      {
+        "affix": "無名劍法・蓄力技增傷",
+        "min": 4.2,
+        "max": 7,
+        "unit": "%",
+        "status": "CONFIRMED"
+      },
+      {
+        "affix": "全奇術增傷",
+        "min": 6.8,
+        "max": 11.4,
+        "observed": 10.6,
+        "unit": "%",
+        "status": "ESTIMATED"
+      }
+    ],
+    "slotRestrictionsReview": {
+      "全武學增效": ["ring", "pendant"],
+      "武器增傷": ["weapon"],
+      "騎術增傷": ["head", "chest"],
+      "對首領單位增傷": ["legs", "wrist"],
+      "對玩家單位增效": ["legs", "wrist"]
+    }
+  },
+  "base": {
+    "equipmentTier": 100,
+    "publication": "DRAFT_REVIEW",
+    "gameBuild": null,
+    "qualityEvidence": "inferred from screenshot background",
+    "weaponScope": "all weapon types share base stats (USER_CONFIRMED_RULE)",
+    "items": [
+      {
+        "slot": "sword",
+        "quality": "GOLD",
+        "stats": {
+          "minPhysicalAttack": {
+            "value": 75,
+            "status": "CONFIRMED"
+          },
+          "maxPhysicalAttack": {
+            "value": 175,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151313).webp"
+      },
+      {
+        "slot": "sword",
+        "quality": "PURPLE",
+        "stats": {
+          "minPhysicalAttack": {
+            "value": 68,
+            "status": "CONFIRMED"
+          },
+          "maxPhysicalAttack": {
+            "value": 158,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151317).webp"
+      },
+      {
+        "slot": "ring",
+        "quality": "PURPLE",
+        "stats": {
+          "minPhysicalAttack": {
+            "value": 90,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151323).webp"
+      },
+      {
+        "slot": "ring",
+        "quality": "GOLD",
+        "stats": {
+          "minPhysicalAttack": {
+            "value": 100,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151331).webp"
+      },
+      {
+        "slot": "pendant",
+        "quality": "GOLD",
+        "stats": {
+          "maxPhysicalAttack": {
+            "value": 150,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151338).webp"
+      },
+      {
+        "slot": "pendant",
+        "quality": "PURPLE",
+        "stats": {
+          "maxPhysicalAttack": {
+            "value": 135,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151344).webp"
+      },
+      {
+        "slot": "head",
+        "quality": "GOLD",
+        "stats": {
+          "maxHp": {
+            "value": 6879,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 25,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151349).webp"
+      },
+      {
+        "slot": "head",
+        "quality": "PURPLE",
+        "stats": {
+          "maxHp": {
+            "value": 6192,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 23,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151357).webp"
+      },
+      {
+        "slot": "chest",
+        "quality": "GOLD",
+        "stats": {
+          "maxHp": {
+            "value": 13758,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 25,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151407).webp"
+      },
+      {
+        "slot": "chest",
+        "quality": "PURPLE",
+        "stats": {
+          "maxHp": {
+            "value": 12383,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 23,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151413).webp"
+      },
+      {
+        "slot": "legs",
+        "quality": "GOLD",
+        "stats": {
+          "maxHp": {
+            "value": 6879,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 50,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151419).webp"
+      },
+      {
+        "slot": "legs",
+        "quality": "PURPLE",
+        "stats": {
+          "maxHp": {
+            "value": 6192,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 45,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151424).webp"
+      },
+      {
+        "slot": "wrist",
+        "quality": "PURPLE",
+        "stats": {
+          "maxHp": {
+            "value": 6192,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 23,
+            "status": "CONFIRMED",
+            "source": "USER_CONFIRMATION"
+          }
+        },
+        "evidence": "image(20261208-151431).webp"
+      },
+      {
+        "slot": "wrist",
+        "quality": "GOLD",
+        "stats": {
+          "maxHp": {
+            "value": 6879,
+            "status": "CONFIRMED"
+          },
+          "physicalDefense": {
+            "value": 25,
+            "status": "CONFIRMED"
+          }
+        },
+        "evidence": "image(20261208-151447).webp"
+      }
+    ],
+    "weaponScopeStatus": "CONFIRMED",
+    "weaponBaseReferenceSlot": "sword"
+  },
+  "weaponSets": {
+    "equipmentLevelContext": 100,
+    "publication": "DRAFT_REVIEW",
+    "percentUnit": "percentage_points",
+    "sets": [
+      {
+        "name": "玉斗",
+        "twoPiece": {
+          "stat": "最大外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": 99,
+          "candidateValue": null
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "trigger": "武學技釋放",
+            "affinityDamageBonusPct": 10,
+            "directAffinityRateBonusPct": 7.5,
+            "targetConditionText": "目前真氣值比例低於自身或低於40%以及處於真氣失衡狀態",
+            "durationSeconds": 12,
+            "cooldownSeconds": 12
+          }
+        },
+        "sources": ["image(20261208-151626).webp"]
+      },
+      {
+        "name": "飛隼",
+        "twoPiece": {
+          "stat": "會意率",
+          "value": 5.2,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "image(20261208-152159).webp"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "trigger": "造成傷害觸發會意",
+            "attackTypes": ["外功", "鳴金"],
+            "attackBonusPctPerStack": 1.8,
+            "durationSeconds": 5,
+            "maxStacks": 5
+          }
+        },
+        "sources": [
+          "image(20261208-151634).webp",
+          "image(20261208-152159).webp"
+        ]
+      },
+      {
+        "name": "時雨",
+        "twoPiece": {
+          "stat": "精準率",
+          "value": 9.3,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "image(20261208-152227).webp"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "criticalDamageAndHealingBonusPct": 10,
+            "selfAppliedHpShieldExtraBonusPct": 15
+          }
+        },
+        "sources": [
+          "image(20261208-151637).webp",
+          "image(20261208-152227).webp"
+        ]
+      },
+      {
+        "name": "斷獄",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "trigger": "命中首領或玩家",
+            "hpDamageBonusPctPerStack": 1,
+            "durationSeconds": 5,
+            "maxStacks": 5,
+            "fullStackExtraDamagePct": 8,
+            "fullStackScope": "輕重擊派生技、協戰觸發技及其協戰效果",
+            "instantFullStacksTrigger": "卸勢",
+            "skillListComplete": false,
+            "visibleSkills": [
+              "斬雪刀法",
+              "嗟夫刀法",
+              "九重春色",
+              "青山執筆",
+              "文動霓裳",
+              "杏遊草野",
+              "決獄懸鋒槍",
+              "撥山取月槍"
+            ],
+            "partialTail": "以及斬雪刀法和十方破陣"
+          }
+        },
+        "sources": ["image(20261208-151655).webp"]
+      },
+      {
+        "name": "煙柳重重",
+        "twoPiece": {
+          "stat": "精準率",
+          "value": 9.3,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMED_SAME_STAT_RULE:時雨"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "heavyHitBuffs": "輕擊／彈道技能",
+            "lightHitBuffs": "重擊／重擊追擊技",
+            "damageTypes": ["外功", "牽絲"],
+            "damageBonusPct": 10,
+            "durationSeconds": 15,
+            "refreshIntervalSeconds": 2,
+            "combinedBuff": true
+          }
+        },
+        "sources": ["image(20261208-151715).webp"]
+      },
+      {
+        "name": "浣花",
+        "twoPiece": {
+          "stat": "會心率",
+          "value": 10.4,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "image(20261208-152237).webp"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "condition": "滿氣血或造成會心治療後3秒內",
+            "extraCriticalChancePct": 5,
+            "criticalDamageAndHealingBonusPct": 15,
+            "postHealDurationSeconds": 3
+          }
+        },
+        "sources": [
+          "image(20261208-151719).webp",
+          "image(20261208-152237).webp"
+        ]
+      },
+      {
+        "name": "燕歸",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "lightAndTriggeredHpDamageBonusPct": 12,
+            "conditionalDamageBonusPct": 6,
+            "conditionalDamageTypes": ["外功", "破竹"],
+            "targetQiBelowPct": 40,
+            "targetAbnormalStates": ["山空", "蝕骨", "真氣失衡"]
+          }
+        },
+        "sources": ["image(20261208-151724).webp"]
+      },
+      {
+        "name": "連星",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "triggerText": "同時命中不少於2個敵人以及命中首領或玩家時",
+            "durationSeconds": 5,
+            "martialSkillDamagePctPerStack": 3,
+            "distanceBonusStartMeters": 4,
+            "distanceBonusMaxBeyondMeters": 8,
+            "distanceBonusMaxPct": 1,
+            "maxStacks": 5,
+            "stacksLostOnDamage": 1,
+            "maxStacksGainedPerSecond": 2,
+            "distanceCurve": null
+          }
+        },
+        "sources": ["image(20261208-151727).webp"]
+      },
+      {
+        "name": "撼天",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "trigger": "命中首領或玩家",
+            "allAttackBonusPctPerStack": 1.2,
+            "durationSeconds": 8,
+            "maxStacks": 5,
+            "fullStackTriggeredEffectPenetration": 6,
+            "instantFullStacksTrigger": "完美閃避",
+            "eligibleEffects": [
+              "天志垂象・鷹隼追擊",
+              "天志垂象・無義當誅系列技能",
+              "懸身拳法・鷹隼追擊",
+              "粟子遊塵・鼠鼠",
+              "醉夢遊春・共鳴",
+              "十方破陣・安西軍協戰",
+              "鳴金霆・載戈"
+            ]
+          }
+        },
+        "sources": [
+          "image(20261208-151735).webp",
+          "image(20261208-151739).webp"
+        ]
+      },
+      {
+        "name": "急風驟",
+        "twoPiece": {
+          "stat": "最大外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMED_SAME_STAT_RULE:玉斗"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "airborneHeavyDamageBonusPct": 10,
+            "knockdownCooldownSeconds": 10
+          }
+        },
+        "sources": ["image(20261208-151743).webp"]
+      },
+      {
+        "name": "裁雲",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "trigger": "成功為自身或友軍施加指定進攻增益",
+            "allyDamageAndHealingBonusPct": 2,
+            "selfReplacementBonusPct": 6,
+            "maxDurationSeconds": 15,
+            "eligibleEffects": [
+              "文動霓裳・燦鼓",
+              "杏遊草野・扶風",
+              "千香引魂蠱・增傷",
+              "千香引魂蠱・增傷・霖"
+            ]
+          }
+        },
+        "sources": ["image(20261208-151747).webp"]
+      },
+      {
+        "name": "獄山傾",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "targetHpAbovePct": 50,
+            "baseDamageBonusPct": 5,
+            "hpStepPct": 5,
+            "extraDamagePerStepPct": 1,
+            "maxBonusText": "最多提升10%",
+            "capInterpretation": null
+          }
+        },
+        "sources": ["image(20261208-151752).webp"]
+      },
+      {
+        "name": "傾觴",
+        "twoPiece": {
+          "stat": "最小外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMATION"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "trigger": "武學特殊強化狀態下造成傷害",
+            "durationSeconds": 5,
+            "allAttackBonusPctPerStack": 1,
+            "fullStackThreshold": 5,
+            "maxStacks": null,
+            "fullStackDrunkenEnhancedSkillExtraHpDamagePct": 5,
+            "eligibleStates": [
+              "酩酊",
+              "泥犁三垢・嗔焰",
+              "醉夢遊春・葬花",
+              "鳴金霆・鋒銳"
+            ]
+          }
+        },
+        "sources": ["image(20261208-151755).webp"]
+      },
+      {
+        "name": "寒芒",
+        "twoPiece": {
+          "stat": "最大外功攻擊",
+          "value": 91,
+          "valueStatus": "CONFIRMED",
+          "effectiveLevel": null,
+          "candidateValue": null,
+          "valueEvidence": "USER_CONFIRMED_SAME_STAT_RULE:玉斗"
+        },
+        "fourPiece": {
+          "descriptionStatus": "CONFIRMED_VISIBLE_TEXT",
+          "implementationStatus": "REVIEW_PENDING",
+          "effect": {
+            "condition": "主副武學使用相同武器",
+            "hpDamageBonusPct": 10,
+            "derivedAndTriggeredExtraAffinityDamagePct": 5,
+            "eligibleMartialArts": [
+              "決獄懸鋒槍",
+              "撥山取月槍",
+              "斬雪刀法",
+              "嗟夫刀法",
+              "九重春色",
+              "文動霓裳",
+              "杏遊草野",
+              "青山執筆"
+            ]
+          }
+        },
+        "sources": ["image(20261208-151803).webp"]
+      }
+    ],
+    "unknownRules": [
+      "疊層刷新及獨立到期方式",
+      "傷害乘區",
+      "除玉斗外生效等級",
+      "技能識別碼"
+    ],
+    "notes": [
+      "同屬性二件套共用數值，最小與最大外功仍是不同屬性",
+      "斷獄技能清單截斷"
+    ],
+    "allowedSlots": ["mainWeapon", "offWeapon", "ring", "pendant"],
+    "slotScopeStatus": "CONFIRMED",
+    "sameStatTwoPieceValue": true
+  },
+  "defenseSets": {
+    "allowedSlots": ["head", "chest", "legs", "wrist"],
+    "sets": [
+      {
+        "name": "易相",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": 97
+        },
+        "fourPiece": {
+          "description": "護盾延長2秒；真氣高於85%或真氣傷害免疫護盾期間氣血減傷20%",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "尚義",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "完美閃避後5秒氣血減傷10%，會心會意傷害額外降低12%；間隔10秒",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "鷹揚",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "持續傷害或治療每層減傷1.2%，10秒，最多5層；滿層下次受擊減傷90%，首領減半，10秒，間隔30秒",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "桂月",
+        "twoPiece": {
+          "stat": "氣血最大值",
+          "value": 3440,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "防禦受擊30%機率產生10%最大氣血護盾20秒，已有護盾額外回血2%，間隔60秒",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "玄甲",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "強韌時氣血減傷5%；受擊疊層5秒最多5層，每層降低受會心2%、會意1%機率",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "不知寒",
+        "twoPiece": {
+          "stat": "氣血最大值",
+          "value": 3440,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "戰鬥10秒未受傷，下次受擊及後續2秒減傷40%，離戰移除",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "梨雪",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "單次傷害超過最大氣血40%或自身氣血低於20%，5秒內下次治療額外恢復25%最大氣血，間隔60秒",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "江凝",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "完美閃避50%機率恢復10耐力及1%氣血，低於50%、20%各額外2%，最高5%",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "抱玉",
+        "twoPiece": {
+          "stat": "氣血最大值",
+          "value": 3440,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "1秒移動超過6米，5秒氣血及真氣減傷15%，間隔20秒",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "凌波步",
+        "twoPiece": {
+          "stat": "氣血最大值",
+          "value": 3440,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "卸勢成功後2秒減傷20%，最多3層",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "鳴珂",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "施加指定進攻增益，減傷2%持續5秒，自身替換為6%",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "御無缺",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "減傷5%，氣血低於60%每損失10%額外減傷1%，最多5層",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "盈盞",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "特殊強化狀態受傷，每層減傷1%持續5秒最多5層，滿層額外降低會心會意傷害10%",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      },
+      {
+        "name": "隱巒",
+        "twoPiece": {
+          "stat": "外功防禦",
+          "value": 45,
+          "status": "CONFIRMED",
+          "effectiveLevel": null
+        },
+        "fourPiece": {
+          "description": "主副武學同武器氣血減傷5%，易武後5秒替換為15%，間隔20秒",
+          "status": "CONFIRMED",
+          "implementationStatus": "REVIEW_PENDING"
+        }
+      }
+    ]
+  },
+  "bow": {
+    "equipmentLevel": 100,
+    "publication": "DRAFT_REVIEW",
+    "slot": "bow",
+    "sets": [
+      {
+        "name": "飲羽",
+        "pieces": 2,
+        "stat": "精準率",
+        "value": 4.7,
+        "effectiveLevel": 98,
+        "status": "CONFIRMED"
+      },
+      {
+        "name": "驚弦",
+        "pieces": 2,
+        "stat": "會心率",
+        "value": 5.2,
+        "effectiveLevel": null,
+        "status": "CONFIRMED"
+      },
+      {
+        "name": "追影",
+        "pieces": 2,
+        "stat": "會意率",
+        "value": 2.6,
+        "effectiveLevel": null,
+        "status": "CONFIRMED"
+      }
+    ],
+    "setPartnerSlot": "archery_ring",
+    "sources": [
+      "image(20261208-154958).webp",
+      "image(20261208-155004).webp",
+      "image(20261208-155013).webp",
+      "image(20261208-155445).webp"
+    ],
+    "rules": {
+      "panelSetEffectsOnly": true,
+      "includeBaseStats": false,
+      "includeAffixes": false,
+      "includePassive": false,
+      "includeBowDps": false,
+      "applySixAffixRule": false,
+      "requireSetPieceThreshold": true,
+      "requiredSlots": ["bow", "archery_ring"],
+      "requireMatchingSet": true,
+      "maxActiveSets": 1,
+      "includeInMainEquipmentSetCount": false,
+      "includeChengYin": false,
+      "includeTuning": false
+    },
+    "slotLabels": {
+      "bow": "弓箭",
+      "archery_ring": "射玦"
+    },
+    "setPartnerStatus": "CONFIRMED"
+  },
+  "arena": {
+    "equipmentLevel": 100,
+    "pvpOnly": true,
+    "allowCrossEquipmentStacking": false,
+    "duplicateEffectPriority": null,
+    "allowCrossEquipmentDuplicate": null,
+    "pools": {
+      "weapon": "破防、反擊、處決",
+      "ring": "武學技、特殊技",
+      "pendant": "輕重擊、蓄力、派生、易武",
+      "head": "解控",
+      "chest": "減傷",
+      "legs": "閃避",
+      "wrist": "卸勢"
+    },
+    "rerollRules": {
+      "excludeMaxedNormalAffix": true,
+      "excludeCurrentArenaAffix": true,
+      "excludeSameTypeLowerQuality": true
+    },
+    "confirmedCorrections": [
+      {
+        "slot": "ring",
+        "skill": "萬軍破",
+        "purple": {
+          "qiDamage": 15,
+          "rootSeconds": 0.5
+        },
+        "gold": {
+          "qiDamage": 20,
+          "rootSeconds": 0.5,
+          "enduranceRecovery": 20
+        },
+        "targetState": "強韌",
+        "cooldownSeconds": 5
+      },
+      {
+        "slot": "pendant",
+        "skill": "無以為家",
+        "purple": {
+          "enduranceRecovery": 15
+        },
+        "gold": {
+          "enduranceRecovery": 15,
+          "extraHpDamagePct": 12
+        },
+        "trigger": "劍氣命中未防禦目標",
+        "cooldownSeconds": 3
+      },
+      {
+        "slot": "head",
+        "effect": "解控霸體結束後強韌",
+        "purpleSeconds": 2,
+        "goldSeconds": 2.8
+      },
+      {
+        "slot": "chest",
+        "effect": "受擊或受控減傷",
+        "purplePct": 20,
+        "goldPct": 28
+      }
+    ],
+    "complete": false,
+    "remaining": "其餘止戈逐條結構化需由Codex依附圖完成"
+  },
+  "source": {
+    "directory": "wwm-100-codex-review-v4",
+    "sha256": {
+      "README.md": "146dffb8d04907330a447c1fd80f5059d8fc681de5ba510977e62f92c1be9a80",
+      "data/staging/equipment-affixes/100-base-stats-review.json": "a0b4256218044beba6fbbd7cfd17fe5f0727c815e62aa59e383330b425354323",
+      "data/staging/equipment-affixes/100-bow-review.json": "83cf1fcbea87c8c3ff9d4f78da95bca094c3830d8e5fcbf563be090aa38e7991",
+      "data/staging/equipment-affixes/100-defense-sets-review.json": "f1836bbaadb0989a0695ff09e85db4de47679f8aee2079a2e66573da085bbb76",
+      "data/staging/equipment-affixes/100-review.json": "386cca4c3762aac07b63a35f7c7fec0712c880eb2d08da86c07c2934f1210616",
+      "data/staging/equipment-affixes/100-sets-review.json": "58d16788e36c742101e6ccff8cea67ab0514e3ac43fb8af89c185ce86eced952",
+      "data/staging/equipment-affixes/100-special-attunements-review.json": "1c3b7625385c6fcd1f3f1dd1c203ea5caff39ba93ec8dcd38f2e27dd3eef8b07",
+      "evidence/image(10).webp": "d57f7d322b3ec122c847c79492f7c4b952ea3caf32ea6772df122fa5f9d17543",
+      "evidence/image(20261208-144123).webp": "dfa7925b7aa1cd408db517e07234131840ab87b3d6100991fd2fa3095f0ca0fe",
+      "evidence/image(20261208-144522).webp": "8213cf095e113be0d49451120669058746103467b9f52340bf8536d2c8eb94de",
+      "evidence/image(20261208-145144).webp": "fbbcfccf40664d4ab30bfbc7037b1d09051d707219b47283ab70b2da2e679588",
+      "evidence/image(20261208-145150).webp": "54df147e979a0571c39b91d8e1066d99bd86cbc6038dbc520e1a282e574ae915",
+      "evidence/image(20261208-145153).webp": "5ee520cb0bf7a8c0a23156ad053ed0ce3cf53434156d30d9db28decb0eb65eda",
+      "evidence/image(20261208-145157).webp": "0a98a10720b04f75a016e5744b5773212073f9e14540fd249bb0db632bb5c4f8",
+      "evidence/image(20261208-145201).webp": "c56f51b12b3d628fa820d68db1cbaf1da31c76f0c1f19f2d46490d470d3da069",
+      "evidence/image(20261208-145207).webp": "07cda47d145b1c52897b4c6a6d67151566f0e4b05145b124ece17d42ba167092",
+      "evidence/image(20261208-145212).webp": "ecf667175c9b63c71335a38139467896a9253a1515835c47325baaff04793790",
+      "evidence/image(20261208-145215).webp": "21b2feb8bc5204502b44f08d474bb228ea74b8d4c3eef4b3b7d0dcd6ddfc4830",
+      "evidence/image(20261208-145218).webp": "00b20a07528cd90ec4f7b05fff56c8b5caca4b5118d407ceb3e219db8097ca36",
+      "evidence/image(20261208-145223).webp": "fd1ceec3c37661a0ac8cf0c3efcd27afbaf0c2e3f12e045ce07a3e87f0d1935e",
+      "evidence/image(20261208-145228).webp": "cd96c9275701ce4b1d17a509d6b50b2b67c47d913e7be736ee5d2e47edc5f5a2",
+      "evidence/image(20261208-145341).webp": "f4f8e586f0c3f21cb1e9b9e89b46e4f9073b52f3f422e83bbd2a5f4edbd20d0d",
+      "evidence/image(20261208-145345).webp": "5218a404a3fc0bcab0d85da7d7dd82c62b2604d820705a7fc2e11cdc45f180ed",
+      "evidence/image(20261208-145350).webp": "6d68a3b14c61ba3c44ede9374854fbd72a906c5489f608d630578cb13cba0e95",
+      "evidence/image(20261208-145356).webp": "c65c3495e93afa97e10147753b77fcb289f2fad96748d6c346411e6fc3326300",
+      "evidence/image(20261208-145400).webp": "3532354d5c67a0967b7e703e91cafb29f822294a01fe1843e5d987c3206fb80a",
+      "evidence/image(20261208-145402).webp": "3532354d5c67a0967b7e703e91cafb29f822294a01fe1843e5d987c3206fb80a",
+      "evidence/image(20261208-145406).webp": "481cf4afc1b60acf5f2e4adc40150817e5599046b2d317336cc95cd2d0401fdf",
+      "evidence/image(20261208-145412).webp": "21f2062892249bf93a6b3fa0b854bce1352c8aca942492788e8c3a9cdbe6c5e9",
+      "evidence/image(20261208-145415).webp": "f3b2c10b75151bb241bafabca356596e5d863465ad1928cdd7a127b52ac99a24",
+      "evidence/image(20261208-145428).webp": "635d29a5e00942880004b89c92293579e758661c4aacf0f1d0deb416f7d8e793",
+      "evidence/image(20261208-145429).webp": "635d29a5e00942880004b89c92293579e758661c4aacf0f1d0deb416f7d8e793",
+      "evidence/image(20261208-145433).webp": "88ccc20fbdd03cb5e73c34b8ad52c691c453e79d060c483bca9dc12d51ab422c",
+      "evidence/image(20261208-145439).webp": "2c8e30bc54779e18be5e5d1a90548140a38778c4111c1b6a479231435b59df60",
+      "evidence/image(20261208-145442).webp": "ed611fe5ef3812f995aab825703a3a448cfe88d97bdef1911074ec7562c41361",
+      "evidence/image(20261208-145447).webp": "7b7b4ba0a5140c7d48d0a854b9f795eea791007de9db9cc5c32e651cfa68dd8f",
+      "evidence/image(20261208-145734).webp": "8da1f713816c71cd9c5f684ae78bf4e329ba1a67c92b4c4efafeb67ff2fc201b",
+      "evidence/image(20261208-145744).webp": "ee9bbb80146019ce7650aa9d43879a4f2b03fbadf4c2c7f8b35860ca913a65c0",
+      "evidence/image(20261208-145754).webp": "79637f3911c763d2e790722df42f5e6cbff7f9b20654ea510e374e0c5acca42f",
+      "evidence/image(20261208-145800).webp": "811af361b343e66e8562db2403aa3d537fd84266557df9b47f92509f5cff5deb",
+      "evidence/image(20261208-145809).webp": "af6ccf4d7da8699ec9009cb76873d8f485391b0ed3deb3d9a0bd500c4fcae584",
+      "evidence/image(20261208-145814).webp": "37f23314d4498040c494fcec9302f4e4fe81959f7703132ac27f655a6981a309",
+      "evidence/image(20261208-145818).webp": "da4aa552e6a71088afd010518a312eb0c0954d1e32e479fcddcf3e62df09a2ba",
+      "evidence/image(20261208-145822).webp": "e3f1d2a14c3b56c986c81f48a40b905f3544618b46c59ce53fb3ea9b1d985327",
+      "evidence/image(20261208-145828).webp": "237c6176cde900234166428d81ff590b34614779fbcdbb5bc17ddb281b1a10aa",
+      "evidence/image(20261208-145837).webp": "cdc6efea1f39cdaf522342257f41036d0e8443fcd2cf53cb33e9e520943ce765",
+      "evidence/image(20261208-151313).webp": "3c3df31f2e596774f3dfebddd1966e92e647b0baafb41de2448bacb9b48d592b",
+      "evidence/image(20261208-151317).webp": "4152b3eae74b05cef93292e2dab9c181f8c7c6b41d2307a7110c455511175841",
+      "evidence/image(20261208-151323).webp": "f8d9558531f458a0c4c3a9f398f9a00afed037bc4e6661f6117d8b6f42ab537a",
+      "evidence/image(20261208-151331).webp": "06902bae4190608909c587d5b7358b0cfd8eed6bdb5319a800fffcddd4a795ac",
+      "evidence/image(20261208-151338).webp": "40a4e413b0288534066430ac66a65f5669b491e4932d3969d4c8ada990bd7ba0",
+      "evidence/image(20261208-151344).webp": "764339e24e809b86d59157ae19845a4c9c6c462583ed23b7240fa87bd850fe79",
+      "evidence/image(20261208-151349).webp": "3a7b0a86d59dea6dc4cd5e546cc92855cd2888d3bd0b78b65024fab4edde278d",
+      "evidence/image(20261208-151357).webp": "a2d5676ab57495f64bfe25e0955f8dc474f6f0e918fd55704c58358108191713",
+      "evidence/image(20261208-151407).webp": "8dc0f6744db5eb389abd9b18283c1341b2122c0ff54561738802b26f77b49435",
+      "evidence/image(20261208-151413).webp": "8199cbb4b14c8e052d2b076b94881f4dbf3fd831407fcce31bd2fd9156551770",
+      "evidence/image(20261208-151419).webp": "363f53fb6750cd581e0e57d0989a1b00dafc28c1551bc402e67f17d5f1c1a1a6",
+      "evidence/image(20261208-151424).webp": "28c8071cb03c1db0a76ad89ad7908a7ba7cc57574edde0b27705fa6aefd53eec",
+      "evidence/image(20261208-151431).webp": "b41b905a760097941433f5b369d5ea1da22bb72abd5a34c12f79047e1b15585c",
+      "evidence/image(20261208-151447).webp": "adf55db95eb48b39fb5d6b7ddb31f9bbf233f9a351f883135040f881ca68bf32",
+      "evidence/image(20261208-151626).webp": "09692111d5554a8253837d50bd6de610f850ea04c2cf62786f92414baeadb3fd",
+      "evidence/image(20261208-151634).webp": "34ac784cf731928437aa93f9ef5705acf6ce5ea2567393b1613a9d644634aa83",
+      "evidence/image(20261208-151637).webp": "1b598d69d0536d45a3bb598b9e3a8de8eaff0b9f5277e8123204e475fe3ff6d7",
+      "evidence/image(20261208-151655).webp": "cc55487300842930ba8dc2257dfcab061b4c665677b18f02cb4993693bbe8d21",
+      "evidence/image(20261208-151715).webp": "9278a1f36607f9a18667af801980b98749430cd971331f00d5319193106c12e9",
+      "evidence/image(20261208-151719).webp": "d4592191ab8b4c94ea2ce887960c0e06ac6f9ec26590807cf12c654ab60f43ea",
+      "evidence/image(20261208-151724).webp": "75a17cf52ad7181579b138466440163ce4d745051e4eb1a1f32d2c2c5f18b087",
+      "evidence/image(20261208-151727).webp": "ed3654bdce6ad85ab3f7e321b997ca9ff40a238bad8b8ec5e29fb63addf9391a",
+      "evidence/image(20261208-151735).webp": "dfe7a9be3efff840543c14b676338bd13b962e3914071f71446c8a9797b45bfc",
+      "evidence/image(20261208-151739).webp": "f464212efe81f0102f2314598423269b8e8f6702145b90360bb0ad003829078b",
+      "evidence/image(20261208-151743).webp": "41dad010ce8b221d69dc17d18205b0ebccbfda3149aac7e515dc85269687d995",
+      "evidence/image(20261208-151747).webp": "c96e41115ff9f44ed120b1db53c80c410255ae5afd7e0b3197d7acc9df7a429f",
+      "evidence/image(20261208-151752).webp": "1f073d316aa6558dba8e7aedb23aff73206bd3d04b1c30883f8cbd45653feeed",
+      "evidence/image(20261208-151755).webp": "b015d219b45ed119b28386b5443c7804403f23e8b265f58da57c00bb87afbf70",
+      "evidence/image(20261208-151803).webp": "4e7355b514cbc8d167eb3f59ec496530028631ab540869ecb6a45a464646ee8c",
+      "evidence/image(20261208-152159).webp": "1bf236407f22bbb010ec87c8e4156c4eae4f7bd8b0cb0be4813095f0d08b8d1d",
+      "evidence/image(20261208-152227).webp": "a6efefb698e0dc3cc9c707b81f5d69290089593781ff69250196dd445f9908a9",
+      "evidence/image(20261208-152237).webp": "134f7310ec3a8cf0dab826bb937c17d43e862c05d428bef084d447d1239f474c",
+      "evidence/image(20261208-152636).webp": "ee687aa34c9e72e9fb43a3f832fb96e0eb0df7281aa4a65e02174479407680b2",
+      "evidence/image(20261208-153153).webp": "36f6fdffe15407a035282406392b63fb5abd975ac1600b2d8b75e325a5d02bb3",
+      "evidence/image(20261208-153200).webp": "b9169d2751385cb44c48c6f21f4a375831a9dceaca9ad0ede0f86b68947a8fa3",
+      "evidence/image(20261208-153204).webp": "e11df27feb2d44cb258da810d7b2d71679af3e0226a10cb8342012dbc26c9740",
+      "evidence/image(20261208-153208).webp": "ea008f94cea3bb430df90c49338f828c71cce8b86f53356120c7ccb8d96d1fb5",
+      "evidence/image(20261208-153214).webp": "dcb885799e12fa68b5e556c250a4970a137de38a178079bb303259f057b07611",
+      "evidence/image(20261208-153216).webp": "dcb885799e12fa68b5e556c250a4970a137de38a178079bb303259f057b07611",
+      "evidence/image(20261208-153221).webp": "41245bfebb7711c7deb994cc8a15e22087a568d368d3dce39950102e016f9793",
+      "evidence/image(20261208-153225).webp": "187097568622cb6fa1cabec71970f8c47f47ec519798bebb68b9456800927af1",
+      "evidence/image(20261208-153229).webp": "879b5117969e9d1fade3b03112010653d627a346cc3eec1cce39534a6f2db3eb",
+      "evidence/image(20261208-153232).webp": "d82db83a82df10e78f4d47af21136da5c74bd8f184dc19206a7df46619f9f835",
+      "evidence/image(20261208-153236).webp": "2494d2390bf2565eea77749fb0bab4dc7e0824f03ffb78668b03158bf9013e3e",
+      "evidence/image(20261208-153243).webp": "8bddc6a55f7b613d3d9fe47a244fe316ea52f9e3fed8314c56ddeb04394904de",
+      "evidence/image(20261208-153249).webp": "50875daeda3fcc894384c623bce1da689f2d77b65e22deb7100cc404e57140b4",
+      "evidence/image(20261208-153253).webp": "ce5491ca4b56248df0b68dcdded12f9f6a4b44daf9a2c9f2751a66ab88032709",
+      "evidence/image(20261208-153258).webp": "489dea03a97097a3342f89ddb9b526f70311c2d0aba0f9c47b2d5480cd7dcd60",
+      "evidence/image(20261208-153312).webp": "70e1add8b31eb1ed08e9e2f0c6e0bc84299e572f94ac85e67f5acbc848f8c17d",
+      "evidence/image(20261208-153401).webp": "8bb4ccf5f3fdf26fd4afc45085fad4d7018106dbc22cc07d35785d477f82a220",
+      "evidence/image(20261208-153552).webp": "229f41ead08f3891586bab55ba82be4f2ac68a3b45b12b9b928ba44ca9c3eb5b",
+      "evidence/image(20261208-153558).webp": "015870ba853c2001a2124994b3db675a3ab50524144bad32eb830fc9bd1bd24f",
+      "evidence/image(20261208-153603).webp": "070f1cc2f9cf578a55934974b34778b51279a87ff760228b176b3fc5c8e87a0c",
+      "evidence/image(20261208-153608).webp": "9423505f5d02c534a999acd0eaee41822ea4b29cc2b3d26115119e92470705b6",
+      "evidence/image(20261208-153612).webp": "8ae1d2edfcda2203de82c410f26405f093000dd802a0bbfc5d33d29fb124363b",
+      "evidence/image(20261208-153616).webp": "7d9615faa86a2f8cc41f44fc33578874eed007f24e9a04ace5b6f10e3bbd0ee6",
+      "evidence/image(20261208-153620).webp": "7c58beec3d58a0c8c4049faddc3d46a4918129520629accd6199708eb9e0ba51",
+      "evidence/image(20261208-153624).webp": "bfc3a2c12b85086adf165f9776c2823de447c60abaaa7defdc64771aeda3c296",
+      "evidence/image(20261208-153627).webp": "dd1c325a71819bf4ac0e26e1a5c0632a03b5b776fc78440e68999e51112a7a05",
+      "evidence/image(20261208-153633).webp": "10f3641561fe9fbe26fc1950d2ad651afc3f5f1c3639c5013a3dd9a18d4f168a",
+      "evidence/image(20261208-154104).webp": "f0bc625c1646211ae77aba6f8f5e4a19f7332733ac15deea3cabda96d02d1282",
+      "evidence/image(20261208-154112).webp": "89a5a29dd3d0ce993c9db1f478a865bccde1dd002049532c12cefa2fe33ef45e",
+      "evidence/image(20261208-154122).webp": "7b544f2005ec19c961d8ab937d08461696990152122415c3a4f10e44bb882bf9",
+      "evidence/image(20261208-154128).webp": "5ca48ad9735b5761e2451637aed344636d6aa814a64544d8b5ddced4fb26187a",
+      "evidence/image(20261208-154132).webp": "1fed50f99997666080efea2f1e8eefa7cd1dd6906727f3453abb0203fa307761",
+      "evidence/image(20261208-154135).webp": "79029524b71dd5d3f5b96fac88c158242d7820fe14060bb461453424f870eec2",
+      "evidence/image(20261208-154142).webp": "085ec40c21d38c3f3b652010c4627742691b498676c0cef84ca660b24134e0f2",
+      "evidence/image(20261208-154145).webp": "d7fd659e2616c5fe2537639fdd98809143599124cfaabe27eea9b6d3eaef7344",
+      "evidence/image(20261208-154152).webp": "400ca1ea5035381ab48ade1b6eb81192a8e7eb75f7a1f53fd6c3d9f30b886c03",
+      "evidence/image(20261208-154156).webp": "7a57a35338df0b14050ccdc4313c606a46e51d53041354c48fe7ba2b1ab5f1e9",
+      "evidence/image(20261208-154201).webp": "5fe8f61d907dbb055f81a18d0dce13bc7d5905da5534693590b4d6b7c52aff1e",
+      "evidence/image(20261208-154206).webp": "99a59c7872f07b564a56ea250a74fef016404ce6b7be084b682b30f26e21fa4a",
+      "evidence/image(20261208-154252).webp": "5c729dd92b88193ff0b16c397f480229f90e90e528a1e046bf501ef0b67562f5",
+      "evidence/image(20261208-154300).webp": "399de75d0b6137388c7fa18ac8c73382d890c5fa7a7669039f11c02fbb63e6d4",
+      "evidence/image(20261208-154331).webp": "d7ff15bfea785efe3346b6077ae6ff7bf809d5f44668114186a5b11a51152817",
+      "evidence/image(20261208-154349).webp": "b027647cf7b4cc4c5572238d6b12068b2d10a065e0a04fbe637daa275e11d8da",
+      "evidence/image(20261208-154653).webp": "51c82e4585b24d31f4d17476b606fe211bf7faf02708a862c26ca5fde39e094a",
+      "evidence/image(20261208-154710).webp": "6363c091d7c33d88da0bdafa5c4c202c0c8fcae6b340717d8ef29e254fe96b97",
+      "evidence/image(20261208-154730).webp": "5120d80f221bcd0d885874ee758d465c5fbf964572afe5c5569c1e598705d566",
+      "evidence/image(20261208-154741).webp": "2879dab7eba55b4eb4bab391a26fe5d7b98ff1054e6c0cfc07e8008609dc951d",
+      "evidence/image(20261208-154958).webp": "b66a4c52a8e4647dd008cd4ce9a52bd3f59f470339bf171cfdfa6de229c6f388",
+      "evidence/image(20261208-155004).webp": "5fce6bede82814c96f323e82b4df0679dbca94fc9518cab08a4f8b367367130c",
+      "evidence/image(20261208-155013).webp": "e27a74e9ecede5d46004a66f623d22994b7ddf0003eca68459bbeda41810816c",
+      "evidence/image(20261208-155445).webp": "602ba559cc5070b4e03b97cfc42bd13b06e448b5faddf2e6dbeda95ad58df0f5",
+      "evidence/image(6).webp": "957726aba89fe6ba27c89b2033748bf282ff3cd37a0276fa042e4f5ac9b11292",
+      "evidence/image(7).webp": "c38702535a8cfa817aceb6acb9ceb2009e0ea51f1f051d27b7db639dbc3185fe",
+      "evidence/image(8).webp": "fa55dc1aa442845099db96b1a8df501131b409187a0f3f2fe6a88e1a352b89b5",
+      "evidence/image(9).webp": "b1615b8445d0d85bb24643cf72c3669a726b00303e6ebf43cff47085dfa86788",
+      "evidence/IMG_8408.webp": "674489a949cb0e00fc5366fb61620269675a59b280b065737502b8cfc8b2f036"
+    }
+  }
+}

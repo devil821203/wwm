@@ -457,6 +457,19 @@ export const EquipmentAffixSchema = z
         value: NumberValue.nullable(),
         origin: z.enum(['MANUAL', 'SCREENSHOT']),
         manuallyConfirmed: z.boolean(),
+        reviewMaximum: z
+          .strictObject({
+            source: IdSchema,
+            status: z.enum([
+              'CONFIRMED',
+              'REVIEW_PENDING',
+              'ESTIMATED',
+              'UNKNOWN',
+            ]),
+            value: NumberValue.nullable(),
+            unit: Text.nullable(),
+          })
+          .optional(),
       })
       .optional(),
   })
@@ -483,6 +496,7 @@ export const EquipmentInstanceSchema = z
     affixLayout: z.literal('FIXED_RANDOM_TUNED').optional(),
     setId: IdSchema.optional(),
     createdAt: Timestamp.optional(),
+    arenaEffectId: IdSchema.optional(),
     updatedAt: Timestamp.optional(),
     imageIds: z.array(IdSchema).optional(),
     ocrMetadata: z
@@ -539,6 +553,15 @@ export const EquipmentInstanceSchema = z
         code: 'custom',
         path: ['affixes'],
         message: 'Expected one fixed, four random and one tuned affix',
+      });
+    if (
+      item.arenaEffectId &&
+      (!item.affixLayout || item.affixes[5]?.affixId !== item.arenaEffectId)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['arenaEffectId'],
+        message: 'Arena effect must be assigned to the attunement slot',
       });
     const seen = new Set<string>();
     item.affixes.forEach((affix, i) => {
@@ -599,11 +622,13 @@ export const GameDataReleaseSchema = z
         z.strictObject({
           ...entityBase,
           name: Text,
+          group: z.enum(['MAIN_HAND_ACCESSORY', 'ARMOR', 'ARCHERY']).optional(),
           verified: z.boolean(),
           sourceIds: z.array(IdSchema).min(1),
           bonuses: z.array(
             z.strictObject({
               pieces: z.number().int().positive().safe(),
+              effectiveLevel: Level.nullable().optional(),
               stats: Stats,
             }),
           ),

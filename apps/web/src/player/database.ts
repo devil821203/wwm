@@ -9,6 +9,7 @@ import {
   CharacterSchema,
   PlayerArchiveSchema,
   canonicalJson,
+  archerySlot,
   resolveEquipment,
   parsePlayerBackup,
   PlayerBackupSchema,
@@ -496,11 +497,13 @@ export class PlayerRepository {
 
       if (!item.slotId)
         throw new Error('裝備部位尚未確認，請先在編輯器補上部位。');
-      const previousIds = build.equipmentIds.filter(
-        (id) =>
-          state.equipment.find((entry) => entry.id === id)?.slotId !==
-          item.slotId,
-      );
+      const previousIds = build.equipmentIds.filter((id) => {
+        const slot = state.equipment.find((entry) => entry.id === id)?.slotId;
+        return (
+          (archerySlot(slot) ?? slot) !==
+          (archerySlot(item.slotId) ?? item.slotId)
+        );
+      });
       build.equipmentIds = [...previousIds, equipmentId];
       build.updatedAt = new Date(
         Math.max(Date.now(), Date.parse(build.updatedAt) + 1),

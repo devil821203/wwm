@@ -1,0 +1,43 @@
+
+Running 16 tests using 2 workers
+
+pnpm.cmd : (node:30300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+位於 線路:14 字元:1
++ pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts test ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:30300) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:4:1 › 生成六詞綴裝備並從資料庫加入配置 (1.6s)
+  ok  1 [desktop-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.5s)
+  ok  3 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:73:1 › 弓箭與射玦使用獨立套裝欄，生成後保留資料 (1.3s)
+  ok  5 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:99:1 › 基礎屬性和滿值依裝備等級、品質與版本切換 (840ms)
+  ok  4 [desktop-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.6s)
+  ok  7 [desktop-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (982ms)
+(node:15892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  6 [desktop-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.4s)
+  ok  8 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:4:1 › 生成六詞綴裝備並從資料庫加入配置 (2.1s)
+  ok  9 [desktop-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (2.2s)
+(node:16964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:73:1 › 弓箭與射玦使用獨立套裝欄，生成後保留資料 (1.3s)
+  ok 12 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:99:1 › 基礎屬性和滿值依裝備等級、品質與版本切換 (859ms)
+  ok 11 [mobile-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (2.4s)
+  ok 13 [mobile-chromium] › tests\e2e\generation.spec.ts:57:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (2.1s)
+  ok 14 [mobile-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (1.7s)
+  ok 15 [mobile-chromium] › tests\e2e\generation.spec.ts:102:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (1.6s)
+  ok 16 [mobile-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (1.5s)
+
+  16 passed (15.7s)
