@@ -2,6 +2,19 @@
   "schemaVersion": 1,
   "sources": [
     {
+      "id": "user-solo19-transcription",
+      "path": "data/raw/user-game-reports/2026-12-10-solo19/evidence.json",
+      "sha256": "7da503d5af7d3f7f86bcb98597797dc89521715bbcf1787552f3519c3088fac9",
+      "checkedOn": "2026-12-10",
+      "server": "international",
+      "soloStage": 19,
+      "levelCap": 100,
+      "verifiedBuild": null,
+      "purpose": "使用者截圖轉錄與操作回報，僅供本機觀測與預估模型驗收",
+      "access": "user_supplied",
+      "license_status": "unverified_for_public_release"
+    },
+    {
       "id": "official",
       "url": "https://www.wherewindsmeetgame.com/news/",
       "purpose": "國際服公告與版本異動",

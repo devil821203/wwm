@@ -26,3 +26,5 @@ export * from './path-coverage.js';
 export * from './path-handlers.js';
 
 export * from './version-contracts.js';
+
+export { default as solo19Observations } from './solo19-observations.json' with { type: 'json' };

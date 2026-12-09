@@ -1,6 +1,27 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
+test('十九級判定顯示預估，武庫切換維持單一加成', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('角色名稱').fill('十九級回歸');
+  await page.getByLabel('角色流派').selectOption('silkbind_wings');
+  await page.getByRole('button', { name: '建立角色', exact: true }).click();
+  await page
+    .getByText('國際服單人十九級 · 實測資料與判定預覽', { exact: true })
+    .click();
+  await expect(
+    page.getByText('會心 · 實測 29.86% · 預估 29.86%', { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel('武庫模式').selectOption('stone');
+  await expect(
+    page.getByText('裂石攻擊 +148～297，氣血 +29383（實測轉錄）'),
+  ).toBeVisible();
+  await expect(
+    page.getByText('通用攻擊 +148～297，氣血 +29383（實測轉錄）'),
+  ).toHaveCount(0);
+});
+
 test('角色與配置可持久化並用JSON備份還原', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '裝備庫', exact: true }).click();

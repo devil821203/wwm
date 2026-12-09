@@ -584,3 +584,9 @@ Windows、Node 22.14.0、pnpm 10.6.5。Node 盤點驗證通過 832 列與 135 �
 首輪修正面板字面型別、Lint 全形空白及已知滿值來源可選欄位。第一次 Playwright 18 項通過、2 項逾時，修正主副武器 label 與 select 的明確關聯後重測。最終 pnpm.cmd lint、pnpm.cmd build、pnpm.cmd test 通過，單元及整合共 371 項（176／53／42／9／91）。
 
 pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list，共 20 項通過（18 秒）。新增回歸驗證同類型主副武器、持有與虛擬裝備混用、即時差值、來源及保存重開。既有裝備匯入、手動與截圖編輯、弓箭、承音及工坊測試通過。日誌位於 management/tests/logs/equipment-panel-2026-12-09/。
+
+## 2026-12-10 國際服單人十九級
+
+Windows，Node 22.14.0，pnpm 10.6.5。原始快照、執行用觀測 JSON 及來源索引 SHA-256 一致。pnpm.cmd lint、pnpm.cmd build 通過。pnpm.cmd test 共 381 通過，0 失敗，含 10 項新增模型測試。
+
+pnpm.cmd exec playwright test tests/e2e/characters.spec.ts tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts tests/e2e/optimization.spec.ts tests/e2e/damage.spec.ts --workers=2 --reporter=list：首輪 36 通過，2 項桌面裝備案例逾時，當時並行執行整庫測試。單跑 characters 10 通過。集中重跑六個規格，桌面及行動共 40 通過，0 失敗（35.9 秒）。

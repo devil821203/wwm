@@ -1,4 +1,5 @@
 import { calculateCharacterPanel, type EngineRequest } from '@wwm/stat-engine';
+import { Solo19Evidence } from './Solo19Evidence';
 import { resolveArenaEffects, valueStatusLabel } from '@wwm/game-data';
 import {
   reviewArena,
@@ -150,6 +151,7 @@ export function CharacterPanel({
               : '品質效果未知'}
         </p>
       ))}
+      <Solo19Evidence />
       {arena.unresolved.map((effect) => (
         <p key={effect}>{effect} · 混合品質優先未知</p>
       ))}
