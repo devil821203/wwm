@@ -1,5 +1,6 @@
 ﻿import type { OptimizationRequest } from '@wwm/optimizer';
 import { Dexie, type Table } from 'dexie';
+import panelArchive from '../../../../data/staging/equipment-affixes/100-equipment-panel-development-v2.json';
 import {
   BuildSchema,
   MeasurementSchema,
@@ -58,7 +59,10 @@ export class PlayerDatabase extends Dexie {
 }
 
 export class PlayerRepository {
-  constructor(readonly db: PlayerDatabase) {}
+  constructor(
+    readonly db: PlayerDatabase,
+    private readonly bundledReleases: readonly GameDataRelease[] = [],
+  ) {}
   private tables() {
     return [
       this.db.characters,
@@ -100,7 +104,15 @@ export class PlayerRepository {
       builds,
       equipment,
       overrides,
-      dataReleases,
+      dataReleases: [
+        ...dataReleases,
+        ...this.bundledReleases.filter(
+          (release) =>
+            !dataReleases.some(
+              (stored) => stored.version.id === release.version.id,
+            ),
+        ),
+      ],
       equipmentImages,
       equipmentHistory,
       measurements,
@@ -654,4 +666,7 @@ export class PlayerRepository {
   }
 }
 export const playerDatabase = new PlayerDatabase();
-export const playerRepository = new PlayerRepository(playerDatabase);
+export const playerRepository = new PlayerRepository(
+  playerDatabase,
+  PlayerArchiveSchema.parse(panelArchive).dataReleases,
+);

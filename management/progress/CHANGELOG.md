@@ -270,3 +270,7 @@ Windows、Node 22.14.0、pnpm 10.6.5：format:check、lint、typecheck、test、
 ## 2026-12-10 國際服單人十九級增量
 
 國際服單人十九級增量與待驗證項目見 [ISSUE-022](../issues/ISSUE-022-INTERNATIONAL-SOLO19.md)。 快照與預估模型獨立，正式資料及既有傷害模型未覆蓋。
+
+## 2026-12-14 內建 100 階裝備開發資料
+
+裝備庫與理想裝備工坊直接提供 V2 開發版本。

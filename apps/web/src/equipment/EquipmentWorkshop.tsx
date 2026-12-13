@@ -77,9 +77,16 @@ export default function EquipmentWorkshop({
           </option>
         ))}
       </select>
-      {release?.purpose === 'SYNTHETIC_TEST' && (
-        <p>合成測試資料，非遊戲真實裝備數值。</p>
+      {release?.equipmentDevelopment && (
+        <p>
+          100
+          階開發資料。若裝備沒有已驗證的調律階段，可用上方「生成裝備」自選詞條並儲存。
+        </p>
       )}
+      {release?.purpose === 'SYNTHETIC_TEST' &&
+        !release.equipmentDevelopment && (
+          <p>合成測試資料，非遊戲真實裝備數值。</p>
+        )}
       <label htmlFor="workshop-mode">生成方式</label>
       <select
         id="workshop-mode"

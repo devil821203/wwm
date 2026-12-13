@@ -590,3 +590,7 @@ pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equip
 Windows，Node 22.14.0，pnpm 10.6.5。原始快照、執行用觀測 JSON 及來源索引 SHA-256 一致。pnpm.cmd lint、pnpm.cmd build 通過。pnpm.cmd test 共 381 通過，0 失敗，含 10 項新增模型測試。
 
 pnpm.cmd exec playwright test tests/e2e/characters.spec.ts tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts tests/e2e/optimization.spec.ts tests/e2e/damage.spec.ts --workers=2 --reporter=list：首輪 36 通過，2 項桌面裝備案例逾時，當時並行執行整庫測試。單跑 characters 10 通過。集中重跑六個規格，桌面及行動共 40 通過，0 失敗（35.9 秒）。
+
+## 2026-12-14 內建 100 階裝備開發資料
+
+Windows 本機 pnpm.cmd lint、pnpm.cmd build 通過。pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/characters.spec.ts --workers=2 --reporter=list 共 22 項通過、0 失敗（26.5 秒），包含全新瀏覽器直接選用 V2 及既有匯入回歸。

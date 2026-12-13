@@ -104,6 +104,21 @@ test('100 階面板可即時比較同武器類型的主副槽及持有與虛擬�
   );
 });
 
+test('新瀏覽器可直接選用內建 100 階開發資料', async ({ page }) => {
+  const version = 'global-100-1-0-334-64785-development-v2';
+  await page.goto('/');
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByLabel('生成資料版本', { exact: true }).selectOption(version);
+  await expect(page.getByLabel('生成裝備定義')).toBeEnabled();
+  await page.getByRole('button', { name: '生成裝備', exact: true }).click();
+  await page.getByLabel('裝備資料版本', { exact: true }).selectOption(version);
+  await page.getByLabel('裝備部位', { exact: true }).selectOption('sword');
+  await page.getByLabel('裝備品質', { exact: true }).selectOption('gold');
+  await expect(
+    page.getByRole('group', { name: '裝備基礎屬性' }),
+  ).not.toContainText('基礎屬性未知');
+});
+
 test('匯入獨立 100 階開發包並儲存可計算的承音裝備', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '角色與配置', exact: true }).click();
