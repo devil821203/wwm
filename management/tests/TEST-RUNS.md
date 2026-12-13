@@ -594,3 +594,7 @@ pnpm.cmd exec playwright test tests/e2e/characters.spec.ts tests/e2e/equipment-e
 ## 2026-12-14 內建 100 階裝備開發資料
 
 Windows 本機 pnpm.cmd lint、pnpm.cmd build 通過。pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/characters.spec.ts --workers=2 --reporter=list 共 22 項通過、0 失敗（26.5 秒），包含全新瀏覽器直接選用 V2 及既有匯入回歸。
+
+## 2026-12-14 工坊裝備草稿捷徑
+
+pnpm.cmd lint 通過。首次建置發現裝備等級可為 null，修正草稿映射後 pnpm.cmd build 通過。pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list 共 16 項通過、0 失敗。

@@ -109,11 +109,29 @@ test('新瀏覽器可直接選用內建 100 階開發資料', async ({ page }) =
   await page.goto('/');
   await page.getByRole('button', { name: '裝備庫', exact: true }).click();
   await page.getByLabel('生成資料版本', { exact: true }).selectOption(version);
-  await expect(page.getByLabel('生成裝備定義')).toBeEnabled();
-  await page.getByRole('button', { name: '生成裝備', exact: true }).click();
-  await page.getByLabel('裝備資料版本', { exact: true }).selectOption(version);
-  await page.getByLabel('裝備部位', { exact: true }).selectOption('sword');
-  await page.getByLabel('裝備品質', { exact: true }).selectOption('gold');
+  const [, sword] = await Promise.all([
+    expect(page.getByLabel('生成裝備定義')).toBeEnabled(),
+    page
+      .getByLabel('生成裝備定義')
+      .locator('option')
+      .filter({ hasText: '100 階 sword gold' })
+      .getAttribute('value'),
+  ]);
+  await page.getByLabel('生成裝備定義').selectOption(sword!);
+  await expect(page.getByLabel('生成調律階段')).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: '預覽生成候選' }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: '以此裝備開啟編輯器' }).click();
+  await expect(page.getByLabel('裝備資料版本', { exact: true })).toHaveValue(
+    version,
+  );
+  await expect(page.getByLabel('裝備部位', { exact: true })).toHaveValue(
+    'sword',
+  );
+  await expect(page.getByLabel('裝備品質', { exact: true })).toHaveValue(
+    'gold',
+  );
   await expect(
     page.getByRole('group', { name: '裝備基礎屬性' }),
   ).not.toContainText('基礎屬性未知');

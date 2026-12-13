@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { emptyEquipment } from './editor-model';
 import {
   generateIdealGear,
   valueStatusLabel,
@@ -33,6 +34,8 @@ export default function EquipmentWorkshop({
   const release = releases.find((r) => r.version.id === version),
     def = release?.equipment.find((d) => d.id === definition);
   const source = equipment.find((e) => e.id === sourceId);
+  const stages = def?.legality?.tuningStages.filter((n) => n !== null) ?? [];
+  const missingStages = Boolean(def && stages.length === 0);
   const clear = () => {
     setResult(undefined);
     setError('');
@@ -173,21 +176,45 @@ export default function EquipmentWorkshop({
       <select
         id="workshop-stage"
         value={stage}
-        disabled={mode === 'MODIFY_OWNED'}
+        disabled={mode === 'MODIFY_OWNED' || stages.length === 0}
         onChange={(e) => {
           clear();
           setStage(e.target.value);
         }}
       >
-        <option value="">選擇已驗證階段</option>
-        {def?.legality?.tuningStages
-          .filter((n) => n !== null)
-          .map((n) => (
-            <option key={n} value={n!}>
-              {n}
-            </option>
-          ))}
+        <option value="">
+          {missingStages ? '此裝備尚無已驗證階段' : '選擇已驗證階段'}
+        </option>
+        {stages.map((n) => (
+          <option key={n} value={n!}>
+            {n}
+          </option>
+        ))}
       </select>
+      {release && def && missingStages && mode !== 'MODIFY_OWNED' && (
+        <>
+          <p>此裝備可先建立草稿，在編輯器選擇套裝和詞條，再存入裝備庫。</p>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() =>
+              onOpen({
+                ...emptyEquipment(),
+                gameVersionId: release.version.id,
+                definitionId: def.id,
+                tierId: def.tierId,
+                slotId: def.slotId,
+                quality: def.quality,
+                equipmentLevel: def.requiredLevel ?? undefined,
+                creationMethod: 'GENERATED',
+                affixLayout: 'FIXED_RANDOM_TUNED',
+              })
+            }
+          >
+            以此裝備開啟編輯器
+          </button>
+        </>
+      )}
       {mode !== 'PERFECT_LEGAL' && (
         <>
           <label htmlFor="workshop-value-mode">生成詞條模式</label>
@@ -288,7 +315,12 @@ export default function EquipmentWorkshop({
       <button
         type="button"
         className="secondary-button"
-        disabled={!confirmed || !release}
+        disabled={
+          !confirmed ||
+          !release ||
+          !level ||
+          (mode === 'MODIFY_OWNED' ? !source : !def || !stage)
+        }
         onClick={() => {
           clear();
           if (!release) return;
