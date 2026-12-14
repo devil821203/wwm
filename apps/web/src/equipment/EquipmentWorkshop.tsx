@@ -356,6 +356,13 @@ export default function EquipmentWorkshop({
                   </li>
                 ))}
               </ul>
+              {item.validation.reasons.length > 0 && (
+                <ul aria-label="候選驗證診斷">
+                  {item.validation.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              )}
               <details>
                 <summary>生成來源、模型與差異</summary>
                 <pre>

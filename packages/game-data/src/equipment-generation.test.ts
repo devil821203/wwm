@@ -161,3 +161,23 @@ describe('S12 synthetic equipment generation', () => {
     expect(r.candidates[0].validation.status).toBe('UNVERIFIED');
   });
 });
+
+describe('MAX preview without a lower bound', () => {
+  it('keeps the precise recorded maximum when the roll grid has no known origin', () => {
+    const request = generationFixture();
+    request.mode = 'PERFECT_LEGAL';
+    request.affixes = [];
+    const cap = request.release.affixCaps[0];
+    cap.maximum = recorded(84.08);
+    delete cap.minimum;
+
+    const preview = generateIdealGear(request);
+
+    expect(preview.status).toBe('PARTIAL');
+    expect(preview.candidates[0].affixes[0].effective.value).toBe(84.08);
+    expect(preview.candidates[0].validation.status).toBe('UNVERIFIED');
+    expect(generateIdealGear({ ...request, mode: 'RANDOM_LEGAL' }).status).toBe(
+      'BLOCKED',
+    );
+  });
+});

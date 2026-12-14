@@ -562,3 +562,17 @@ Windows、Node 22.14.0、pnpm 10.6.5。受影響兩檔 Prettier 格式化完成�
 ## 2026-12-07 六欄裝備編輯器
 
 Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過。首輪 E2E 10 通過、2 失敗，原因是舊工坊候選缺裝備等級，編輯器補預設值後誤將數值視為條件變更；改為只對六欄配置比較等級。修正後 `pnpm.cmd lint`、`pnpm.cmd build` 通過，`pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/equipment.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list` 共 14 項通過（15.2 秒）。包含入庫與配裝、同版本基礎值和滿值、手動與截圖、既有工坊候選。日誌見 management/tests/logs/equipment-editor-2026-12-07/。
+
+
+## 2026-12-14 UI-00／UI-02 單件滿值預覽
+
+- 基線 `54eeca6`，Windows，pnpm 10.6.5。初次 Corepack 因簽章金鑰錯誤無法啟動，改用本機 npm 快取內的 pnpm。
+- `pnpm --filter @wwm/game-data test src/equipment-generation.test.ts`：修正前新增案例 1 失敗、既有 9 通過。輸入 84.08、缺下限，預期 PARTIAL，實際 BLOCKED。
+- `pnpm --filter @wwm/game-data test`：修正後 177 通過、0 失敗。已記錄上限 84.08 原精度，候選 UNVERIFIED，隨機模式仍阻擋。
+- `pnpm --filter @wwm/web exec vitest run src/equipment/generation-storage.test.ts src/equipment/EquipmentWorkshop.test.tsx`：5 通過、0 失敗。預覽時庫存仍空，保存與備份還原保留 ID、來源、84.08 及 UNVERIFIED。
+- `pnpm build`、`pnpm lint`：通過。建置有既有 Rollup 相依套件註解及輸出 chunk 警告。
+- `pnpm test:e2e tests/e2e/generation.spec.ts --grep 空白工作區` 及 `--grep 未填詞條`：各 2 通過、0 失敗。桌面及手機 Chromium 分別驗證空白環境阻塞、合成規則免填詞的單件 MAX 預覽。首輪平行執行共用 4173 連接埠，2 項因預覽伺服器關閉失敗，獨立重跑通過。
+- `node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs`：3 通過、0 失敗。
+- G01 十槽、完整雙模式與人工驗收待執行。上述測試使用合成規則或現有來源模板。
+- pnpm test：361 項通過、0 失敗。啟動於基線，Web 套件執行時已包含新增整合測試；資料套件修正後的結果單列於上。
+- pnpm typecheck、變更程式及測試的 Prettier 檢查與 git diff --check 均通過。

@@ -142,3 +142,11 @@
 - 正式依賴以以上步驟均 DONE 為準，不以新增規格視為依賴已完成；S16 的既有依賴不變，S17 不另外依賴 S16。
 - 集中驗收：U01–U10 全部必要案例；實際命令、環境、結果與日誌同步記錄 UPDATE-LOG、TEST-RUNS、STATUS、CHANGELOG。
 - 前置模組未就緒時維持 NOT_STARTED；開發中確認阻塞才開 issue 並依 AGENTS.md 記錄 BLOCKED。
+
+
+## UI v2 第一批執行明細
+
+- UI-00 S01：確認 `dev` 基線 `54eeca6`，工作樹乾淨；需求包實際位於相鄰 `typeWeb/wwm-ui-v2/`。
+- UI-00 S02–S03：以 Git 基線與回歸測試重現兩個門檻。工坊在空白環境沒有版本規則可選；匯入有上限、缺下限的合成規則後，引擎仍在枚舉前回傳 BLOCKED。
+- UI-02 S01–S02 部分：在 `packages/game-data/src/equipment-generation.ts` 放行已知上限預覽，於 `equipment-rules.ts` 只在有確認下限時檢查步進格點。工坊 `apps/web/src/equipment/EquipmentWorkshop.tsx` 顯示候選的驗證診斷。
+- UI-02 S03–S05：仍需版本化位置詞池、固定詞及定音、套裝與弓箭射玦配對、十槽服務和 revision／鎖定交易。UI-01、UI-03–UI-10 有獨立實作及驗收工作，追蹤於 STATUS。

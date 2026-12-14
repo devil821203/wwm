@@ -260,7 +260,9 @@ export function resolveEquipment(
       )
         unknown.push(affix.affixId + ' 缺少已驗證單位／步進／精度');
       else if (
-        !nearInteger((effective.value - (minimum?.value ?? 0)) / cap.step)
+        minimum &&
+        explicit(minimum) &&
+        !nearInteger((effective.value - minimum.value) / cap.step)
       )
         invalid.push(affix.affixId + ' 不符合步進');
       if (effective.status === 'ESTIMATED')

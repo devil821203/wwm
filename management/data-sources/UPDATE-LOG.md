@@ -27,3 +27,8 @@
 
 使用者提供兩張截圖並確認所示為滿值。目視轉寫 9 條，合併同值同名後為 8 個詞條，保存於 `data/staging/level-100-affix-maxima-2026-12-01.json`，保留每筆截圖順序及列號。JSON、逐列內容與格式檢查通過，資料待審核。
 2026-12-01 補記：依使用者確認的等值及部位規則，新增 `data/staging/equipment-affixes/100.json`。八部位清單保留 96 階及 100 階既有截圖觀察的限制，待同階覆蓋確認。
+
+
+## 2026-12-14 UI-00 來源盤點
+
+`data/staging/equipment-affixes/100.json` 仍是待審核的部分上限與部位觀察，缺少適用 build、階段及完整詞池。`comparison-2026-11-27/player-panel-2026-11-28-import.json` 仍為實測觀察，未作裸裝基礎。交接包提到的 `100-equipment-panel-development-v2.json` 不在本機工作樹或需求包。此次沒有發布版本化資料。

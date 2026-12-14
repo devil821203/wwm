@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { generationFixture } from '../../packages/game-data/src/test/generation-fixture.js';
-async function load(page: Page) {
+async function load(page: Page, omitMinimum = false) {
   const f = generationFixture();
+  if (omitMinimum) delete f.release.affixCaps[0].minimum;
   const character = {
     id: 'generator-character',
     name: '生成測試角色',
@@ -159,4 +160,30 @@ test('承音推估與僅明確資料、隨機seed及微調原件保留', async (
   expect(original.affixes[0].current.value).toBe(
     original.affixes[0].effective.value,
   );
+});
+
+test('未填詞條時預覽已知滿值並顯示缺少下限', async ({ page }) => {
+  await load(page, true);
+  await page.getByLabel('生成方式').selectOption('PERFECT_LEGAL');
+  await page.getByRole('button', { name: '預覽生成候選' }).click();
+
+  const preview = page.getByLabel('生成預覽');
+  await expect(preview).toContainText('未確認精確合法');
+  await expect(preview).toContainText('synthetic-affix：100');
+  await expect(preview).toContainText('synthetic-affix 缺少明確下限');
+  await expect(preview).not.toContainText('合法候選已生成');
+});
+
+test('空白工作區缺少版本化裝備規則時說明阻塞', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+
+  const workshop = page.getByLabel('理想裝備工坊');
+  await expect(workshop).toContainText('沒有版本化裝備規則，無法生成');
+  await expect(
+    workshop.getByLabel('生成資料版本').locator('option'),
+  ).toHaveCount(1);
+  await expect(
+    workshop.getByRole('button', { name: '預覽生成候選' }),
+  ).toBeDisabled();
 });
