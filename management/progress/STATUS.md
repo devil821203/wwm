@@ -329,3 +329,8 @@ App.tsx 將 React lazy 匯入移至首次使用之前，修正 Vite 開發模式
 | UI-03–UI-10 | TODO | 新工作台、試算表、養成、人物面板、最佳化整合、庫與審核、完整驗收 |
 
 最後提交以新增 `loadout-generation.ts` 的提交為準，上一筆為 `b4c587c`。下一步 UI-01 S03 草稿保存，接續 UI-03／04 同源工作台。最近一次定向測試 4 通過，測試明細見 TEST-RUNS。
+
+
+### UI-01／UI-03／UI-04 工作台第一批
+
+UI-01 S02–S03、UI-03、UI-04 為 IN_PROGRESS。遊戲式與試算表式已透過同一個快照選裝及鎖定，復原、重做及草稿重載已過瀏覽器測試。草稿採獨立版本化本機儲存，讀取錯誤保留原內容，寫入錯誤顯示重試。上一提交 `9ce22de`；本批提交可由 `Add shared loadout workspace and local draft persistence` 查找。下一步接線版本規則、十槽預覽及套用，再加入六詞編輯和即時面板。

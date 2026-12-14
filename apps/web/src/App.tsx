@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 const OptimizationWorkspace = lazy(
   () => import('./optimization/OptimizationWorkspace'),
 );
@@ -13,6 +13,8 @@ const RotationWorkspace = lazy(() => import('./rotation/RotationWorkspace'));
 const DamageWorkspace = lazy(() => import('./calculation/DamageWorkspace'));
 const EquipmentWorkspace = lazy(() => import('./equipment/EquipmentWorkspace'));
 
+const LoadoutWorkspace = lazy(() => import('./loadout/LoadoutWorkspace'));
+
 const missingData = [
   '國際服版本與合法等級',
   '角色與裝備屬性',
@@ -26,6 +28,7 @@ export default function App() {
     | 'overview'
     | 'characters'
     | 'equipment'
+    | 'loadout'
     | 'damage'
     | 'measurement'
     | 'rotation'
@@ -95,9 +98,19 @@ export default function App() {
         >
           裝備最佳化
         </button>
+        <button
+          aria-current={page === 'loadout' ? 'page' : undefined}
+          onClick={() => setPage('loadout')}
+        >
+          配裝工作台
+        </button>
       </nav>
       <main id="main">
-        {page === 'optimization' ? (
+        {page === 'loadout' ? (
+          <Suspense fallback={<p>載入配裝工作台…</p>}>
+            <LoadoutWorkspace />
+          </Suspense>
+        ) : page === 'optimization' ? (
           <Suspense fallback={<p>載入最佳化…</p>}>
             <OptimizationWorkspace
               onSimulate={(id) => {

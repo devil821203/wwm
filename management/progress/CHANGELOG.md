@@ -264,3 +264,8 @@ Windows、Node 22.14.0、pnpm 10.6.5：format:check、lint、typecheck、test、
 ### UI-01／UI-02 生成及歷史
 
 新增共用配裝快照和 revision 交易、十槽 MAX 預覽、依位置詞池選詞與弓箭射玦套裝配對。生成重用版本化裝備驗證並保持裝備 ID，測試以合成規則驗證。
+
+
+### 雙模式工作台初版
+
+改動 App 導覽與樣式，新增 LoadoutWorkspace、版本化本機草稿儲存、草稿測試及 Playwright loadout 規格。工作台與現有裝備庫並列，兩種操作模式共用配裝、鎖定及復原。

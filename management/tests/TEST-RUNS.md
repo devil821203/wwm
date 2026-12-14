@@ -581,3 +581,8 @@ Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過�
 ### UI-01／UI-02 十槽服務及快照
 
 `pnpm --filter @wwm/web exec tsc --noEmit` 通過。`pnpm --filter @wwm/web exec vitest run src/loadout` 重測 4 項通過、0 失敗。初次合成資料用 UI 部位名稱作版本 ID，三個大寫 ID 不符合既有 schema，改用合法小寫 ID 後通過。驗證十槽完整、配對、六詞、固定詞可與調律重複、鎖定、未知診斷、過期預覽、復原重做。正式資料及瀏覽器流程待驗收。新增 `apps/web/src/loadout/loadout-{history,generation}{,.test}.ts`。
+
+
+### UI-01／UI-03／UI-04 草稿與雙模式初版
+
+`pnpm --filter @wwm/web exec vitest run src/loadout` 6 通過；`pnpm --filter @wwm/web exec tsc --noEmit` 與 `pnpm --filter @wwm/web build` 通過；`pnpm test:e2e tests/e2e/loadout.spec.ts` 桌面及手機 Chromium 各 1 通過。瀏覽器操作由備份匯入一件頭盔，在遊戲式選裝鎖定，切換試算表驗證鎖定，同步復原重做，刷新查核草稿及 ID。
