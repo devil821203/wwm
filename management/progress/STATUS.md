@@ -346,3 +346,6 @@ UI-03／04 批次交易 IN_PROGRESS：兩模式的共用有版本詞條編輯、
 
 
 UI-08 S02 IN_PROGRESS：命名快照、複製、比較、載入及獨立 JSON 匯入匯出已接線。上一提交 a3c8ea6；本批由 Add versioned loadout plan library and browser panel checks 查找。接續 UI-03／04 響應布局、表格鍵盤選取及批次 MAX，其後 UI-05／07／09。
+
+
+UI-04 鍵盤及選取 IN_PROGRESS：試算表有六位置欄，支援方向鍵、Shift 矩形選取、複製與預覽選取滿值。整套既有詞條 MAX 沿用批次預覽、排除鎖定。上一提交 4e54f35；本批由 Add keyboard selection and MAX batch actions to the loadout sheet 查找。

@@ -1,4 +1,4 @@
-﻿import type { GameDataRelease } from '@wwm/game-data';
+import type { GameDataRelease } from '@wwm/game-data';
 import type { AffixEdit } from './loadout-affixes';
 import type { LoadoutEntry, LoadoutSlot } from './loadout-history';
 
@@ -16,6 +16,7 @@ export function LoadoutAffixEditor({
   entry,
   release,
   revision,
+  onlyPosition,
   onEdit,
   onLock,
 }: {
@@ -23,6 +24,7 @@ export function LoadoutAffixEditor({
   entry: LoadoutEntry;
   release?: GameDataRelease;
   revision: number;
+  onlyPosition?: number;
   onEdit: (edit: AffixEdit) => void;
   onLock: (position: number, locked: boolean) => void;
 }) {
@@ -38,6 +40,8 @@ export function LoadoutAffixEditor({
     <ol className="loadout-affixes">
       {item.affixes.map((affix, i) => {
         const position = i + 1;
+        if (onlyPosition !== undefined && position !== onlyPosition)
+          return null;
         const label = item.affixLayout ? positionNames[i] : '詞條 ' + position;
         const allowed =
           def?.loadout?.slot === slot ? def.loadout.positions[i] : undefined;

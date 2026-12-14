@@ -999,3 +999,34 @@ input[type='range'] {
 .loadout-affixes form input[inputmode='decimal'] {
   width: 7rem;
 }
+
+.loadout-table table {
+  min-width: 92rem;
+}
+
+.loadout-table th {
+  background: var(--panel, #1d2423);
+}
+
+.loadout-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.loadout-table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.loadout-table td[data-selected='true'] {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+
+.loadout-table .loadout-affixes form {
+  display: grid;
+  grid-template-columns: 1fr;
+}

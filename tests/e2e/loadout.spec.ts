@@ -144,6 +144,26 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await page.getByRole('button', { name: '試算表式' }).click();
   const input = page.getByLabel('貼上詞條 TSV');
   const batch = page.getByLabel('批次編輯預覽');
+  const firstCell = page.getByRole('cell', {
+    name: '主武器 固定詞',
+    exact: true,
+  });
+  const nextCell = page.getByRole('cell', {
+    name: '主武器 調律 1',
+    exact: true,
+  });
+  await firstCell.focus();
+  await firstCell.press('Shift+ArrowRight');
+  await expect(nextCell).toBeFocused();
+  await expect(firstCell).toHaveAttribute('data-selected', 'true');
+  await page.getByRole('button', { name: '複製選取 TSV' }).click();
+  await expect(input).toHaveValue(
+    'mainWeapon	1	affix-0	MAX\nmainWeapon	2	affix-0	MAX',
+  );
+  await page.getByRole('button', { name: '預覽選取滿值' }).click();
+  await expect(
+    batch.getByRole('button', { name: '套用批次編輯' }),
+  ).toBeEnabled();
   await input.fill('head\t1\taffix-0\t66\nlegs\t1\taffix-0\t101');
   await page.getByRole('button', { name: '預覽批次編輯' }).click();
   await expect(batch.getByText(/第 2 列/)).toBeVisible();

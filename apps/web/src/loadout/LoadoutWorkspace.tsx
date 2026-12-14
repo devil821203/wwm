@@ -1,3 +1,4 @@
+import { LoadoutSheet, type AffixCell } from './LoadoutSheet';
 import { LoadoutPlanLibrary } from './LoadoutPlanLibrary';
 import { LoadoutAffixEditor } from './LoadoutAffixEditor';
 import {
@@ -240,6 +241,82 @@ export default function LoadoutWorkspace() {
     );
   }
 
+  function renderAffixes(slot: LoadoutSlot, onlyPosition?: number) {
+    const entry = current.slots[slot];
+    if (!entry) return null;
+    return (
+      <LoadoutAffixEditor
+        slot={slot}
+        entry={entry}
+        release={release}
+        revision={current.revision}
+        onlyPosition={onlyPosition}
+        onEdit={editAffix}
+        onLock={(position, lock) =>
+          edit(slot, {
+            ...entry,
+            lockedPositions: lock
+              ? [...entry.lockedPositions, position].sort((a, b) => a - b)
+              : entry.lockedPositions.filter((index) => index !== position),
+          })
+        }
+      />
+    );
+  }
+
+  function selectionTsv(cells: AffixCell[], max: boolean) {
+    return cells
+      .flatMap(({ slot, position }) => {
+        const entry = current.slots[slot];
+        const affix = entry?.equipment.affixes[position - 1];
+        if (
+          !entry ||
+          !affix ||
+          (max && (entry.locked || entry.lockedPositions.includes(position)))
+        )
+          return [];
+        const value =
+          max || affix.valueMode === 'MAX' ? 'MAX' : affix.current.value;
+        return value === null
+          ? []
+          : [[slot, position, affix.affixId, value].join('\t')];
+      })
+      .join('\n');
+  }
+
+  function previewSelectionMax(cells: AffixCell[]) {
+    if (!release) return;
+    const text = selectionTsv(cells, true);
+    if (!text) {
+      setEditError('沒有可填滿值的未鎖定詞條。');
+      return;
+    }
+    setMode('sheet');
+    setTsv(text);
+    setEditError('');
+    setBatch(
+      previewAffixEdits(
+        current,
+        parseAffixTsv(text).edits,
+        release,
+        new Date().toISOString(),
+      ),
+    );
+  }
+
+  async function copySelection(cells: AffixCell[]) {
+    const text = selectionTsv(cells, false);
+    if (!text) return;
+    setTsv(text);
+    setBatch(undefined);
+    setEditError('');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setEditError('剪貼簿無法寫入，可從 TSV 欄位複製。');
+    }
+  }
+
   function renderSlot(slot: LoadoutSlot) {
     const entry = current.slots[slot];
     const available = options(slot);
@@ -303,23 +380,6 @@ export default function LoadoutWorkspace() {
                 : '待核對'}
             </span>
           </>
-        )}
-        {entry && (
-          <LoadoutAffixEditor
-            slot={slot}
-            entry={entry}
-            release={release}
-            revision={current.revision}
-            onEdit={editAffix}
-            onLock={(position, lock) =>
-              edit(slot, {
-                ...entry,
-                lockedPositions: lock
-                  ? [...entry.lockedPositions, position].sort((a, b) => a - b)
-                  : entry.lockedPositions.filter((index) => index !== position),
-              })
-            }
-          />
         )}
       </>
     );
@@ -413,6 +473,20 @@ export default function LoadoutWorkspace() {
         <button disabled={!release} onClick={generatePreview}>
           生成滿值
         </button>
+        <button
+          disabled={!release || !Object.keys(current.slots).length}
+          onClick={() =>
+            previewSelectionMax(
+              loadoutSlots.flatMap((slot) =>
+                (current.slots[slot]?.equipment.affixes ?? []).map(
+                  (_, index) => ({ slot, position: index + 1 }),
+                ),
+              ),
+            )
+          }
+        >
+          全部滿值
+        </button>
         {!releases.length && (
           <p>
             缺少版本化裝備規則。可由「角色與配置」匯入包含位置詞池的版本資料。
@@ -479,32 +553,17 @@ export default function LoadoutWorkspace() {
           <section aria-label={labels[selected]}>
             <h2>{labels[selected]}</h2>
             {renderSlot(selected)}
+            {renderAffixes(selected)}
           </section>
         </div>
       ) : (
-        <div
-          className="loadout-table"
-          tabIndex={0}
-          role="region"
-          aria-label="配裝表格"
-        >
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">部位</th>
-                <th scope="col">裝備與鎖定</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loadoutSlots.map((slot) => (
-                <tr key={slot}>
-                  <th scope="row">{labels[slot]}</th>
-                  <td>{renderSlot(slot)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <LoadoutSheet
+          labels={labels}
+          renderEquipment={renderSlot}
+          renderAffix={renderAffixes}
+          onCopy={copySelection}
+          onMax={previewSelectionMax}
+        />
       )}
       {mode === 'sheet' && (
         <section aria-label="批次編輯">
