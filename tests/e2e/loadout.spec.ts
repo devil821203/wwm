@@ -183,3 +183,13 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await page.getByRole('button', { name: '復原' }).click();
   await expect(equipped).toHaveValue('');
 });
+
+test('資料維護將待審核上限與版本規則分開', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '資料維護', exact: true }).click();
+  await expect(page.getByLabel('已匯入版本')).toContainText('未匯入版本資料');
+  const pending = page.getByLabel('100 階待審核資料');
+  await expect(pending).toContainText('適用遊戲版本：未知');
+  await expect(pending).toContainText('90.6 · 待審核');
+  await expect(pending).toContainText('level-100-affix-maxima-2026-12-01.json');
+});

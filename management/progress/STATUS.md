@@ -349,3 +349,6 @@ UI-08 S02 IN_PROGRESS：命名快照、複製、比較、載入及獨立 JSON �
 
 
 UI-04 鍵盤及選取 IN_PROGRESS：試算表有六位置欄，支援方向鍵、Shift 矩形選取、複製與預覽選取滿值。整套既有詞條 MAX 沿用批次預覽、排除鎖定。上一提交 4e54f35；本批由 Add keyboard selection and MAX batch actions to the loadout sheet 查找。
+
+
+UI-09 S01–S02 IN_PROGRESS：資料維護入口可查已匯入版本、位置詞池、上限與來源，另列 100 階待審核上限。S03 正式來源審核需補遊戲證據，尚未發布；本機備份仍走既有驗證。上一提交 befc5d6，本批可由 Add read-only version and staging data workspace 查找。

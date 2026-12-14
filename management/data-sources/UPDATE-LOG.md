@@ -32,3 +32,6 @@
 ## 2026-12-14 UI-00 來源盤點
 
 `data/staging/equipment-affixes/100.json` 仍是待審核的部分上限與部位觀察，缺少適用 build、階段及完整詞池。`comparison-2026-11-27/player-panel-2026-11-28-import.json` 仍為實測觀察，未作裸裝基礎。交接包提到的 `100-equipment-panel-development-v2.json` 不在本機工作樹或需求包。此次沒有發布版本化資料。
+
+
+UI-09：原 100.json 供唯讀待審核頁顯示；資料檔、來源與發布狀態保持原值。

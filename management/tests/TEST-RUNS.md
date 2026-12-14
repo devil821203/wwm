@@ -601,3 +601,6 @@ UI-08 及 UI-06 瀏覽器回歸：pnpm --filter @wwm/web exec tsc --noEmit 和 W
 
 
 UI-04：修正產生程式碼的換行跳脫後，Web 型別與 build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 4 通過。兩種 Chromium 皆驗證 Shift 方向鍵選取兩格，複製成 TSV、選取 MAX 預覽可套用。
+
+
+UI-09：Web tsc、build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 6 通過，桌面及手機都查核 100 階待審核 90.6 與原始截圖轉寫來源，缺失版本保持未知。

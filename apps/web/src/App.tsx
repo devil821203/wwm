@@ -15,6 +15,10 @@ const EquipmentWorkspace = lazy(() => import('./equipment/EquipmentWorkspace'));
 
 const LoadoutWorkspace = lazy(() => import('./loadout/LoadoutWorkspace'));
 
+const LoadoutDataWorkspace = lazy(
+  () => import('./loadout/LoadoutDataWorkspace'),
+);
+
 const missingData = [
   '國際服版本與合法等級',
   '角色與裝備屬性',
@@ -29,6 +33,7 @@ export default function App() {
     | 'characters'
     | 'equipment'
     | 'loadout'
+    | 'data-maintenance'
     | 'damage'
     | 'measurement'
     | 'rotation'
@@ -104,9 +109,19 @@ export default function App() {
         >
           配裝工作台
         </button>
+        <button
+          aria-current={page === 'data-maintenance' ? 'page' : undefined}
+          onClick={() => setPage('data-maintenance')}
+        >
+          資料維護
+        </button>
       </nav>
       <main id="main">
-        {page === 'loadout' ? (
+        {page === 'data-maintenance' ? (
+          <Suspense fallback={<p>載入資料維護…</p>}>
+            <LoadoutDataWorkspace />
+          </Suspense>
+        ) : page === 'loadout' ? (
           <Suspense fallback={<p>載入配裝工作台…</p>}>
             <LoadoutWorkspace />
           </Suspense>
