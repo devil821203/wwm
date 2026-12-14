@@ -1,4 +1,5 @@
-﻿import { loadoutSlots, type LoadoutSlot } from './loadout-history';
+import preset from './generation-preset.json';
+import { loadoutSlots, type LoadoutSlot } from './loadout-history';
 
 type MartialArtTheory = { name: string; rank: number | null };
 export type TrainingTheory = {
@@ -20,12 +21,12 @@ export type TrainingTheory = {
 
 export const resonanceSlots = loadoutSlots.slice(0, 8);
 export const defaultTrainingTheory: TrainingTheory = {
-  level: 100,
-  worldLevel: 19,
+  level: preset.characterLevel,
+  worldLevel: preset.worldLevel,
   breakthrough: '',
   martialArts: [
-    { name: '無名劍法', rank: null },
-    { name: '無名槍法', rank: null },
+    { name: preset.primaryMartialArt, rank: null },
+    { name: preset.secondaryMartialArt, rank: null },
   ],
   innerWays: ['', '', '', ''],
   armory: null,

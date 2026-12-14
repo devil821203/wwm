@@ -1,4 +1,4 @@
-﻿import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import type { Build, Character } from '@wwm/game-data';
@@ -13,6 +13,7 @@ import { LoadoutPanel } from './LoadoutPanel';
 it('uses the existing engine to compare drafts, count a ranged pair once and show each positional contribution', async () => {
   const { context, blank } = loadoutFixture();
   const statId = 'synthetic-attack';
+  context.release.stats.find((item) => item.id === statId)!.panelGroup = 'BASE';
   context.release.equipmentSets![0].bonuses = [
     { pieces: 9, stats: [{ statId, value: recorded(10) }] },
     { pieces: 10, stats: [{ statId, value: recorded(1000) }] },
@@ -58,11 +59,14 @@ it('uses the existing engine to compare drafts, count a ranged pair once and sho
     />,
   );
   await user.selectOptions(screen.getByLabelText('人物面板基準'), build.id);
+  expect(screen.getByRole('heading', { name: '基礎屬性' })).toBeVisible();
   expect(screen.getByText(/Synthetic attack：100 points/)).toHaveTextContent(
-    '5710',
+    '5550',
   );
   await user.click(screen.getByText(/Synthetic attack：100 points/));
-  expect(screen.getByText(/角色基礎面板：100/)).toHaveTextContent(
-    'synthetic-source',
-  );
+  expect(
+    within(screen.getByRole('list', { name: '目前數值來源' })).getByText(
+      /角色基礎面板：100/,
+    ),
+  ).toHaveTextContent('synthetic-source');
 });

@@ -1,3 +1,8 @@
+import preset from './generation-preset.json';
+import {
+  readGenerationSettings,
+  saveGenerationSettings,
+} from './loadout-generation-settings';
 import { compatibleKinds, loadoutFromExistingBuild } from './loadout-existing';
 import { previewSetChanges } from './loadout-sets';
 import type { GenerationStrategy } from './loadout-generation-strategy';
@@ -73,20 +78,27 @@ export default function LoadoutWorkspace() {
   const [mode, setMode] = useState<'game' | 'sheet'>('game');
   const [selected, setSelected] = useState<LoadoutSlot>('mainWeapon');
   const [saved, setSaved] = useState(false);
-  const [version, setVersion] = useState('');
+  const [librarySaving, setLibrarySaving] = useState(false);
+  const [libraryStatus, setLibraryStatus] = useState('');
+  const [preferences] = useState(readGenerationSettings);
+  const [settingsStatus, setSettingsStatus] = useState('');
+  const [version, setVersion] = useState(preferences.version);
   const [modeSearch, setModeSearch] = useState(false);
   const [previewTitle, setPreviewTitle] = useState('十槽配裝預覽');
-  const [quality, setQuality] = useState('gold');
-  const [generationMode, setGenerationMode] =
-    useState<GenerationStrategy['mode']>('max');
-  const [ratio, setRatio] = useState('0.9');
-  const [seed, setSeed] = useState('0');
+  const [quality, setQuality] = useState(preferences.quality);
+  const [generationMode, setGenerationMode] = useState<
+    GenerationStrategy['mode']
+  >(preferences.mode);
+  const [ratio, setRatio] = useState(preferences.ratio);
+  const [seed, setSeed] = useState(preferences.seed);
   const [tsv, setTsv] = useState('');
   const [existingBuild, setExistingBuild] = useState('');
   const [comparison, setComparison] = useState<LoadoutSnapshot>();
   const [batch, setBatch] = useState<ReturnType<typeof previewAffixEdits>>();
   const [editError, setEditError] = useState('');
-  const [allowEstimated, setAllowEstimated] = useState(true);
+  const [allowEstimated, setAllowEstimated] = useState(
+    preferences.allowEstimated,
+  );
   const [preview, setPreview] =
     useState<ReturnType<typeof previewGeneratedLoadout>>();
   const data = useLiveQuery(async () => {
@@ -130,7 +142,8 @@ export default function LoadoutWorkspace() {
       previewGeneratedLoadout(current, {
         release,
         rules,
-        level: 100,
+        level: preset.characterLevel,
+        targetEquipmentLevel: preset.equipmentTier,
         ...(target ? { targetSlots: [target] } : {}),
         allowEstimatedValues: allowEstimated,
         strategy:
@@ -325,6 +338,37 @@ export default function LoadoutWorkspace() {
     }
   }
 
+  async function saveGearToLibrary(item: EquipmentInstance) {
+    if (!data || librarySaving) return;
+    const existing = data.equipment.find((entry) => entry.id === item.id);
+    if (existing && JSON.stringify(existing) === JSON.stringify(item)) {
+      setLibraryStatus('裝備庫已有這件裝備。');
+      return;
+    }
+    setLibrarySaving(true);
+    setEditError('');
+    setLibraryStatus('');
+    try {
+      await playerRepository.saveEquipment(
+        {
+          ...item,
+          ...(existing
+            ? { id: crypto.randomUUID(), derivedFromId: existing.id }
+            : {}),
+          imageIds: [],
+        },
+        [],
+      );
+      setLibraryStatus(
+        existing ? '已另存工作台裝備副本。' : '已儲存至裝備庫。',
+      );
+    } catch (error) {
+      setEditError(error instanceof Error ? error.message : '無法儲存裝備。');
+    } finally {
+      setLibrarySaving(false);
+    }
+  }
+
   function renderSlot(slot: LoadoutSlot) {
     const entry = current.slots[slot];
     const available = options(slot);
@@ -436,10 +480,11 @@ export default function LoadoutWorkspace() {
         </p>
       )}
       {editError && <p role="alert">{editError}</p>}
+      {libraryStatus && <p aria-live="polite">{libraryStatus}</p>}
       {data?.error && <p role="alert">{data.error}</p>}
       {saved && <p role="status">草稿已保存</p>}
       <fieldset className="loadout-generation">
-        <legend>100 階滿值生成</legend>
+        <legend>{preset.equipmentTier} 階裝備生成</legend>
         <label>
           規則版本
           <select
@@ -489,6 +534,7 @@ export default function LoadoutWorkspace() {
         <label>
           生成方式
           <select
+            aria-label="生成方式"
             value={generationMode}
             onChange={(event) => {
               setGenerationMode(
@@ -557,6 +603,32 @@ export default function LoadoutWorkspace() {
             生成所選部位
           </button>
         )}
+        <button
+          onClick={() => {
+            try {
+              saveGenerationSettings(localStorage, {
+                version: release?.version.id ?? version,
+                quality,
+                mode: generationMode,
+                allowEstimated,
+                ratio,
+                seed,
+              });
+              setSettingsStatus('生成預設已保存。');
+              setEditError('');
+            } catch (failure) {
+              setSettingsStatus('');
+              setEditError(
+                failure instanceof Error
+                  ? failure.message
+                  : '無法保存生成預設。',
+              );
+            }
+          }}
+        >
+          保存生成預設
+        </button>
+        {settingsStatus && <span aria-live="polite">{settingsStatus}</span>}
         {!releases.length && (
           <p>
             缺少版本化裝備規則。可由「角色與配置」匯入包含位置詞池的版本資料。
@@ -662,6 +734,17 @@ export default function LoadoutWorkspace() {
                   <h2>{labels[selected]}</h2>
                   {renderSlot(selected)}
                   {renderAffixes(selected)}
+                  {current.slots[selected] && (
+                    <button
+                      disabled={librarySaving || !data}
+                      onClick={() => {
+                        const item = current.slots[selected]?.equipment;
+                        if (item) void saveGearToLibrary(item);
+                      }}
+                    >
+                      另存至裝備庫
+                    </button>
+                  )}
                 </section>
               </div>
             ) : (

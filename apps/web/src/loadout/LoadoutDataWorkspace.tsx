@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { playerRepository } from '../player/database';
 import level100 from '../../../../data/staging/equipment-affixes/100.json';
@@ -60,7 +60,8 @@ export default function LoadoutDataWorkspace() {
                     release.equipment.some(
                       (def) =>
                         def.id === rule.definitionId &&
-                        def.requiredLevel === 100,
+                        (def.loadout?.equipmentLevel ?? def.requiredLevel) ===
+                          100,
                     ),
                   );
                   return (

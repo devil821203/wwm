@@ -83,6 +83,7 @@ export function LoadoutSheet({
         <label>
           批次套裝
           <select
+            aria-label="批次套裝"
             value={setId}
             onChange={(event) => setSetId(event.target.value)}
           >

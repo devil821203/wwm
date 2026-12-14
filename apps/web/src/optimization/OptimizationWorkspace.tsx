@@ -172,6 +172,7 @@ export function OptimizationPanel({
         new URL('./optimization.worker.ts', import.meta.url),
         { type: 'module' },
       );
+      const startedAt = performance.now();
       worker.current = current;
       setRequest(next);
       setBusy(true);
@@ -194,7 +195,9 @@ export function OptimizationPanel({
         } else {
           if (message.type === 'RESULT') {
             setResult(message.result);
-            setStatus('搜尋完成');
+            setStatus(
+              '搜尋完成 · ' + Math.round(performance.now() - startedAt) + ' ms',
+            );
           } else setStatus(message.message);
           current.terminate();
           worker.current = null;
@@ -367,6 +370,29 @@ export function OptimizationPanel({
           </div>
         ))}
       </details>
+      {loadout && (
+        <label>
+          搜尋預設
+          <select
+            defaultValue="balanced"
+            onChange={(event) => {
+              clear();
+              const speed = event.target.value;
+              setMethod(speed === 'quick' ? 'BEAM' : 'AUTO');
+              setWidth(
+                speed === 'quick' ? '12' : speed === 'deep' ? '60' : '20',
+              );
+              setLimit(
+                speed === 'quick' ? '100' : speed === 'deep' ? '4000' : '1000',
+              );
+            }}
+          >
+            <option value="quick">快速</option>
+            <option value="balanced">平衡</option>
+            <option value="deep">深度</option>
+          </select>
+        </label>
+      )}
       <label htmlFor="optimizer-method">搜尋方法</label>
       <select
         id="optimizer-method"

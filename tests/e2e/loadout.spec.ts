@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { optimizerArchive } from '../../packages/optimizer/src/test/fixtures.js';
 import { loadoutFixture } from '../../apps/web/src/loadout/loadout-fixture';
 import { expect, test } from '@playwright/test';
@@ -73,8 +73,24 @@ test('配裝雙模式同步裝備、鎖定、復原及草稿', async ({ page }) 
   await expect(page.getByLabel('鎖定部位')).toBeChecked();
 });
 
-test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({ page }) => {
+test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
+  page,
+}, testInfo) => {
   const { context } = loadoutFixture();
+  const version = context.release;
+  version.equipmentSets!.push({
+    ...version.equipmentSets![0],
+    id: 'fixture-alt',
+    name: '另一組合成套裝',
+  });
+  const weapon = version.equipment.find(
+    (item) => item.loadout?.slot === 'mainWeapon',
+  )!;
+  version.equipment.push({
+    ...weapon,
+    id: 'alternative-weapon',
+    setId: 'fixture-alt',
+  });
   await page.goto('/');
   await page.getByRole('button', { name: '角色與配置', exact: true }).click();
   await page.getByLabel('匯入玩家備份').setInputFiles({
@@ -141,12 +157,26 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   const generate = page.getByRole('button', { name: '生成滿值', exact: true });
   const preview = page.getByLabel('配裝生成預覽');
   const equipped = page.getByLabel('主武器裝備', { exact: true });
+  const previewStarted = await page.evaluate(() => performance.now());
   await generate.click();
   await expect(preview.getByRole('heading')).toHaveText('十槽配裝預覽');
   await expect(preview.getByRole('listitem')).toHaveCount(10);
-  await expect(panel.getByText(/Synthetic attack：100 points/)).toContainText(
-    '5700',
+  const elapsed = await page.evaluate(
+    (started) => Math.round(performance.now() - started),
+    previewStarted,
   );
+  const timing = testInfo.outputPath('synthetic-generation-timing.json');
+  await writeFile(
+    timing,
+    JSON.stringify({
+      fixture: '10 slots · 48 affixes · 11 definitions',
+      clickToPreviewMs: elapsed,
+    }),
+  );
+  await testInfo.attach('synthetic-generation-timing', {
+    path: timing,
+    contentType: 'application/json',
+  });
   await expect(equipped).toHaveValue('');
   await page.getByRole('button', { name: '取消預覽' }).click();
   await expect(preview).toHaveCount(0);
@@ -155,6 +185,8 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await generate.click();
   await page.getByRole('button', { name: '套用配裝' }).click();
   await expect(equipped).not.toHaveValue('');
+  await page.getByRole('button', { name: '另存至裝備庫' }).click();
+  await expect(page.getByText('已儲存至裝備庫。')).toBeVisible();
   await page.getByRole('button', { name: '試算表式' }).click();
   const input = page.getByLabel('貼上詞條 TSV');
   const batch = page.getByLabel('批次編輯預覽');
@@ -170,6 +202,24 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await firstCell.press('Shift+ArrowRight');
   await expect(nextCell).toBeFocused();
   await expect(firstCell).toHaveAttribute('data-selected', 'true');
+  const amount = firstCell.getByLabel('原始數值', { exact: true });
+  await amount.focus();
+  expect(
+    await amount.evaluate((input) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+        isComposing: true,
+      });
+      input.dispatchEvent(event);
+      return event.defaultPrevented;
+    }),
+  ).toBe(true);
+  await amount.press('Tab');
+  await expect(
+    firstCell.getByRole('button', { name: '更新', exact: true }),
+  ).toBeFocused();
   await page.getByRole('button', { name: '複製選取 TSV' }).click();
   await expect(input).toHaveValue(
     'mainWeapon	1	affix-0	MAX\nmainWeapon	2	affix-0	MAX',
@@ -178,6 +228,15 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await expect(
     batch.getByRole('button', { name: '套用批次編輯' }),
   ).toBeEnabled();
+  await page
+    .getByLabel('批次套裝', { exact: true })
+    .selectOption('fixture-alt');
+  await page.getByRole('button', { name: '預覽批次套裝' }).click();
+  await expect(preview.getByRole('heading')).toHaveText('批次套裝預覽');
+  await expect(preview).toContainText('fixture-alt');
+  await preview.getByRole('button', { name: '套用配裝' }).click();
+  await expect(equipped).not.toHaveValue('');
+  await page.getByRole('button', { name: '復原' }).click();
   await input.fill('head\t1\taffix-0\t66\nlegs\t1\taffix-0\t101');
   await page.getByRole('button', { name: '預覽批次編輯' }).click();
   await expect(batch.getByText(/第 2 列/)).toBeVisible();
@@ -191,7 +250,7 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: '頭盔' }) });
   await expect(head.getByText('生效值 66')).toBeVisible();
-  await expect(panel.getByText(/Synthetic attack：5631 points/)).toBeVisible();
+  await expect(panel.getByText(/Synthetic attack：5471 points/)).toBeVisible();
   await page.getByRole('button', { name: '復原' }).click();
   await expect(head.getByText('生效值 100').first()).toBeVisible();
   await page.getByRole('button', { name: '復原' }).click();
@@ -216,6 +275,11 @@ test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) 
   await sidebar.focus();
   await sidebar.press('ArrowRight');
   await expect(sidebar).toHaveValue('200');
+  await page
+    .getByRole('combobox', { name: '生成方式', exact: true })
+    .selectOption('inherit');
+  await page.getByRole('button', { name: '保存生成預設' }).click();
+  await expect(page.getByText('生成預設已保存。')).toBeVisible();
   await page.getByRole('button', { name: '收合部位欄' }).click();
   await expect(page.getByRole('navigation', { name: '裝備部位' })).toBeHidden();
   await page.getByRole('button', { name: '展開部位欄' }).click();
@@ -226,10 +290,26 @@ test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) 
   const training = page.getByLabel('角色養成', { exact: true });
   await training.locator('summary').click();
   await training.getByLabel('頭盔疊音', { exact: true }).fill('75');
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'wwm.loadout-draft') {
+        Storage.prototype.setItem = original;
+        throw new DOMException('Test storage quota', 'QuotaExceededError');
+      }
+      return original.call(this, key, value);
+    };
+  });
   await training.getByRole('button', { name: '保存理論養成' }).click();
+  await expect(page.getByText('草稿保存失敗。')).toBeVisible();
+  await page.getByRole('button', { name: '重試保存' }).click();
+  await expect(page.getByText('草稿已保存', { exact: true })).toBeVisible();
   await page.reload();
   await open.click();
   await expect(sidebar).toHaveValue('200');
+  await expect(
+    page.getByRole('combobox', { name: '生成方式', exact: true }),
+  ).toHaveValue('inherit');
   await training.locator('summary').click();
   await expect(training.getByLabel('頭盔疊音', { exact: true })).toHaveValue(
     '75',

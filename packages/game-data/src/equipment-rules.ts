@@ -24,10 +24,11 @@ function quantize(value: number, rule: AffixCapRule) {
   if (
     rule.step === null ||
     rule.roundingRule === null ||
-    rule.roundingRule === 'NONE'
+    rule.roundingRule === 'NONE' ||
+    rule.minimum?.status !== 'RECORDED'
   )
     return value;
-  const origin = rule.minimum?.status === 'RECORDED' ? rule.minimum.value : 0;
+  const origin = rule.minimum.value;
   const quotient = (value - origin) / rule.step;
   const snapped = nearInteger(quotient) ? Math.round(quotient) : quotient;
   const units =
@@ -66,7 +67,9 @@ export function resolveEquipment(
           (def) =>
             (item.definitionId === undefined || item.definitionId === def.id) &&
             (item.setId === undefined || item.setId === def.setId) &&
-            (!item.affixLayout || item.equipmentLevel === def.requiredLevel) &&
+            (!item.affixLayout ||
+              item.equipmentLevel ===
+                (def.loadout?.equipmentLevel ?? def.requiredLevel)) &&
             def.slotId === item.slotId &&
             def.tierId === item.tierId &&
             def.quality === item.quality,
@@ -120,7 +123,14 @@ export function resolveEquipment(
     )
   )
     unknown.push('存在裝備定義未涵蓋的基礎屬性');
-  if (!item.effectiveBaseStats.length) unknown.push('缺少基礎屬性資料');
+  const rangedRole = definition?.loadout?.slot;
+  const setOnlyRanged =
+    rules?.verified &&
+    (rangedRole === 'bow' || rangedRole === 'archeryJade') &&
+    definition?.loadout?.positions.length === 0 &&
+    definition.baseStats.length === 0;
+  if (!item.effectiveBaseStats.length && !setOnlyRanged)
+    unknown.push('缺少基礎屬性資料');
   if (rules?.verified) {
     if (!rules.tuningStages.includes(item.tuningStage))
       invalid.push('調律階段不在合法規則內');

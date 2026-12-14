@@ -188,6 +188,9 @@ export const StatDefinitionSchema = z.strictObject({
   name: Text,
   unit: Text,
   description: Text,
+  panelGroup: z
+    .enum(['BASE', 'ATTRIBUTES', 'RATINGS', 'PENETRATION', 'DAMAGE'])
+    .optional(),
 });
 export const StatValueSchema = z.strictObject({
   statId: IdSchema,
@@ -424,6 +427,7 @@ export const equipmentLoadoutSlots = [
 
 const EquipmentLoadoutPolicySchema = z.strictObject({
   slot: z.enum(equipmentLoadoutSlots),
+  equipmentLevel: Level.optional(),
   positions: z.array(z.array(IdSchema).min(1)),
   sourceIds: z.array(IdSchema).min(1),
   tuningStage: z.number().int().nonnegative().safe(),

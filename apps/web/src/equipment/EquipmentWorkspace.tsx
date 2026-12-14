@@ -443,7 +443,8 @@ function EquipmentEditor({
   const definitions =
     release?.equipment.filter(
       (entry) =>
-        entry.requiredLevel === draft.equipmentLevel &&
+        (entry.loadout?.equipmentLevel ?? entry.requiredLevel) ===
+          draft.equipmentLevel &&
         entry.slotId === draft.slotId &&
         entry.quality === draft.quality &&
         (!draft.setId || entry.setId === draft.setId),

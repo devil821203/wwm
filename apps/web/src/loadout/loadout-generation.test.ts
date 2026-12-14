@@ -128,3 +128,26 @@ it('generates a requested empty slot without modifying unrelated slots', () => {
   expect(Object.keys(preview.candidate.slots)).toEqual(['head']);
   expect(blank.slots).toEqual({});
 });
+
+it('retains the original source timestamp when rechecking an unchanged locked estimate', () => {
+  const { blank, context } = loadoutFixture();
+  const first = previewGeneratedLoadout(blank, {
+    ...context,
+    strategy: { mode: 'inherit' },
+    allowEstimatedValues: true,
+  });
+  expect(first.complete).toBe(true);
+  const entry = first.candidate.slots.head!;
+  entry.lockedPositions = [1];
+  const replay = previewGeneratedLoadout(first.candidate, {
+    ...context,
+    evaluatedAt: '2026-12-15T00:00:00Z',
+    strategy: { mode: 'inherit' },
+    allowEstimatedValues: true,
+    targetSlots: ['head'],
+  });
+  expect(replay.complete).toBe(true);
+  expect(replay.candidate.slots.head?.equipment.affixes[0]).toEqual(
+    entry.equipment.affixes[0],
+  );
+});

@@ -37,11 +37,13 @@ export function loadoutFixture() {
       quality: 'gold',
       loadout: {
         slot,
+        equipmentLevel: 100,
         positions: count ? [0, 0, 1, 2, 3, 4].map((i) => [affixIds[i].id]) : [],
         sourceIds: ['synthetic-source'],
         tuningStage: 0,
       },
-      requiredLevel: 100,
+      requiredLevel: 7,
+      baseStats: count ? structuredClone(definition.baseStats) : [],
       setId: 'fixture-set',
       allowedAffixIds: count ? affixIds.map((affix) => affix.id) : [],
       legality: {

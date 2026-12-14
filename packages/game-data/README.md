@@ -72,7 +72,6 @@ GameDataRelease.combat可選：規則版本/evidence、切換時間、劍氣資�
 Skill/SkillVariant.combat可選：總施放時間、冷卻及群組/起點、資源變化、效果、快照模式與切換後命中保留規則。重複資源/效果、未知引用拒絕；必要時間可null以保留缺失。
 RotationPlanSchema定義固定與優先序循環；Build.rotation可選，舊備份與實測快照相容。循環版本需符合角色版本；保存的草稿仍須交combat-engine驗證，不代表合法或可計算。
 
-
 ### 配裝工作台位置詞池
 
 裝備定義可加入 `loadout`，包含 `slot`、`positions`、`sourceIds` 與 `tuningStage`。既有版本可以省略這組欄位，仍可匯入使用。工作台只採用具有已驗證 `legality` 的定義，在版本、目標等級及品質範圍內搜尋。

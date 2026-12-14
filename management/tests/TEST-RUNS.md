@@ -613,3 +613,12 @@ UI-03／05／07／08：pnpm --filter @wwm/optimizer test 10 通過；pnpm --filt
 
 
 既有配置橋接與裝備庫備份：TypeScript 與 Web build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 12 通過。由舊版配置預覽載入頭盔與武器後執行最佳化；裝備批次一進一出比對 4 個 ID 與原版本來源。修正確認文字的換行跳脫後重跑通過。
+
+
+## UI-10 最終全量回歸
+
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build` 均通過。單元與整合共 378 通過、0 失敗，分別為資料 177、數值 49、戰鬥 40、最佳化 10、Web 102。
+- `pnpm test:e2e` 68 通過、0 失敗，桌面與手機 Chromium 各 34 項。新增驗收包含已保存生成預設、批次套裝、組字鍵盤防護及 Tab、裝備另存入庫、儲存配額失敗後重試，以及原有備份流程。中途發現批次套裝與生成方式選擇器的可存取標籤不一致，加入明確標籤後全量通過。
+- Windows／Intel Core i7-1255U／約 16 GB 記憶體，全量 Playwright 併發 6；合成 10 槽、48 詞條、11 定義，按下生成至瀏覽器預覽出現的單次量測為桌面 286 ms、手機模擬 298 ms。此為本次樣本，尚無正式資料負載或一般編輯 p95。
+- `node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs` 來源模板基準 3 項通過。全庫 `pnpm format:check` 發現 143 個未修改檔案不符合格式，僅檢查本次程式變更檔均通過。
+- 本輪產生的既有歷史截圖測試輸出與原歷史檔分開處理，Git 追蹤的歷史截圖保持原位元。正式遊戲資料和人工驗收仍待完成。

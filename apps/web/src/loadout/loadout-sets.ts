@@ -1,4 +1,4 @@
-﻿import { resolveEquipment, type GameDataRelease } from '@wwm/game-data';
+import { resolveEquipment, type GameDataRelease } from '@wwm/game-data';
 import type { LoadoutSlot, LoadoutSnapshot } from './loadout-history';
 
 export function previewSetChanges(
@@ -47,7 +47,8 @@ export function previewSetChanges(
         definition.slotId === item.slotId &&
         definition.tierId === item.tierId &&
         definition.quality === item.quality &&
-        definition.requiredLevel === item.equipmentLevel &&
+        (definition.loadout.equipmentLevel ?? definition.requiredLevel) ===
+          item.equipmentLevel &&
         definition.loadout.tuningStage === item.tuningStage &&
         definition.legality?.verified &&
         definition.loadout.positions.length === item.affixes.length &&

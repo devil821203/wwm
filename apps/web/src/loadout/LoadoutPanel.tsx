@@ -1,6 +1,14 @@
 import { useState } from 'react';
-import type { PlayerArchive, ResolvedValue } from '@wwm/game-data';
-import { aggregateStats } from '@wwm/stat-engine';
+import type {
+  PlayerArchive,
+  ResolvedValue,
+  StatDefinition,
+} from '@wwm/game-data';
+import {
+  aggregateStats,
+  type AggregatedStat,
+  type Contribution,
+} from '@wwm/stat-engine';
 import type { LoadoutSnapshot } from './loadout-history';
 
 type PanelData = Pick<PlayerArchive, 'builds' | 'characters' | 'dataReleases'>;
@@ -13,6 +21,38 @@ function evidence(value: ResolvedValue) {
   return value.status === 'ESTIMATED'
     ? [value.formulaId, value.modelVersion, ...value.sourceIds].join('、')
     : value.sourceIds.join('、');
+}
+
+const groupLabels = {
+  BASE: '基礎屬性',
+  ATTRIBUTES: '五維',
+  RATINGS: '判定',
+  PENETRATION: '穿透',
+  DAMAGE: '增減傷',
+  UNGROUPED: '其他屬性',
+} as const;
+
+type Group = NonNullable<StatDefinition['panelGroup']> | 'UNGROUPED';
+
+function Contributions({
+  label,
+  entries,
+}: {
+  label: string;
+  entries: Contribution[];
+}) {
+  return (
+    <ul aria-label={label}>
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          {entry.label}：{entry.value.value ?? '未知'}
+          {entry.value.status === 'ESTIMATED' && ' · 預估值'}
+          {' · '}
+          {evidence(entry.value)}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function LoadoutPanel({
@@ -61,6 +101,16 @@ export function LoadoutPanel({
 
   const current = calculate(snapshot);
   const next = candidate ? calculate(candidate) : undefined;
+  const groups = new Map<Group, AggregatedStat[]>();
+  const stats = Object.values(current?.stats ?? {});
+  for (const stat of expanded ? stats : stats.slice(0, 3)) {
+    const group =
+      release?.stats.find((def) => def.id === stat.statId)?.panelGroup ??
+      'UNGROUPED';
+    const section = groups.get(group);
+    if (section) section.push(stat);
+    else groups.set(group, [stat]);
+  }
 
   return (
     <aside className="panel loadout-panel" aria-label="即時人物面板">
@@ -86,51 +136,52 @@ export function LoadoutPanel({
       {build && !current && (
         <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>
       )}
-      {current &&
-        (expanded
-          ? Object.values(current.stats)
-          : Object.values(current.stats).slice(0, 3)
-        ).map((stat) => {
-          const label =
-            release?.stats.find((def) => def.id === stat.statId)?.name ??
-            stat.statId;
-          const after = next?.stats[stat.statId]?.value ?? null;
-          return (
-            <details key={stat.statId}>
-              <summary>
-                {label}：{stat.value ?? '未知'}
-                {stat.value === null ? '' : ' ' + stat.unit}
-                {stat.status === 'ESTIMATED' && ' · 預估值'}
-                {next && (
-                  <>
-                    {' '}
-                    → {after ?? '未知'}
-                    {after !== null &&
-                      stat.value !== null &&
-                      '（差值 ' +
-                        new Intl.NumberFormat('zh-TW', {
-                          maximumFractionDigits: 8,
-                          signDisplay: 'exceptZero',
-                        }).format(after - stat.value) +
-                        '）'}
-                    {next.stats[stat.statId]?.status === 'ESTIMATED' &&
-                      ' · 預估值'}
-                  </>
+      {[...groups.entries()].map(([group, entries]) => (
+        <section key={group} aria-label={groupLabels[group]}>
+          {expanded && <h3>{groupLabels[group]}</h3>}
+          {entries.map((stat) => {
+            const label =
+              release?.stats.find((def) => def.id === stat.statId)?.name ??
+              stat.statId;
+            const after = next?.stats[stat.statId]?.value ?? null;
+            return (
+              <details key={stat.statId}>
+                <summary>
+                  {label}：{stat.value ?? '未知'}
+                  {stat.value === null ? '' : ' ' + stat.unit}
+                  {stat.status === 'ESTIMATED' && ' · 預估值'}
+                  {next && (
+                    <>
+                      {' '}
+                      → {after ?? '未知'}
+                      {after !== null &&
+                        stat.value !== null &&
+                        '（差值 ' +
+                          new Intl.NumberFormat('zh-TW', {
+                            maximumFractionDigits: 8,
+                            signDisplay: 'exceptZero',
+                          }).format(after - stat.value) +
+                          '）'}
+                      {next.stats[stat.statId]?.status === 'ESTIMATED' &&
+                        ' · 預估值'}
+                    </>
+                  )}
+                </summary>
+                <Contributions
+                  label="目前數值來源"
+                  entries={stat.contributions}
+                />
+                {next?.stats[stat.statId] && (
+                  <Contributions
+                    label="預覽數值來源"
+                    entries={next.stats[stat.statId].contributions}
+                  />
                 )}
-              </summary>
-              <ul>
-                {stat.contributions.map((entry) => (
-                  <li key={entry.id}>
-                    {entry.label}：{entry.value.value ?? '未知'}
-                    {entry.value.status === 'ESTIMATED' && ' · 預估值'}
-                    {' · '}
-                    {evidence(entry.value)}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          );
-        })}
+              </details>
+            );
+          })}
+        </section>
+      ))}
       {[
         ...new Set([
           ...(current?.issues ?? []),

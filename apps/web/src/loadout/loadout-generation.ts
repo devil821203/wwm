@@ -17,6 +17,7 @@ import {
 
 export type LoadoutDefinition = {
   definitionId: string;
+  equipmentLevel?: number;
   sourceIds: readonly string[];
   positions: readonly (readonly string[])[];
   tuningStage: number;
@@ -26,6 +27,7 @@ type Context = {
   release: GameDataRelease;
   rules: Partial<Record<LoadoutSlot, LoadoutDefinition[]>>;
   level: number;
+  targetEquipmentLevel?: number;
   allowEstimatedValues: boolean;
   strategy?: GenerationStrategy;
   targetSlots?: readonly LoadoutSlot[];
@@ -43,6 +45,14 @@ type GenerationPreview = LoadoutPreview & { diagnostics: Diagnostic[] };
 
 const rangedSlots = ['bow', 'archeryJade'] as const;
 
+function unchangedAmount(before: ResolvedValue, after: ResolvedValue) {
+  const comparable = (value: ResolvedValue) =>
+    value.status === 'ESTIMATED' ? { ...value, estimatedAt: '' } : value;
+  return (
+    JSON.stringify(comparable(before)) === JSON.stringify(comparable(after))
+  );
+}
+
 function resolveSlot(
   slot: LoadoutSlot,
   rule: LoadoutDefinition,
@@ -54,14 +64,22 @@ function resolveSlot(
   const strategy = context.strategy ?? { mode: 'max' };
   const def = release.equipment.find((item) => item.id === rule.definitionId);
   const previous = snapshot.slots[slot];
+  const equipmentLevel =
+    rule.equipmentLevel ??
+    def?.loadout?.equipmentLevel ??
+    (release.purpose === 'SYNTHETIC_TEST' ? def?.requiredLevel : undefined);
   const ranged = slot === 'bow' || slot === 'archeryJade';
   if (
     !def ||
     !rule.sourceIds.length ||
     !def.legality?.verified ||
     !release.version.availableLevels.includes(context.level) ||
-    def.requiredLevel !== context.level ||
+    equipmentLevel !== (context.targetEquipmentLevel ?? context.level) ||
+    def.requiredLevel === null ||
+    def.requiredLevel > context.level ||
     !def.legality.tuningStages.includes(rule.tuningStage) ||
+    rule.positions.length < def.legality.minAffixes ||
+    rule.positions.length > def.legality.maxAffixes ||
     rule.positions.length !== (ranged ? 0 : 6) ||
     (ranged && (!def.setId || (requiredSet && def.setId !== requiredSet))) ||
     (previous?.setLocked && def.setId !== previous.equipment.setId) ||
@@ -88,7 +106,7 @@ function resolveSlot(
         definitionId: def.id,
         slotId: def.slotId,
         name: def.name,
-        equipmentLevel: context.level,
+        equipmentLevel,
         tierId: def.tierId,
         quality: def.quality,
         ...(def.setId ? { setId: def.setId } : {}),
@@ -124,15 +142,23 @@ function resolveSlot(
     if (
       item.validation.status === 'INVALID' ||
       item.affixes.some((line) => line.effective.status === 'UNKNOWN') ||
-      !item.effectiveBaseStats?.length ||
-      item.effectiveBaseStats.some((stat) => stat.value.status === 'UNKNOWN') ||
-      previous?.lockedPositions.some(
-        (position) =>
-          JSON.stringify(item.affixes[position - 1]) !==
-          JSON.stringify(previous.equipment.affixes[position - 1]),
-      )
+      (!ranged && !item.effectiveBaseStats?.length) ||
+      item.effectiveBaseStats?.some((stat) => stat.value.status === 'UNKNOWN')
     )
       return;
+    for (const position of previous?.lockedPositions ?? []) {
+      const old = previous?.equipment.affixes[position - 1];
+      const next = item.affixes[position - 1];
+      if (
+        !old ||
+        !next ||
+        old.affixId !== next.affixId ||
+        !unchangedAmount(old.effective, next.effective) ||
+        !unchangedAmount(old.maximum, next.maximum)
+      )
+        return;
+      item.affixes[position - 1] = structuredClone(old);
+    }
     return item;
   };
   function search(position: number): EquipmentInstance | undefined {
