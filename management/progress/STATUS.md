@@ -337,3 +337,6 @@ UI-01 S02–S03、UI-03、UI-04 為 IN_PROGRESS。遊戲式與試算表式已透
 
 
 UI-02 工作台十槽瀏覽器流程以合成資料通過。正式 100 階版本 BLOCKED，位置詞池、套裝及上限待補。上一提交 610a709，本批以 Connect versioned ten-slot generation to the loadout workspace 查找。接續 UI-06 人物面板及 UI-03／04 共用詞條編輯與 TSV。
+
+
+UI-06 S01–S03 IN_PROGRESS：工作台選擇已儲存的版本化裸裝配置後即時合成屬性、展示來源和預覽差值。上一提交 a97ae90；本批由 Add live loadout panel backed by the stat engine 查找。下一步是 UI-03／04 共用六詞編輯和批次交易。UI-06 S04 的實測規格仍有資料及公式缺項。

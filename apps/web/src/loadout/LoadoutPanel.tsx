@@ -1,0 +1,139 @@
+﻿import { useState } from 'react';
+import type { PlayerArchive, ResolvedValue } from '@wwm/game-data';
+import { aggregateStats } from '@wwm/stat-engine';
+import type { LoadoutSnapshot } from './loadout-history';
+
+type PanelData = Pick<PlayerArchive, 'builds' | 'characters' | 'dataReleases'>;
+
+function evidence(value: ResolvedValue) {
+  if (value.status === 'UNKNOWN') return value.reason;
+  if (value.status === 'MANUAL_CONFIRMED') {
+    return value.confirmation.evidenceIds.join('、');
+  }
+  return value.status === 'ESTIMATED'
+    ? [value.formulaId, value.modelVersion, ...value.sourceIds].join('、')
+    : value.sourceIds.join('、');
+}
+
+export function LoadoutPanel({
+  data,
+  snapshot,
+  candidate,
+}: {
+  data: PanelData;
+  snapshot: LoadoutSnapshot;
+  candidate?: LoadoutSnapshot;
+}) {
+  const [buildId, setBuildId] = useState('');
+  const build = data.builds.find((item) => item.id === buildId);
+  const character = data.characters.find(
+    (item) => item.id === build?.characterId,
+  );
+  const release = data.dataReleases.find(
+    (item) => item.version.id === character?.gameVersionId,
+  );
+  const mapped =
+    build && !(build.recordedPanel?.length || build.recordedInnerWays?.length);
+  const evaluatedAt = new Date().toISOString();
+
+  function calculate(value: LoadoutSnapshot) {
+    if (
+      !build ||
+      !character ||
+      !release ||
+      !mapped ||
+      build.panelMode !== 'BASE_ONLY'
+    )
+      return;
+    const equipment = Object.values(value.slots).map(
+      (entry) => entry.equipment,
+    );
+    return aggregateStats({
+      build: { ...build, equipmentIds: equipment.map((item) => item.id) },
+      character,
+      equipment,
+      release,
+      evaluatedAt,
+      onlyExplicit: false,
+    });
+  }
+
+  const current = calculate(snapshot);
+  const next = candidate ? calculate(candidate) : undefined;
+
+  return (
+    <aside className="panel loadout-panel" aria-label="即時人物面板">
+      <h2>即時人物面板</h2>
+      <label>
+        人物面板基準
+        <select
+          value={buildId}
+          onChange={(event) => setBuildId(event.target.value)}
+        >
+          <option value="">選擇已儲存配置</option>
+          {data.builds.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!build && <p>選擇具版本規則的裸裝面板後，可計算草稿裝備的屬性變化。</p>}
+      {build && !current && (
+        <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>
+      )}
+      {current &&
+        Object.values(current.stats).map((stat) => {
+          const label =
+            release?.stats.find((def) => def.id === stat.statId)?.name ??
+            stat.statId;
+          const after = next?.stats[stat.statId]?.value ?? null;
+          return (
+            <details key={stat.statId}>
+              <summary>
+                {label}：{stat.value ?? '未知'}
+                {stat.value === null ? '' : ' ' + stat.unit}
+                {stat.status === 'ESTIMATED' && ' · 預估值'}
+                {next && (
+                  <>
+                    {' '}
+                    → {after ?? '未知'}
+                    {after !== null &&
+                      stat.value !== null &&
+                      '（差值 ' +
+                        new Intl.NumberFormat('zh-TW', {
+                          maximumFractionDigits: 8,
+                          signDisplay: 'exceptZero',
+                        }).format(after - stat.value) +
+                        '）'}
+                    {next.stats[stat.statId]?.status === 'ESTIMATED' &&
+                      ' · 預估值'}
+                  </>
+                )}
+              </summary>
+              <ul>
+                {stat.contributions.map((entry) => (
+                  <li key={entry.id}>
+                    {entry.label}：{entry.value.value ?? '未知'}
+                    {entry.value.status === 'ESTIMATED' && ' · 預估值'}
+                    {' · '}
+                    {evidence(entry.value)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      {[
+        ...new Set([
+          ...(current?.issues ?? []),
+          ...(current?.warnings ?? []),
+          ...(next?.issues ?? []),
+          ...(next?.warnings ?? []),
+        ]),
+      ].map((issue) => (
+        <p key={issue}>{issue}</p>
+      ))}
+    </aside>
+  );
+}

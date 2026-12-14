@@ -272,3 +272,6 @@ Windows、Node 22.14.0、pnpm 10.6.5：format:check、lint、typecheck、test、
 
 
 UI-02：版本定義新增可選 loadout 位置映射，既有備份仍可載入；工作台接上 100 階預覽、取消及原子套用。
+
+
+UI-06：新增 LoadoutPanel 並重用 aggregateStats，預覽可顯示差值；修正結構化詞條來源鍵覆寫及弓箭射玦套裝重複計數。

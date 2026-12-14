@@ -207,9 +207,11 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         issues.push('裝備版本不符：' + id);
         continue;
       }
-      if (!item.slotId || slots.has(item.slotId))
-        issues.push('裝備部位未知或重複：' + id);
-      if (item.slotId) slots.add(item.slotId);
+      const slot =
+        release.equipment.find((def) => def.id === item.definitionId)?.loadout
+          ?.slot ?? item.slotId;
+      if (!slot || slots.has(slot)) issues.push('裝備部位未知或重複：' + id);
+      if (slot) slots.add(slot);
       const resolved = resolveEquipment(item, release, {
         onlyExplicit: request.onlyExplicit || item.onlyExplicit === true,
         estimatedAt: request.evaluatedAt,
@@ -250,14 +252,19 @@ export function aggregateStats(request: EngineRequest): Aggregation {
           value: base.value,
         });
       }
-      for (const affix of resolved.equipment.affixes) {
+      for (const [position, affix] of resolved.equipment.affixes.entries()) {
         const def = release.affixes.find((a) => a.id === affix.affixId);
         if (!def || !contributions.has(def.statId)) {
           issues.push('缺少詞條屬性對應：' + affix.affixId);
           continue;
         }
         contributions.get(def.statId)!.push({
-          id: 'gear:' + id + ':affix:' + affix.affixId,
+          id:
+            'gear:' +
+            id +
+            ':affix:' +
+            affix.affixId +
+            (item.affixLayout ? ':' + (position + 1) : ''),
           label: (item.name ?? id) + ' 詞條 ' + def.name,
           value: affix.effective,
         });
@@ -266,6 +273,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
   }
   if (build.panelMode === 'BASE_ONLY') {
     const counts = new Map<string, number>();
+    const ranged = new Map<'bow' | 'archeryJade', string>();
     for (const id of build.equipmentIds) {
       const item = request.equipment.find((e) => e.id === id);
       const definition = item?.definitionId
@@ -276,8 +284,17 @@ export function aggregateStats(request: EngineRequest): Aggregation {
               d.tierId === item?.tierId &&
               d.quality === item?.quality,
           );
-      if (definition?.setId)
-        counts.set(definition.setId, (counts.get(definition.setId) ?? 0) + 1);
+      const setId = definition?.setId;
+      if (!setId) continue;
+      const role = definition.loadout?.slot;
+      if (role === 'bow' || role === 'archeryJade') ranged.set(role, setId);
+      else counts.set(setId, (counts.get(setId) ?? 0) + 1);
+    }
+    const bowSet = ranged.get('bow');
+    if (bowSet && ranged.get('archeryJade') === bowSet) {
+      counts.set(bowSet, (counts.get(bowSet) ?? 0) + 1);
+    } else if (ranged.size) {
+      warnings.push('弓箭與射玦尚未配成同套，未計入套裝件數');
     }
     for (const [id, count] of counts) {
       const set = release.equipmentSets?.find((s) => s.id === id);

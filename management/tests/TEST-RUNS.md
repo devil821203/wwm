@@ -589,3 +589,6 @@ Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過�
 
 
 UI-02 版本位置詞池與頁面接線：pnpm --filter @wwm/game-data test 177 通過，pnpm --filter @wwm/web exec vitest run src/loadout 6 通過，Web build 及型別通過，pnpm test:e2e tests/e2e/loadout.spec.ts 4 通過。合成版空白草稿可一鍵產生十槽，取消無副作用，套用及復原均通過。
+
+
+UI-06 首批：pnpm --filter @wwm/stat-engine test 48 通過；pnpm --filter @wwm/stat-engine build 及 pnpm --filter @wwm/web exec tsc --noEmit 通過；pnpm --filter @wwm/web exec vitest run src/loadout 7 通過。合成測試由 100 基礎值、10×80 基礎裝備、48×100 詞條、9 件門檻 10 得到 5710，固定詞重複與弓箭射玦配對均正確計算。

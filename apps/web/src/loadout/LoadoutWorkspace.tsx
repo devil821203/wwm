@@ -1,3 +1,4 @@
+import { LoadoutPanel } from './LoadoutPanel';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { EquipmentInstance } from '@wwm/game-data';
@@ -80,7 +81,13 @@ export default function LoadoutWorkspace() {
     try {
       return { ...(await playerRepository.snapshot()), error: '' };
     } catch {
-      return { equipment: [], dataReleases: [], error: '無法讀取裝備庫。' };
+      return {
+        equipment: [],
+        dataReleases: [],
+        builds: [],
+        characters: [],
+        error: '無法讀取裝備庫。',
+      };
     }
   }, []);
   const { current } = history;
@@ -431,6 +438,13 @@ export default function LoadoutWorkspace() {
             </tbody>
           </table>
         </div>
+      )}
+      {data && (
+        <LoadoutPanel
+          data={data}
+          snapshot={current}
+          candidate={preview?.complete ? preview.candidate : undefined}
+        />
       )}
     </section>
   );
