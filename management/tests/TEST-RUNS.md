@@ -576,3 +576,8 @@ Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過�
 - G01 十槽、完整雙模式與人工驗收待執行。上述測試使用合成規則或現有來源模板。
 - pnpm test：361 項通過、0 失敗。啟動於基線，Web 套件執行時已包含新增整合測試；資料套件修正後的結果單列於上。
 - pnpm typecheck、變更程式及測試的 Prettier 檢查與 git diff --check 均通過。
+
+
+### UI-01／UI-02 十槽服務及快照
+
+`pnpm --filter @wwm/web exec tsc --noEmit` 通過。`pnpm --filter @wwm/web exec vitest run src/loadout` 重測 4 項通過、0 失敗。初次合成資料用 UI 部位名稱作版本 ID，三個大寫 ID 不符合既有 schema，改用合法小寫 ID 後通過。驗證十槽完整、配對、六詞、固定詞可與調律重複、鎖定、未知診斷、過期預覽、復原重做。正式資料及瀏覽器流程待驗收。新增 `apps/web/src/loadout/loadout-{history,generation}{,.test}.ts`。

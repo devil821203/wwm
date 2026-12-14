@@ -1,0 +1,254 @@
+﻿import {
+  resolveEquipment,
+  type EquipmentInstance,
+  type GameDataRelease,
+  type ResolvedValue,
+} from '@wwm/game-data';
+import {
+  loadoutSlots,
+  type LoadoutPreview,
+  type LoadoutSlot,
+  type LoadoutSnapshot,
+} from './loadout-history';
+
+export type LoadoutDefinition = {
+  definitionId: string;
+  sourceIds: readonly string[];
+  positions: readonly (readonly string[])[];
+  tuningStage: number;
+};
+
+type Context = {
+  release: GameDataRelease;
+  rules: Partial<Record<LoadoutSlot, readonly LoadoutDefinition[]>>;
+  level: number;
+  allowEstimatedValues: boolean;
+  evaluatedAt: string;
+  makeId: () => string;
+};
+
+type Diagnostic = {
+  slot: LoadoutSlot;
+  message: string;
+  severity: 'error' | 'warning';
+};
+
+type GenerationPreview = LoadoutPreview & { diagnostics: Diagnostic[] };
+
+const rangedSlots = ['bow', 'archeryJade'] as const;
+
+function resolveSlot(
+  slot: LoadoutSlot,
+  rule: LoadoutDefinition,
+  snapshot: LoadoutSnapshot,
+  context: Context,
+  requiredSet?: string,
+): EquipmentInstance | undefined {
+  const { release, evaluatedAt, allowEstimatedValues } = context;
+  const def = release.equipment.find((item) => item.id === rule.definitionId);
+  const previous = snapshot.slots[slot];
+  const ranged = slot === 'bow' || slot === 'archeryJade';
+  if (
+    !def ||
+    !rule.sourceIds.length ||
+    !def.legality?.verified ||
+    !release.version.availableLevels.includes(context.level) ||
+    def.requiredLevel !== context.level ||
+    !def.legality.tuningStages.includes(rule.tuningStage) ||
+    rule.positions.length !== (ranged ? 0 : 6) ||
+    (ranged && (!def.setId || (requiredSet && def.setId !== requiredSet))) ||
+    (previous?.setLocked && def.setId !== previous.equipment.setId) ||
+    (previous?.lockedPositions.length &&
+      previous.equipment.definitionId !== def.id)
+  )
+    return;
+
+  const version = release.version.id;
+  const unknown: ResolvedValue = {
+    gameVersionId: version,
+    status: 'UNKNOWN',
+    value: null,
+    reason: '尚未解析滿值',
+  };
+  const selected: EquipmentInstance['affixes'] = [];
+  let attempts = 0;
+  const legal = def.legality;
+  const complete = (): EquipmentInstance | undefined => {
+    const item = resolveEquipment(
+      {
+        id: previous?.equipment.id ?? 'loadout-preview',
+        gameVersionId: version,
+        definitionId: def.id,
+        slotId: def.slotId,
+        name: def.name,
+        equipmentLevel: context.level,
+        tierId: def.tierId,
+        quality: def.quality,
+        ...(def.setId ? { setId: def.setId } : {}),
+        ...(ranged ? {} : { affixLayout: 'FIXED_RANDOM_TUNED' as const }),
+        evidenceIds: [...rule.sourceIds],
+        baseStats: [],
+        affixes: selected,
+        isChengYin: false,
+        tuningStage: rule.tuningStage,
+        creationMethod: 'GENERATED',
+        validation: { status: 'UNVERIFIED', reasons: [] },
+      },
+      release,
+      { onlyExplicit: !allowEstimatedValues, estimatedAt: evaluatedAt },
+    ).equipment;
+    if (
+      item.validation.status === 'INVALID' ||
+      item.affixes.some((line) => line.effective.status === 'UNKNOWN') ||
+      !item.effectiveBaseStats?.length ||
+      item.effectiveBaseStats.some((stat) => stat.value.status === 'UNKNOWN') ||
+      previous?.lockedPositions.some(
+        (position) =>
+          JSON.stringify(item.affixes[position - 1]) !==
+          JSON.stringify(previous.equipment.affixes[position - 1]),
+      )
+    )
+      return;
+    return item;
+  };
+  function search(position: number): EquipmentInstance | undefined {
+    if (++attempts > 5000) return;
+    if (position === rule.positions.length) return complete();
+    const locked = previous?.lockedPositions.includes(position + 1);
+    const old = previous?.equipment.affixes[position];
+    for (const id of rule.positions[position]) {
+      if (
+        attempts > 5000 ||
+        !def?.allowedAffixIds.includes(id) ||
+        (locked && old?.affixId !== id) ||
+        (position >= 1 &&
+          position <= 4 &&
+          selected.slice(1).some((line) => line.affixId === id)) ||
+        legal.exclusionGroups.some(
+          (group) =>
+            group.includes(id) &&
+            selected.some((line) => group.includes(line.affixId)),
+        )
+      )
+        continue;
+      const stat = release.stats.find(
+        (entry) =>
+          entry.id === release.affixes.find((affix) => affix.id === id)?.statId,
+      );
+      const caps = release.affixCaps.filter(
+        (cap) =>
+          cap.gameVersionId === version &&
+          cap.affixId === id &&
+          cap.tierId === def.tierId &&
+          cap.quality === def.quality &&
+          cap.tuningStage === rule.tuningStage,
+      );
+      if (
+        !locked &&
+        (caps.length !== 1 ||
+          caps[0].unit !== stat?.unit ||
+          (caps[0].maximum.status !== 'RECORDED' &&
+            !(allowEstimatedValues && caps[0].maximum.status === 'ESTIMATED')))
+      )
+        continue;
+      selected.push(
+        locked && old
+          ? old
+          : {
+              affixId: id,
+              valueMode: 'MAX',
+              current: unknown,
+              maximum: unknown,
+              effective: unknown,
+            },
+      );
+      const result = search(position + 1);
+      selected.pop();
+      if (result) return result;
+    }
+  }
+  return search(0);
+}
+
+export function previewMaxLoadout(
+  snapshot: LoadoutSnapshot,
+  context: Context,
+): GenerationPreview {
+  const candidate = structuredClone(snapshot);
+  const diagnostics: Diagnostic[] = [];
+  const find = (slot: LoadoutSlot, requiredSet?: string) => {
+    const entry = snapshot.slots[slot];
+    if (entry?.locked) {
+      const item = entry.equipment;
+      return (!requiredSet || item.setId === requiredSet) &&
+        item.gameVersionId === context.release.version.id &&
+        item.validation.status !== 'INVALID'
+        ? item
+        : undefined;
+    }
+    for (const rule of context.rules[slot] ?? []) {
+      const item = resolveSlot(slot, rule, snapshot, context, requiredSet);
+      if (item) return item;
+    }
+  };
+  const put = (slot: LoadoutSlot, item: EquipmentInstance | undefined) => {
+    const existing = candidate.slots[slot];
+    if (!item) {
+      diagnostics.push({
+        slot,
+        message:
+          existing?.locked ||
+          existing?.lockedPositions.length ||
+          existing?.setLocked
+            ? '鎖定內容與可用版本規則或套裝配對衝突'
+            : '缺少可生成的版本定義、位置詞池、基礎值或滿值',
+        severity: 'error',
+      });
+      return;
+    }
+    if (!existing?.locked) {
+      candidate.slots[slot] = {
+        equipment: { ...item, id: existing?.equipment.id ?? context.makeId() },
+        locked: false,
+        setLocked: existing?.setLocked ?? false,
+        lockedPositions: existing?.lockedPositions ?? [],
+      };
+    }
+    if (item.validation.status !== 'VALID') {
+      diagnostics.push({
+        slot,
+        message: item.validation.reasons.join('；'),
+        severity: 'warning',
+      });
+    }
+  };
+  for (const slot of loadoutSlots.slice(0, -2)) put(slot, find(slot));
+  const [bow, jade] = rangedSlots;
+  const bowSets = snapshot.slots[bow]?.locked
+    ? [snapshot.slots[bow].equipment.setId]
+    : (context.rules[bow] ?? []).map(
+        (rule) =>
+          context.release.equipment.find(
+            (item) => item.id === rule.definitionId,
+          )?.setId,
+      );
+  let pair: [EquipmentInstance, EquipmentInstance] | undefined;
+  for (const set of new Set(bowSets)) {
+    if (!set) continue;
+    const first = find(bow, set);
+    const second = find(jade, set);
+    if (first && second) {
+      pair = [first, second];
+      break;
+    }
+  }
+  put(bow, pair?.[0]);
+  put(jade, pair?.[1]);
+  candidate.dataVersion = context.release.version.id;
+  return {
+    baseRevision: snapshot.revision,
+    candidate,
+    diagnostics,
+    complete: !diagnostics.some((entry) => entry.severity === 'error'),
+  };
+}
