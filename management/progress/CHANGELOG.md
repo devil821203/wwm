@@ -269,3 +269,6 @@ Windows、Node 22.14.0、pnpm 10.6.5：format:check、lint、typecheck、test、
 ### 雙模式工作台初版
 
 改動 App 導覽與樣式，新增 LoadoutWorkspace、版本化本機草稿儲存、草稿測試及 Playwright loadout 規格。工作台與現有裝備庫並列，兩種操作模式共用配裝、鎖定及復原。
+
+
+UI-02：版本定義新增可選 loadout 位置映射，既有備份仍可載入；工作台接上 100 階預覽、取消及原子套用。

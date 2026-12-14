@@ -334,3 +334,6 @@ App.tsx 將 React lazy 匯入移至首次使用之前，修正 Vite 開發模式
 ### UI-01／UI-03／UI-04 工作台第一批
 
 UI-01 S02–S03、UI-03、UI-04 為 IN_PROGRESS。遊戲式與試算表式已透過同一個快照選裝及鎖定，復原、重做及草稿重載已過瀏覽器測試。草稿採獨立版本化本機儲存，讀取錯誤保留原內容，寫入錯誤顯示重試。上一提交 `9ce22de`；本批提交可由 `Add shared loadout workspace and local draft persistence` 查找。下一步接線版本規則、十槽預覽及套用，再加入六詞編輯和即時面板。
+
+
+UI-02 工作台十槽瀏覽器流程以合成資料通過。正式 100 階版本 BLOCKED，位置詞池、套裝及上限待補。上一提交 610a709，本批以 Connect versioned ten-slot generation to the loadout workspace 查找。接續 UI-06 人物面板及 UI-03／04 共用詞條編輯與 TSV。

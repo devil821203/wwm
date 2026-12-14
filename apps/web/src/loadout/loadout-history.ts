@@ -1,17 +1,6 @@
-﻿import type { EquipmentInstance } from '@wwm/game-data';
+import { equipmentLoadoutSlots, type EquipmentInstance } from '@wwm/game-data';
 
-export const loadoutSlots = [
-  'mainWeapon',
-  'offWeapon',
-  'head',
-  'chest',
-  'wrist',
-  'legs',
-  'ring',
-  'pendant',
-  'bow',
-  'archeryJade',
-] as const;
+export const loadoutSlots = equipmentLoadoutSlots;
 
 export type LoadoutSlot = (typeof loadoutSlots)[number];
 

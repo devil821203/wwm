@@ -1,87 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { rulesFixture } from '../../../../packages/game-data/src/test/equipment-rules-fixture';
-import { testTime } from '../../../../packages/game-data/src/test/fixtures';
-import { loadoutSlots, type LoadoutSnapshot } from './loadout-history';
+import { loadoutSlots } from './loadout-history';
 import { previewMaxLoadout } from './loadout-generation';
-
-function fixture() {
-  const { release, definition, cap } = rulesFixture();
-  release.version.levelCap = 100;
-  release.version.availableLevels.push(100);
-  const version = release.version.id;
-  release.equipmentSets = [
-    {
-      id: 'fixture-set',
-      gameVersionId: version,
-      name: '合成測試套裝',
-      verified: true,
-      sourceIds: ['synthetic-source'],
-      bonuses: [],
-    },
-  ];
-  const affixIds = (release.affixes = Array.from({ length: 5 }, (_, i) => ({
-    ...release.affixes[0],
-    id: 'affix-' + i,
-  })));
-  release.affixCaps = affixIds.map((affix, i) => ({
-    ...structuredClone(cap),
-    id: 'cap-' + i,
-    affixId: affix.id,
-  }));
-  release.equipment = loadoutSlots.map((slot, index) => {
-    const count = index < 8 ? 6 : 0;
-    return {
-      ...structuredClone(definition),
-      id: slot.toLowerCase(),
-      slotId: slot.toLowerCase(),
-      requiredLevel: 100,
-      setId: 'fixture-set',
-      allowedAffixIds: count ? affixIds.map((affix) => affix.id) : [],
-      legality: {
-        ...definition.legality!,
-        minAffixes: count,
-        maxAffixes: count,
-      },
-    };
-  });
-  const rules = Object.fromEntries(
-    loadoutSlots.map((slot, index) => [
-      slot,
-      [
-        {
-          definitionId: slot.toLowerCase(),
-          tuningStage: 0,
-          positions:
-            index < 8 ? [0, 0, 1, 2, 3, 4].map((i) => [affixIds[i].id]) : [],
-          sourceIds: ['synthetic-source'],
-        },
-      ],
-    ]),
-  );
-  const blank: LoadoutSnapshot = {
-    schemaVersion: 1,
-    revision: 0,
-    characterProfileId: 'test',
-    dataVersion: null,
-    slots: {},
-  };
-  let next = 0;
-  return {
-    blank,
-    context: {
-      release,
-      rules,
-      level: 100,
-      allowEstimatedValues: false,
-      evaluatedAt: testTime,
-      makeId: () => 'test-gear-' + next++,
-    },
-  };
-}
+import { loadoutFixture } from './loadout-fixture';
 
 describe('versioned loadout generation', () => {
   it('generates ten slots without manual affixes, including one matched ranged pair', () => {
-    const { blank, context } = fixture();
+    const { blank, context } = loadoutFixture();
     const preview = previewMaxLoadout(blank, context);
     expect(preview.diagnostics).toEqual([]);
     expect(preview.complete).toBe(true);
@@ -108,7 +32,7 @@ describe('versioned loadout generation', () => {
   });
 
   it('reports affected slots when a required cap or ranged match is missing', () => {
-    const { blank, context } = fixture();
+    const { blank, context } = loadoutFixture();
     context.release.affixCaps.pop();
     delete context.rules.archeryJade;
     const preview = previewMaxLoadout(blank, context);

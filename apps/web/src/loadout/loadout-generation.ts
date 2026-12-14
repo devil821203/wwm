@@ -1,4 +1,4 @@
-﻿import {
+import {
   resolveEquipment,
   type EquipmentInstance,
   type GameDataRelease,
@@ -20,7 +20,7 @@ export type LoadoutDefinition = {
 
 type Context = {
   release: GameDataRelease;
-  rules: Partial<Record<LoadoutSlot, readonly LoadoutDefinition[]>>;
+  rules: Partial<Record<LoadoutSlot, LoadoutDefinition[]>>;
   level: number;
   allowEstimatedValues: boolean;
   evaluatedAt: string;
@@ -251,4 +251,20 @@ export function previewMaxLoadout(
     diagnostics,
     complete: !diagnostics.some((entry) => entry.severity === 'error'),
   };
+}
+
+/** Derive policies only from the selected version's explicitly mapped definitions. */
+export function loadoutRulesForRelease(
+  release: GameDataRelease,
+): Context['rules'] {
+  const rules: Context['rules'] = {};
+  for (const definition of release.equipment) {
+    const policy = definition.loadout;
+    if (!policy || !definition.legality?.verified) continue;
+    (rules[policy.slot] ??= []).push({
+      ...policy,
+      definitionId: definition.id,
+    });
+  }
+  return rules;
 }

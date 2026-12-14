@@ -409,6 +409,26 @@ export const ChengYinModelSchema = z.strictObject({
   precision: z.number().int().min(0).max(15).nullable(),
   precisionVerified: z.boolean(),
 });
+export const equipmentLoadoutSlots = [
+  'mainWeapon',
+  'offWeapon',
+  'head',
+  'chest',
+  'wrist',
+  'legs',
+  'ring',
+  'pendant',
+  'bow',
+  'archeryJade',
+] as const;
+
+const EquipmentLoadoutPolicySchema = z.strictObject({
+  slot: z.enum(equipmentLoadoutSlots),
+  positions: z.array(z.array(IdSchema).min(1)),
+  sourceIds: z.array(IdSchema).min(1),
+  tuningStage: z.number().int().nonnegative().safe(),
+});
+
 export const EquipmentDefinitionSchema = z.strictObject({
   ...entityBase,
   name: Text,
@@ -420,6 +440,7 @@ export const EquipmentDefinitionSchema = z.strictObject({
   baseStats: Stats,
   allowedAffixIds: z.array(IdSchema),
   legality: EquipmentLegalitySchema.optional(),
+  loadout: EquipmentLoadoutPolicySchema.optional(),
 });
 export const AffixDefinitionSchema = z.strictObject({
   ...entityBase,

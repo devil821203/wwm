@@ -1,8 +1,12 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { EquipmentInstance } from '@wwm/game-data';
 import { playerRepository } from '../player/database';
 import { readLoadoutDraft, writeLoadoutDraft } from './loadout-draft';
+import {
+  loadoutRulesForRelease,
+  previewMaxLoadout,
+} from './loadout-generation';
 import {
   applyLoadout,
   loadoutSlots,
@@ -67,17 +71,52 @@ export default function LoadoutWorkspace() {
   const [mode, setMode] = useState<'game' | 'sheet'>('game');
   const [selected, setSelected] = useState<LoadoutSlot>('mainWeapon');
   const [saved, setSaved] = useState(false);
+  const [version, setVersion] = useState('');
+  const [quality, setQuality] = useState('gold');
+  const [allowEstimated, setAllowEstimated] = useState(true);
+  const [preview, setPreview] =
+    useState<ReturnType<typeof previewMaxLoadout>>();
   const data = useLiveQuery(async () => {
     try {
-      return {
-        equipment: (await playerRepository.snapshot()).equipment,
-        error: '',
-      };
+      return { ...(await playerRepository.snapshot()), error: '' };
     } catch {
-      return { equipment: [], error: '無法讀取裝備庫。' };
+      return { equipment: [], dataReleases: [], error: '無法讀取裝備庫。' };
     }
   }, []);
   const { current } = history;
+  const releases = data?.dataReleases ?? [];
+  const release =
+    releases.find(
+      (item) => item.version.id === (version || current.dataVersion),
+    ) ?? (releases.length === 1 ? releases[0] : undefined);
+  const qualities = [
+    ...new Set([
+      'gold',
+      ...(release?.equipment.map((item) => item.quality) ?? []),
+    ]),
+  ];
+
+  function generatePreview() {
+    if (!release) return;
+    const rules = loadoutRulesForRelease(release);
+    for (const slot of loadoutSlots) {
+      rules[slot] = rules[slot]?.filter((rule) =>
+        release.equipment.some(
+          (def) => def.id === rule.definitionId && def.quality === quality,
+        ),
+      );
+    }
+    setPreview(
+      previewMaxLoadout(current, {
+        release,
+        rules,
+        level: 100,
+        allowEstimatedValues: allowEstimated,
+        evaluatedAt: new Date().toISOString(),
+        makeId: () => crypto.randomUUID(),
+      }),
+    );
+  }
 
   function save(snapshot: LoadoutSnapshot) {
     if (initial.error) return;
@@ -93,6 +132,7 @@ export default function LoadoutWorkspace() {
 
   function update(next: LoadoutHistory) {
     setHistory(next);
+    setPreview(undefined);
     save(next.current);
   }
 
@@ -248,6 +288,105 @@ export default function LoadoutWorkspace() {
       )}
       {data?.error && <p role="alert">{data.error}</p>}
       {saved && <p role="status">草稿已保存</p>}
+      <fieldset className="loadout-generation">
+        <legend>100 階滿值生成</legend>
+        <label>
+          規則版本
+          <select
+            value={release?.version.id ?? ''}
+            onChange={(event) => {
+              setVersion(event.target.value);
+              setPreview(undefined);
+            }}
+          >
+            <option value="" disabled>
+              選擇規則版本
+            </option>
+            {releases.map((item) => (
+              <option key={item.version.id} value={item.version.id}>
+                {item.version.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          生成品質
+          <select
+            value={quality}
+            onChange={(event) => {
+              setQuality(event.target.value);
+              setPreview(undefined);
+            }}
+          >
+            {qualities.map((item) => (
+              <option key={item} value={item}>
+                {item === 'gold' ? '金色' : item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={allowEstimated}
+            onChange={(event) => {
+              setAllowEstimated(event.target.checked);
+              setPreview(undefined);
+            }}
+          />
+          允許預估值
+        </label>
+        <button disabled={!release} onClick={generatePreview}>
+          生成滿值
+        </button>
+        {!releases.length && (
+          <p>
+            缺少版本化裝備規則。可由「角色與配置」匯入包含位置詞池的版本資料。
+          </p>
+        )}
+        {release?.purpose === 'SYNTHETIC_TEST' && <p>合成測試規則</p>}
+      </fieldset>
+      {preview && (
+        <section aria-label="配裝生成預覽">
+          <h2>{preview.complete ? '十槽配裝預覽' : '配裝預覽未完成'}</h2>
+          <ul>
+            {loadoutSlots.map((slot) => {
+              const before = current.slots[slot]?.equipment;
+              const after = preview.candidate.slots[slot]?.equipment;
+              return (
+                <li key={slot}>
+                  {labels[slot]}：{before?.name ?? '空槽'} →{' '}
+                  {after?.name ?? '空槽'}
+                  {after?.setId && ' · ' + after.setId}
+                  {after?.affixes.some(
+                    (affix) => affix.effective.status === 'ESTIMATED',
+                  ) && ' · 包含預估資料'}
+                </li>
+              );
+            })}
+          </ul>
+          {preview.diagnostics.length > 0 && (
+            <ul aria-label="配裝診斷">
+              {preview.diagnostics.map(({ slot, message }) => (
+                <li key={slot}>
+                  {labels[slot]}：{message}
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            disabled={!preview.complete}
+            onClick={() => {
+              const result = applyLoadout(history, preview);
+              if (result.ok) update(result.history);
+              else setError('草稿內容已更新，請重新預覽。');
+            }}
+          >
+            套用配裝
+          </button>
+          <button onClick={() => setPreview(undefined)}>取消預覽</button>
+        </section>
+      )}
       {mode === 'game' ? (
         <div className="loadout-game">
           <nav aria-label="裝備部位">

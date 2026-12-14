@@ -71,3 +71,10 @@ player-entities抽出共用Character/Build契約，原匯出位置相容；Playe
 GameDataRelease.combat可選：規則版本/evidence、切換時間、劍氣資源對應、資源初值/上限、Buff與DOT定義；沿用來源與版本驗證。缺combat的舊資料仍可讀，但不能執行循環。
 Skill/SkillVariant.combat可選：總施放時間、冷卻及群組/起點、資源變化、效果、快照模式與切換後命中保留規則。重複資源/效果、未知引用拒絕；必要時間可null以保留缺失。
 RotationPlanSchema定義固定與優先序循環；Build.rotation可選，舊備份與實測快照相容。循環版本需符合角色版本；保存的草稿仍須交combat-engine驗證，不代表合法或可計算。
+
+
+### 配裝工作台位置詞池
+
+裝備定義可加入 `loadout`，包含 `slot`、`positions`、`sourceIds` 與 `tuningStage`。既有版本可以省略這組欄位，仍可匯入使用。工作台只採用具有已驗證 `legality` 的定義，在版本、目標等級及品質範圍內搜尋。
+
+一般部位的 `positions` 順序是固定詞、四條調律、定音。每一欄列出可選的版本詞條 ID；弓箭和射玦使用空陣列，且必須具有相同 `setId`。數值從既有基礎屬性與 `affixCaps` 解析。缺少位置規則或可用數值時，工作台顯示相關部位診斷。

@@ -1,4 +1,5 @@
-﻿import { expect, test } from '@playwright/test';
+import { loadoutFixture } from '../../apps/web/src/loadout/loadout-fixture';
+import { expect, test } from '@playwright/test';
 import {
   equipmentFixture,
   releaseFixture,
@@ -56,4 +57,46 @@ test('配裝雙模式同步裝備、鎖定、復原及草稿', async ({ page }) 
     sample.id,
   );
   await expect(page.getByLabel('鎖定部位')).toBeChecked();
+});
+
+test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({ page }) => {
+  const { context } = loadoutFixture();
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('匯入玩家備份').setInputFiles({
+    name: 'synthetic-loadout-generation.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'WWM_PLAYER_ARCHIVE',
+        schemaVersion: '1.0.0',
+        exportedAt: testTime,
+        dataReleases: [context.release],
+        equipment: [],
+        characters: [],
+        builds: [],
+        overrides: [],
+      }),
+    ),
+  });
+  await page.getByRole('button', { name: '匯入已檢查備份' }).click();
+  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await page.getByRole('button', { name: '配裝工作台', exact: true }).click();
+
+  const generate = page.getByRole('button', { name: '生成滿值', exact: true });
+  const preview = page.getByLabel('配裝生成預覽');
+  const equipped = page.getByLabel('主武器裝備', { exact: true });
+  await generate.click();
+  await expect(preview.getByRole('heading')).toHaveText('十槽配裝預覽');
+  await expect(preview.getByRole('listitem')).toHaveCount(10);
+  await expect(equipped).toHaveValue('');
+  await page.getByRole('button', { name: '取消預覽' }).click();
+  await expect(preview).toHaveCount(0);
+  await expect(equipped).toHaveValue('');
+
+  await generate.click();
+  await page.getByRole('button', { name: '套用配裝' }).click();
+  await expect(equipped).not.toHaveValue('');
+  await page.getByRole('button', { name: '復原' }).click();
+  await expect(equipped).toHaveValue('');
 });

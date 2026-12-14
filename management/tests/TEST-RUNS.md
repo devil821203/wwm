@@ -586,3 +586,6 @@ Windows、Node 22.14.0、pnpm 10.6.5。實作後 `pnpm.cmd test` 360 項通過�
 ### UI-01／UI-03／UI-04 草稿與雙模式初版
 
 `pnpm --filter @wwm/web exec vitest run src/loadout` 6 通過；`pnpm --filter @wwm/web exec tsc --noEmit` 與 `pnpm --filter @wwm/web build` 通過；`pnpm test:e2e tests/e2e/loadout.spec.ts` 桌面及手機 Chromium 各 1 通過。瀏覽器操作由備份匯入一件頭盔，在遊戲式選裝鎖定，切換試算表驗證鎖定，同步復原重做，刷新查核草稿及 ID。
+
+
+UI-02 版本位置詞池與頁面接線：pnpm --filter @wwm/game-data test 177 通過，pnpm --filter @wwm/web exec vitest run src/loadout 6 通過，Web build 及型別通過，pnpm test:e2e tests/e2e/loadout.spec.ts 4 通過。合成版空白草稿可一鍵產生十槽，取消無副作用，套用及復原均通過。
