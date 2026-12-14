@@ -1,0 +1,148 @@
+﻿import type { GameDataRelease } from '@wwm/game-data';
+import type { AffixEdit } from './loadout-affixes';
+import type { LoadoutEntry, LoadoutSlot } from './loadout-history';
+
+const positionNames = [
+  '固定詞',
+  '調律 1',
+  '調律 2',
+  '調律 3',
+  '調律 4',
+  '定音',
+];
+
+export function LoadoutAffixEditor({
+  slot,
+  entry,
+  release,
+  revision,
+  onEdit,
+  onLock,
+}: {
+  slot: LoadoutSlot;
+  entry: LoadoutEntry;
+  release?: GameDataRelease;
+  revision: number;
+  onEdit: (edit: AffixEdit) => void;
+  onLock: (position: number, locked: boolean) => void;
+}) {
+  const item = entry.equipment;
+  const def =
+    release?.version.id === item.gameVersionId
+      ? release?.equipment.find(
+          (definition) => definition.id === item.definitionId,
+        )
+      : undefined;
+  if (!item.affixes.length) return null;
+  return (
+    <ol className="loadout-affixes">
+      {item.affixes.map((affix, i) => {
+        const position = i + 1;
+        const label = item.affixLayout ? positionNames[i] : '詞條 ' + position;
+        const allowed =
+          def?.loadout?.slot === slot ? def.loadout.positions[i] : undefined;
+        const ids = [...new Set([affix.affixId, ...(allowed ?? [])])];
+        const locked = entry.lockedPositions.includes(position);
+        const disabled = entry.locked || locked || !allowed?.length;
+        const value = affix.effective;
+        const source =
+          'sourceIds' in value
+            ? value.sourceIds.join('、')
+            : value.status === 'MANUAL_CONFIRMED'
+              ? value.confirmation.evidenceIds.join('、')
+              : value.reason;
+        const name = (id: string) =>
+          release?.affixes.find((candidate) => candidate.id === id)?.name ?? id;
+        return (
+          <li key={position}>
+            <form
+              key={revision}
+              aria-label={label}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && event.nativeEvent.isComposing)
+                  event.preventDefault();
+              }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                const raw = String(data.get('amount') ?? '').trim();
+                const max =
+                  (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
+                    'value',
+                  ) === 'max';
+                if (!max && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) {
+                  const input =
+                    event.currentTarget.elements.namedItem('amount');
+                  if (input instanceof HTMLInputElement) {
+                    input.setCustomValidity('請輸入原始數值');
+                    input.reportValidity();
+                  }
+                  return;
+                }
+                onEdit({
+                  slot,
+                  position,
+                  affixId: String(data.get('affix')),
+                  value: max ? 'MAX' : Number(raw),
+                });
+              }}
+            >
+              <strong>{label}</strong>
+              <label>
+                <span>詞條</span>
+                <select
+                  name="affix"
+                  defaultValue={affix.affixId}
+                  disabled={disabled}
+                >
+                  {ids.map((id) => (
+                    <option key={id} value={id}>
+                      {name(id)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span>原始數值</span>
+                <input
+                  name="amount"
+                  inputMode="decimal"
+                  disabled={disabled}
+                  defaultValue={affix.current.value ?? value.value ?? ''}
+                  onInput={(event) => event.currentTarget.setCustomValidity('')}
+                />
+              </label>
+              <button type="submit" disabled={disabled}>
+                更新
+              </button>
+              <button type="submit" value="max" disabled={disabled}>
+                MAX
+              </button>
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={entry.locked}
+                  checked={locked}
+                  onChange={(event) => onLock(position, event.target.checked)}
+                />
+                鎖定詞條
+              </label>
+              <details>
+                <summary>
+                  生效值 {value.value ?? '未知'}
+                  {value.status === 'ESTIMATED' && ' · 預估值'}
+                </summary>
+                <p>{source}</p>
+                {value.status === 'ESTIMATED' && (
+                  <p>
+                    {value.formulaId} · {value.modelVersion}
+                  </p>
+                )}
+              </details>
+            </form>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

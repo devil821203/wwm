@@ -340,3 +340,6 @@ UI-02 工作台十槽瀏覽器流程以合成資料通過。正式 100 階版本
 
 
 UI-06 S01–S03 IN_PROGRESS：工作台選擇已儲存的版本化裸裝配置後即時合成屬性、展示來源和預覽差值。上一提交 a97ae90；本批由 Add live loadout panel backed by the stat engine 查找。下一步是 UI-03／04 共用六詞編輯和批次交易。UI-06 S04 的實測規格仍有資料及公式缺項。
+
+
+UI-03／04 批次交易 IN_PROGRESS：兩模式的共用有版本詞條編輯、位置鎖定及 TSV 逐列診斷已接線。Playwright 驗證錯誤列阻擋提交、合法兩列一次套用及復原。上一提交 99d9873，本批依 Add shared affix editor and transactional TSV edits 查找。接續 UI-08 命名方案及 UI-04 選取、鍵盤與複製。

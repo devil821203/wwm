@@ -1,3 +1,9 @@
+import { LoadoutAffixEditor } from './LoadoutAffixEditor';
+import {
+  parseAffixTsv,
+  previewAffixEdits,
+  type AffixEdit,
+} from './loadout-affixes';
 import { LoadoutPanel } from './LoadoutPanel';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -74,6 +80,9 @@ export default function LoadoutWorkspace() {
   const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState('');
   const [quality, setQuality] = useState('gold');
+  const [tsv, setTsv] = useState('');
+  const [batch, setBatch] = useState<ReturnType<typeof previewAffixEdits>>();
+  const [editError, setEditError] = useState('');
   const [allowEstimated, setAllowEstimated] = useState(true);
   const [preview, setPreview] =
     useState<ReturnType<typeof previewMaxLoadout>>();
@@ -139,6 +148,8 @@ export default function LoadoutWorkspace() {
 
   function update(next: LoadoutHistory) {
     setHistory(next);
+    setBatch(undefined);
+    setEditError('');
     setPreview(undefined);
     save(next.current);
   }
@@ -188,6 +199,41 @@ export default function LoadoutWorkspace() {
             lockedPositions: [],
           }
         : undefined,
+    );
+  }
+
+  function editAffix(change: AffixEdit) {
+    if (!release) return;
+    const result = previewAffixEdits(
+      current,
+      [change],
+      release,
+      new Date().toISOString(),
+    );
+    const applied = applyLoadout(history, result);
+    if (applied.ok) update(applied.history);
+    else setEditError(result.issues.map((issue) => issue.message).join('；'));
+  }
+
+  function editBatch() {
+    if (!release) return;
+    const parsed = parseAffixTsv(tsv);
+    if (parsed.issues.length) {
+      setBatch({
+        baseRevision: current.revision,
+        candidate: current,
+        complete: false,
+        issues: parsed.issues,
+      });
+      return;
+    }
+    setBatch(
+      previewAffixEdits(
+        current,
+        parsed.edits,
+        release,
+        new Date().toISOString(),
+      ),
     );
   }
 
@@ -255,6 +301,23 @@ export default function LoadoutWorkspace() {
             </span>
           </>
         )}
+        {entry && (
+          <LoadoutAffixEditor
+            slot={slot}
+            entry={entry}
+            release={release}
+            revision={current.revision}
+            onEdit={editAffix}
+            onLock={(position, lock) =>
+              edit(slot, {
+                ...entry,
+                lockedPositions: lock
+                  ? [...entry.lockedPositions, position].sort((a, b) => a - b)
+                  : entry.lockedPositions.filter((index) => index !== position),
+              })
+            }
+          />
+        )}
       </>
     );
   }
@@ -293,6 +356,7 @@ export default function LoadoutWorkspace() {
           )}
         </p>
       )}
+      {editError && <p role="alert">{editError}</p>}
       {data?.error && <p role="alert">{data.error}</p>}
       {saved && <p role="status">草稿已保存</p>}
       <fieldset className="loadout-generation">
@@ -438,6 +502,93 @@ export default function LoadoutWorkspace() {
             </tbody>
           </table>
         </div>
+      )}
+      {mode === 'sheet' && (
+        <section aria-label="批次編輯">
+          <label>
+            貼上詞條 TSV
+            <textarea
+              value={tsv}
+              onChange={(event) => {
+                setTsv(event.target.value);
+                setBatch(undefined);
+              }}
+            />
+          </label>
+          <p>
+            每列依序貼上部位 ID、位置 1–6、詞條 ID、原始數值或 MAX。欄位以 Tab
+            分隔。
+          </p>
+          <details>
+            <summary>部位 ID</summary>
+            <ul>
+              {loadoutSlots.map((slot) => (
+                <li key={slot}>
+                  {labels[slot]}：{slot}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <button disabled={!release || !tsv.trim()} onClick={editBatch}>
+            預覽批次編輯
+          </button>
+          {batch && (
+            <section aria-label="批次編輯預覽">
+              {batch.issues.length > 0 ? (
+                <ul>
+                  {batch.issues.map((issue, index) => (
+                    <li key={index}>
+                      第 {issue.row} 列：{issue.message}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>部位</th>
+                      <th>位置</th>
+                      <th>詞條</th>
+                      <th>套用前</th>
+                      <th>套用後</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {parseAffixTsv(tsv).edits.map((change) => {
+                      const before =
+                        current.slots[change.slot]?.equipment.affixes[
+                          change.position - 1
+                        ];
+                      const after =
+                        batch.candidate.slots[change.slot]?.equipment.affixes[
+                          change.position - 1
+                        ];
+                      return (
+                        <tr key={change.slot + ':' + change.position}>
+                          <td>{labels[change.slot]}</td>
+                          <td>{change.position}</td>
+                          <td>{change.affixId}</td>
+                          <td>{before?.effective.value ?? '未知'}</td>
+                          <td>{after?.effective.value ?? '未知'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+              <button
+                disabled={!batch.complete}
+                onClick={() => {
+                  const result = applyLoadout(history, batch);
+                  if (result.ok) update(result.history);
+                }}
+              >
+                套用批次編輯
+              </button>
+              <button onClick={() => setBatch(undefined)}>取消批次編輯</button>
+            </section>
+          )}
+        </section>
       )}
       {data && (
         <LoadoutPanel

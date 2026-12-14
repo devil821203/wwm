@@ -592,3 +592,6 @@ UI-02 版本位置詞池與頁面接線：pnpm --filter @wwm/game-data test 177 
 
 
 UI-06 首批：pnpm --filter @wwm/stat-engine test 48 通過；pnpm --filter @wwm/stat-engine build 及 pnpm --filter @wwm/web exec tsc --noEmit 通過；pnpm --filter @wwm/web exec vitest run src/loadout 7 通過。合成測試由 100 基礎值、10×80 基礎裝備、48×100 詞條、9 件門檻 10 得到 5710，固定詞重複與弓箭射玦配對均正確計算。
+
+
+UI-03／04：pnpm --filter @wwm/web exec vitest run src/loadout 8 通過；Web 型別與 build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 共 4 通過，兩種 Chromium 皆驗證合法與非法 TSV 及原子復原。

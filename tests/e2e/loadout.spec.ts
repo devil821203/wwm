@@ -97,6 +97,24 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await generate.click();
   await page.getByRole('button', { name: '套用配裝' }).click();
   await expect(equipped).not.toHaveValue('');
+  await page.getByRole('button', { name: '試算表式' }).click();
+  const input = page.getByLabel('貼上詞條 TSV');
+  const batch = page.getByLabel('批次編輯預覽');
+  await input.fill('head\t1\taffix-0\t66\nlegs\t1\taffix-0\t101');
+  await page.getByRole('button', { name: '預覽批次編輯' }).click();
+  await expect(batch.getByText(/第 2 列/)).toBeVisible();
+  await expect(
+    batch.getByRole('button', { name: '套用批次編輯' }),
+  ).toBeDisabled();
+  await input.fill('head\t1\taffix-0\t66\nlegs\t1\taffix-0\t65');
+  await page.getByRole('button', { name: '預覽批次編輯' }).click();
+  await batch.getByRole('button', { name: '套用批次編輯' }).click();
+  const head = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('rowheader', { name: '頭盔' }) });
+  await expect(head.getByText('生效值 66')).toBeVisible();
+  await page.getByRole('button', { name: '復原' }).click();
+  await expect(head.getByText('生效值 100').first()).toBeVisible();
   await page.getByRole('button', { name: '復原' }).click();
   await expect(equipped).toHaveValue('');
 });

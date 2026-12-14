@@ -275,3 +275,6 @@ UI-02：版本定義新增可選 loadout 位置映射，既有備份仍可載入
 
 
 UI-06：新增 LoadoutPanel 並重用 aggregateStats，預覽可顯示差值；修正結構化詞條來源鍵覆寫及弓箭射玦套裝重複計數。
+
+
+UI-03／04：新增共用六詞編輯器及 TSV 批次驗證，重用 resolveEquipment 驗證範圍、精度與套裝規則，保留裝備 ID 與有效值來源。
