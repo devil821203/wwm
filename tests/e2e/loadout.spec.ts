@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   equipmentFixture,
   releaseFixture,
+  recorded,
   testTime,
 } from '../../packages/game-data/src/test/fixtures.js';
 
@@ -49,6 +50,15 @@ test('配裝雙模式同步裝備、鎖定、復原及草稿', async ({ page }) 
   await page.getByRole('button', { name: '重做' }).click();
   await expect(page.getByLabel('頭盔裝備', { exact: true })).toBeDisabled();
   await expect(page.getByRole('status')).toHaveText('草稿已保存');
+  await page.getByLabel('方案名稱').fill('已鎖定頭盔');
+  await page.getByRole('button', { name: '另存方案' }).click();
+  await expect(page.getByText('方案已保存')).toBeVisible();
+  await page.getByRole('button', { name: '復原' }).click();
+  await expect(page.getByLabel('頭盔裝備', { exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: '比較方案' }).click();
+  await expect(page.getByLabel('已存方案比較')).toBeVisible();
+  await page.getByRole('button', { name: '載入方案' }).click();
+  await expect(page.getByLabel('頭盔裝備', { exact: true })).toBeDisabled();
 
   await page.reload();
   await open.click();
@@ -73,8 +83,35 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
         exportedAt: testTime,
         dataReleases: [context.release],
         equipment: [],
-        characters: [],
-        builds: [],
+        characters: [
+          {
+            id: 'panel-player',
+            name: '測試角色',
+            pathId: 'synthetic-path',
+            level: 100,
+            realm: '',
+            gameVersionId: context.release.version.id,
+            createdAt: testTime,
+            updatedAt: testTime,
+          },
+        ],
+        builds: [
+          {
+            id: 'original-panel',
+            name: '裸裝面板',
+            characterId: 'panel-player',
+            panelMode: 'BASE_ONLY',
+            stats: [{ statId: 'synthetic-attack', value: recorded(100) }],
+            equipmentIds: [],
+            martialArts: [],
+            innerWays: [],
+            mysticSkillIds: [],
+            talentIds: [],
+            notes: '',
+            createdAt: testTime,
+            updatedAt: testTime,
+          },
+        ],
         overrides: [],
       }),
     ),
@@ -83,12 +120,19 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await expect(page.getByRole('status')).toHaveText('備份已匯入。');
   await page.getByRole('button', { name: '配裝工作台', exact: true }).click();
 
+  const panel = page.getByLabel('即時人物面板');
+  await panel.getByLabel('人物面板基準').selectOption('original-panel');
+  await expect(panel.getByText(/Synthetic attack：100 points/)).toBeVisible();
+
   const generate = page.getByRole('button', { name: '生成滿值', exact: true });
   const preview = page.getByLabel('配裝生成預覽');
   const equipped = page.getByLabel('主武器裝備', { exact: true });
   await generate.click();
   await expect(preview.getByRole('heading')).toHaveText('十槽配裝預覽');
   await expect(preview.getByRole('listitem')).toHaveCount(10);
+  await expect(panel.getByText(/Synthetic attack：100 points/)).toContainText(
+    '5700',
+  );
   await expect(equipped).toHaveValue('');
   await page.getByRole('button', { name: '取消預覽' }).click();
   await expect(preview).toHaveCount(0);
@@ -113,6 +157,7 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: '頭盔' }) });
   await expect(head.getByText('生效值 66')).toBeVisible();
+  await expect(panel.getByText(/Synthetic attack：5631 points/)).toBeVisible();
   await page.getByRole('button', { name: '復原' }).click();
   await expect(head.getByText('生效值 100').first()).toBeVisible();
   await page.getByRole('button', { name: '復原' }).click();

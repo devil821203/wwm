@@ -343,3 +343,6 @@ UI-06 S01–S03 IN_PROGRESS：工作台選擇已儲存的版本化裸裝配置�
 
 
 UI-03／04 批次交易 IN_PROGRESS：兩模式的共用有版本詞條編輯、位置鎖定及 TSV 逐列診斷已接線。Playwright 驗證錯誤列阻擋提交、合法兩列一次套用及復原。上一提交 99d9873，本批依 Add shared affix editor and transactional TSV edits 查找。接續 UI-08 命名方案及 UI-04 選取、鍵盤與複製。
+
+
+UI-08 S02 IN_PROGRESS：命名快照、複製、比較、載入及獨立 JSON 匯入匯出已接線。上一提交 a3c8ea6；本批由 Add versioned loadout plan library and browser panel checks 查找。接續 UI-03／04 響應布局、表格鍵盤選取及批次 MAX，其後 UI-05／07／09。

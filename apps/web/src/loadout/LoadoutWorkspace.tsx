@@ -1,3 +1,4 @@
+import { LoadoutPlanLibrary } from './LoadoutPlanLibrary';
 import { LoadoutAffixEditor } from './LoadoutAffixEditor';
 import {
   parseAffixTsv,
@@ -81,6 +82,7 @@ export default function LoadoutWorkspace() {
   const [version, setVersion] = useState('');
   const [quality, setQuality] = useState('gold');
   const [tsv, setTsv] = useState('');
+  const [comparison, setComparison] = useState<LoadoutSnapshot>();
   const [batch, setBatch] = useState<ReturnType<typeof previewAffixEdits>>();
   const [editError, setEditError] = useState('');
   const [allowEstimated, setAllowEstimated] = useState(true);
@@ -148,6 +150,7 @@ export default function LoadoutWorkspace() {
 
   function update(next: LoadoutHistory) {
     setHistory(next);
+    setComparison(undefined);
     setBatch(undefined);
     setEditError('');
     setPreview(undefined);
@@ -590,11 +593,44 @@ export default function LoadoutWorkspace() {
           )}
         </section>
       )}
+      <LoadoutPlanLibrary
+        draft={current}
+        onCompare={setComparison}
+        onLoad={(snapshot) => {
+          const loaded = applyLoadout(history, {
+            baseRevision: current.revision,
+            candidate: {
+              ...snapshot,
+              characterProfileId: current.characterProfileId,
+            },
+            complete: true,
+          });
+          if (loaded.ok) update(loaded.history);
+        }}
+      />
+      {comparison && (
+        <section aria-label="已存方案比較">
+          <h2>方案與目前草稿</h2>
+          <ul>
+            {loadoutSlots.map((slot) => {
+              const left = current.slots[slot]?.equipment;
+              const right = comparison.slots[slot]?.equipment;
+              return (
+                <li key={slot}>
+                  {labels[slot]}：{left?.name ?? left?.id ?? '空槽'} →{' '}
+                  {right?.name ?? right?.id ?? '空槽'}
+                </li>
+              );
+            })}
+          </ul>
+          <button onClick={() => setComparison(undefined)}>關閉比較</button>
+        </section>
+      )}
       {data && (
         <LoadoutPanel
           data={data}
           snapshot={current}
-          candidate={preview?.complete ? preview.candidate : undefined}
+          candidate={preview?.complete ? preview.candidate : comparison}
         />
       )}
     </section>

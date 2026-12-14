@@ -1,4 +1,4 @@
-﻿import { EquipmentInstanceSchema } from '@wwm/game-data';
+import { EquipmentInstanceSchema } from '@wwm/game-data';
 import { loadoutSlots, type LoadoutSnapshot } from './loadout-history';
 
 type DraftStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -9,7 +9,7 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function decodeDraft(value: unknown): LoadoutSnapshot {
+export function decodeLoadoutSnapshot(value: unknown): LoadoutSnapshot {
   if (
     !record(value) ||
     value.schemaVersion !== 1 ||
@@ -71,7 +71,9 @@ export function readLoadoutDraft(
   storage: DraftStorage,
 ): LoadoutSnapshot | null {
   const raw = storage.getItem(storageKey);
-  return raw === null ? null : decodeDraft(JSON.parse(raw) as unknown);
+  return raw === null
+    ? null
+    : decodeLoadoutSnapshot(JSON.parse(raw) as unknown);
 }
 
 export function writeLoadoutDraft(
