@@ -1,3 +1,5 @@
+import { previewSetChanges } from './loadout-sets';
+import type { GenerationStrategy } from './loadout-generation-strategy';
 import { LoadoutTraining } from './LoadoutTraining';
 import { LoadoutLayout } from './LoadoutLayout';
 import { LoadoutOptimization } from './LoadoutOptimization';
@@ -17,7 +19,7 @@ import { playerRepository } from '../player/database';
 import { readLoadoutDraft, writeLoadoutDraft } from './loadout-draft';
 import {
   loadoutRulesForRelease,
-  previewMaxLoadout,
+  previewGeneratedLoadout,
 } from './loadout-generation';
 import {
   applyLoadout,
@@ -85,15 +87,19 @@ export default function LoadoutWorkspace() {
   const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState('');
   const [modeSearch, setModeSearch] = useState(false);
-  const [optimizationPreview, setOptimizationPreview] = useState(false);
+  const [previewTitle, setPreviewTitle] = useState('十槽配裝預覽');
   const [quality, setQuality] = useState('gold');
+  const [generationMode, setGenerationMode] =
+    useState<GenerationStrategy['mode']>('max');
+  const [ratio, setRatio] = useState('0.9');
+  const [seed, setSeed] = useState('0');
   const [tsv, setTsv] = useState('');
   const [comparison, setComparison] = useState<LoadoutSnapshot>();
   const [batch, setBatch] = useState<ReturnType<typeof previewAffixEdits>>();
   const [editError, setEditError] = useState('');
   const [allowEstimated, setAllowEstimated] = useState(true);
   const [preview, setPreview] =
-    useState<ReturnType<typeof previewMaxLoadout>>();
+    useState<ReturnType<typeof previewGeneratedLoadout>>();
   const data = useLiveQuery(async () => {
     try {
       return { ...(await playerRepository.snapshot()), error: '' };
@@ -120,9 +126,9 @@ export default function LoadoutWorkspace() {
     ]),
   ];
 
-  function generatePreview() {
+  function generatePreview(target?: LoadoutSlot) {
     if (!release) return;
-    setOptimizationPreview(false);
+    setPreviewTitle(target ? '所選部位生成預覽' : '十槽配裝預覽');
     const rules = loadoutRulesForRelease(release);
     for (const slot of loadoutSlots) {
       rules[slot] = rules[slot]?.filter((rule) =>
@@ -132,11 +138,18 @@ export default function LoadoutWorkspace() {
       );
     }
     setPreview(
-      previewMaxLoadout(current, {
+      previewGeneratedLoadout(current, {
         release,
         rules,
         level: 100,
+        ...(target ? { targetSlots: [target] } : {}),
         allowEstimatedValues: allowEstimated,
+        strategy:
+          generationMode === 'ratio'
+            ? { mode: 'ratio', ratio: Number(ratio) }
+            : generationMode === 'random'
+              ? { mode: 'random', seed: seed.trim() ? Number(seed) : NaN }
+              : { mode: generationMode },
         evaluatedAt: new Date().toISOString(),
         makeId: () => crypto.randomUUID(),
       }),
@@ -381,6 +394,14 @@ export default function LoadoutWorkspace() {
               鎖定套裝
             </label>
             <span>
+              階級{' '}
+              {entry.equipment.equipmentLevel ??
+                entry.equipment.tierId ??
+                '未知'}{' '}
+              · 品質 {entry.equipment.quality ?? '未知'} · 套裝{' '}
+              {entry.equipment.setId ?? '未指定'}
+            </span>
+            <span>
               {entry.equipment.validation.status === 'VALID'
                 ? '已驗證'
                 : '待核對'}
@@ -476,8 +497,57 @@ export default function LoadoutWorkspace() {
           />
           允許預估值
         </label>
-        <button disabled={!release} onClick={generatePreview}>
-          生成滿值
+        <label>
+          生成方式
+          <select
+            value={generationMode}
+            onChange={(event) => {
+              setGenerationMode(
+                event.target.value as GenerationStrategy['mode'],
+              );
+              setPreview(undefined);
+            }}
+          >
+            <option value="max">滿值</option>
+            <option value="inherit">承音</option>
+            <option value="ratio">比例</option>
+            <option value="random">範圍隨機值</option>
+          </select>
+        </label>
+        {generationMode === 'ratio' && (
+          <label>
+            滿值比例
+            <input
+              type="number"
+              min={0}
+              max={1}
+              step="any"
+              value={ratio}
+              onChange={(event) => {
+                setRatio(event.target.value);
+                setPreview(undefined);
+              }}
+            />
+          </label>
+        )}
+        {generationMode === 'random' && (
+          <label>
+            隨機種子
+            <input
+              type="number"
+              min={0}
+              max={4294967295}
+              step={1}
+              value={seed}
+              onChange={(event) => {
+                setSeed(event.target.value);
+                setPreview(undefined);
+              }}
+            />
+          </label>
+        )}
+        <button disabled={!release} onClick={() => generatePreview()}>
+          {generationMode === 'max' ? '生成滿值' : '預覽生成配裝'}
         </button>
         <button
           disabled={!release || !Object.keys(current.slots).length}
@@ -493,6 +563,11 @@ export default function LoadoutWorkspace() {
         >
           全部滿值
         </button>
+        {mode === 'game' && (
+          <button disabled={!release} onClick={() => generatePreview(selected)}>
+            生成所選部位
+          </button>
+        )}
         {!releases.length && (
           <p>
             缺少版本化裝備規則。可由「角色與配置」匯入包含位置詞池的版本資料。
@@ -513,7 +588,7 @@ export default function LoadoutWorkspace() {
               archive={data}
               snapshot={current}
               onPreview={(candidate) => {
-                setOptimizationPreview(true);
+                setPreviewTitle('DPS 候選配裝預覽');
                 setPreview({
                   baseRevision: current.revision,
                   candidate,
@@ -527,13 +602,7 @@ export default function LoadoutWorkspace() {
       )}
       {preview && (
         <section aria-label="配裝生成預覽">
-          <h2>
-            {preview.complete
-              ? optimizationPreview
-                ? 'DPS 候選配裝預覽'
-                : '十槽配裝預覽'
-              : '配裝預覽未完成'}
-          </h2>
+          <h2>{preview.complete ? previewTitle : '配裝預覽未完成'}</h2>
           <ul>
             {loadoutSlots.map((slot) => {
               const before = current.slots[slot]?.equipment;
@@ -613,6 +682,22 @@ export default function LoadoutWorkspace() {
                 renderAffix={renderAffixes}
                 onCopy={copySelection}
                 onMax={previewSelectionMax}
+                sets={
+                  release?.equipmentSets?.filter((set) => set.verified) ?? []
+                }
+                onSet={(cells, setId) => {
+                  if (!release) return;
+                  setPreviewTitle('批次套裝預覽');
+                  setPreview(
+                    previewSetChanges(
+                      current,
+                      cells.map((cell) => cell.slot),
+                      setId,
+                      release,
+                      new Date().toISOString(),
+                    ),
+                  );
+                }}
               />
             )}
             {mode === 'sheet' && (

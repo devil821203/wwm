@@ -1,4 +1,4 @@
-﻿import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { loadoutSlots, type LoadoutSlot } from './loadout-history';
 
 type Cell = { row: number; column: number };
@@ -9,6 +9,8 @@ type Props = {
   renderAffix: (slot: LoadoutSlot, position: number) => ReactNode;
   onCopy: (cells: AffixCell[]) => void;
   onMax: (cells: AffixCell[]) => void;
+  sets: { id: string; name: string }[];
+  onSet: (cells: AffixCell[], setId: string) => void;
 };
 
 const columns = ['固定詞', '調律 1', '調律 2', '調律 3', '調律 4', '定音'];
@@ -25,9 +27,12 @@ export function LoadoutSheet({
   renderAffix,
   onCopy,
   onMax,
+  sets,
+  onSet,
 }: Props) {
   const table = useRef<HTMLTableElement>(null);
   const [cursor, setCursor] = useState<Cell>({ row: 0, column: 0 });
+  const [setId, setSetId] = useState('');
   const [anchor, setAnchor] = useState<Cell | null>(null);
   const first = anchor ?? cursor;
   const contains = (row: number, column: number) =>
@@ -75,6 +80,26 @@ export function LoadoutSheet({
   return (
     <>
       <div className="loadout-toolbar" aria-label="選取操作">
+        <label>
+          批次套裝
+          <select
+            value={setId}
+            onChange={(event) => setSetId(event.target.value)}
+          >
+            <option value="">選擇套裝</option>
+            {sets.map((set) => (
+              <option value={set.id} key={set.id}>
+                {set.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          disabled={!sets.some((set) => set.id === setId)}
+          onClick={() => onSet(cells(), setId)}
+        >
+          預覽批次套裝
+        </button>
         <button onClick={() => onCopy(cells())}>複製選取 TSV</button>
         <button onClick={() => onMax(cells())}>預覽選取滿值</button>
       </div>

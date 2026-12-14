@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import type { GameDataRelease } from '@wwm/game-data';
 import type { AffixEdit } from './loadout-affixes';
 import type { LoadoutEntry, LoadoutSlot } from './loadout-history';
 
+const displayAmount = new Intl.NumberFormat('zh-TW', {
+  maximumFractionDigits: 1,
+  useGrouping: false,
+});
 const positionNames = [
   '固定詞',
   '調律 1',
@@ -92,20 +97,11 @@ export function LoadoutAffixEditor({
               }}
             >
               <strong>{label}</strong>
-              <label>
-                <span>詞條</span>
-                <select
-                  name="affix"
-                  defaultValue={affix.affixId}
-                  disabled={disabled}
-                >
-                  {ids.map((id) => (
-                    <option key={id} value={id}>
-                      {name(id)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <AffixPicker
+                initial={affix.affixId}
+                options={ids.map((id) => ({ id, name: name(id) }))}
+                disabled={disabled}
+              />
               <label>
                 <span>原始數值</span>
                 <input
@@ -133,10 +129,15 @@ export function LoadoutAffixEditor({
               </label>
               <details>
                 <summary>
-                  生效值 {value.value ?? '未知'}
+                  生效值{' '}
+                  {value.value === null
+                    ? '未知'
+                    : displayAmount.format(value.value)}
                   {value.status === 'ESTIMATED' && ' · 預估值'}
                 </summary>
-                <p>{source}</p>
+                <p>
+                  原始精度：{value.value ?? '未知'} · {source}
+                </p>
                 {value.status === 'ESTIMATED' && (
                   <p>
                     {value.formulaId} · {value.modelVersion}
@@ -148,5 +149,55 @@ export function LoadoutAffixEditor({
         );
       })}
     </ol>
+  );
+}
+
+function AffixPicker({
+  initial,
+  options,
+  disabled,
+}: {
+  initial: string;
+  options: { id: string; name: string }[];
+  disabled: boolean;
+}) {
+  const [value, setValue] = useState(initial);
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLocaleLowerCase();
+  const matches = options.filter(
+    (option) =>
+      option.id === value ||
+      !needle ||
+      option.name.toLocaleLowerCase().includes(needle) ||
+      option.id.includes(needle),
+  );
+  return (
+    <>
+      {options.length > 1 && !disabled && (
+        <label>
+          搜尋詞條
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+      )}
+      <label>
+        <span>詞條</span>
+        <select
+          name="affix"
+          value={value}
+          disabled={disabled}
+          onChange={(event) => setValue(event.target.value)}
+        >
+          {matches.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
   );
 }

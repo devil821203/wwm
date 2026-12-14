@@ -284,3 +284,16 @@ describe('S08 deterministic weighted hit expectations — synthetic only', () =>
     ).toBeNull();
   });
 });
+
+it('adds the captured decimal precision without pre-rounding either contribution', () => {
+  const f = damageFixture();
+  f.build.stats[0].value = recorded(84.08);
+  f.release.equipment[0].baseStats[0].value = recorded(84.13);
+  f.release.equipment[0].legality!.minAffixes = 0;
+  f.equipment[0].affixes = [];
+  const stat = aggregateStats(f).stats.attack;
+  expect(stat.value).toBe(168.21);
+  expect(stat.contributions.map((entry) => entry.value.value)).toEqual([
+    84.08, 84.13,
+  ]);
+});

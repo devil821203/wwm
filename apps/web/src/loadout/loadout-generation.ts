@@ -1,4 +1,8 @@
 import {
+  generatedAffix,
+  type GenerationStrategy,
+} from './loadout-generation-strategy';
+import {
   resolveEquipment,
   type EquipmentInstance,
   type GameDataRelease,
@@ -23,6 +27,8 @@ type Context = {
   rules: Partial<Record<LoadoutSlot, LoadoutDefinition[]>>;
   level: number;
   allowEstimatedValues: boolean;
+  strategy?: GenerationStrategy;
+  targetSlots?: readonly LoadoutSlot[];
   evaluatedAt: string;
   makeId: () => string;
 };
@@ -45,6 +51,7 @@ function resolveSlot(
   requiredSet?: string,
 ): EquipmentInstance | undefined {
   const { release, evaluatedAt, allowEstimatedValues } = context;
+  const strategy = context.strategy ?? { mode: 'max' };
   const def = release.equipment.find((item) => item.id === rule.definitionId);
   const previous = snapshot.slots[slot];
   const ranged = slot === 'bow' || slot === 'archeryJade';
@@ -89,9 +96,26 @@ function resolveSlot(
         evidenceIds: [...rule.sourceIds],
         baseStats: [],
         affixes: selected,
-        isChengYin: false,
+        isChengYin: !ranged && strategy.mode === 'inherit',
         tuningStage: rule.tuningStage,
         creationMethod: 'GENERATED',
+        generation: {
+          algorithmVersion: 'loadout-generation-v1',
+          mode:
+            strategy.mode === 'max'
+              ? 'PERFECT_LEGAL'
+              : strategy.mode === 'random'
+                ? 'RANDOM_LEGAL'
+                : 'TARGET_AFFIX',
+          seed: strategy.mode === 'random' ? strategy.seed : null,
+          requestJson: JSON.stringify({
+            strategy,
+            slot,
+            definitionId: def.id,
+            sourceIds: rule.sourceIds,
+          }),
+          note: '依版本詞池與數值規則產生的配裝候選',
+        },
         validation: { status: 'UNVERIFIED', reasons: [] },
       },
       release,
@@ -143,25 +167,22 @@ function resolveSlot(
           cap.quality === def.quality &&
           cap.tuningStage === rule.tuningStage,
       );
-      if (
-        !locked &&
-        (caps.length !== 1 ||
-          caps[0].unit !== stat?.unit ||
-          (caps[0].maximum.status !== 'RECORDED' &&
-            !(allowEstimatedValues && caps[0].maximum.status === 'ESTIMATED')))
-      )
-        continue;
-      selected.push(
+      const cap =
+        caps.length === 1 && caps[0].unit === stat?.unit ? caps[0] : undefined;
+      const affix =
         locked && old
           ? old
-          : {
-              affixId: id,
-              valueMode: 'MAX',
-              current: unknown,
-              maximum: unknown,
-              effective: unknown,
-            },
-      );
+          : cap &&
+            generatedAffix(
+              cap,
+              strategy,
+              allowEstimatedValues,
+              unknown,
+              evaluatedAt,
+              slot + ':' + position + ':' + id,
+            );
+      if (!affix) continue;
+      selected.push(affix);
       const result = search(position + 1);
       selected.pop();
       if (result) return result;
@@ -170,7 +191,7 @@ function resolveSlot(
   return search(0);
 }
 
-export function previewMaxLoadout(
+export function previewGeneratedLoadout(
   snapshot: LoadoutSnapshot,
   context: Context,
 ): GenerationPreview {
@@ -222,34 +243,41 @@ export function previewMaxLoadout(
       });
     }
   };
-  for (const slot of loadoutSlots.slice(0, -2)) put(slot, find(slot));
-  const [bow, jade] = rangedSlots;
-  const bowSets = snapshot.slots[bow]?.locked
-    ? [snapshot.slots[bow].equipment.setId]
-    : (context.rules[bow] ?? []).map(
-        (rule) =>
-          context.release.equipment.find(
-            (item) => item.id === rule.definitionId,
-          )?.setId,
-      );
-  let pair: [EquipmentInstance, EquipmentInstance] | undefined;
-  for (const set of new Set(bowSets)) {
-    if (!set) continue;
-    const first = find(bow, set);
-    const second = find(jade, set);
-    if (first && second) {
-      pair = [first, second];
-      break;
-    }
+  const targets = new Set(context.targetSlots ?? loadoutSlots);
+  for (const slot of loadoutSlots.slice(0, -2)) {
+    if (targets.has(slot)) put(slot, find(slot));
   }
-  put(bow, pair?.[0]);
-  put(jade, pair?.[1]);
+  const [bow, jade] = rangedSlots;
+  if (targets.has(bow) || targets.has(jade)) {
+    const bowSets = snapshot.slots[bow]?.locked
+      ? [snapshot.slots[bow].equipment.setId]
+      : (context.rules[bow] ?? []).map(
+          (rule) =>
+            context.release.equipment.find(
+              (item) => item.id === rule.definitionId,
+            )?.setId,
+        );
+    let pair: [EquipmentInstance, EquipmentInstance] | undefined;
+    for (const set of new Set(bowSets)) {
+      if (!set) continue;
+      const first = find(bow, set);
+      const second = find(jade, set);
+      if (first && second) {
+        pair = [first, second];
+        break;
+      }
+    }
+    put(bow, pair?.[0]);
+    put(jade, pair?.[1]);
+  }
   candidate.dataVersion = context.release.version.id;
   return {
     baseRevision: snapshot.revision,
     candidate,
     diagnostics,
-    complete: !diagnostics.some((entry) => entry.severity === 'error'),
+    complete:
+      targets.size > 0 &&
+      !diagnostics.some((entry) => entry.severity === 'error'),
   };
 }
 
@@ -267,4 +295,11 @@ export function loadoutRulesForRelease(
     });
   }
   return rules;
+}
+
+export function previewMaxLoadout(snapshot: LoadoutSnapshot, context: Context) {
+  return previewGeneratedLoadout(snapshot, {
+    ...context,
+    strategy: { mode: 'max' },
+  });
 }

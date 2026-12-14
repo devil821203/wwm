@@ -607,3 +607,6 @@ UI-09：Web tsc、build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 6 通�
 
 
 UI-03／05／07／08：pnpm --filter @wwm/optimizer test 10 通過；pnpm --filter @wwm/web exec vitest run src/loadout src/optimization 13 通過，裝備卡片 2 通過；Web build 通過。工作台 Chromium 測試先 8 項通過，追加 DPS 排序測試首輪因匯入後有兩個 status 選擇器而失敗，限定匯入訊息後桌面／手機 2 項通過。驗證 730 DPS、鎖定頭盔不換、套用更新武器；1280×720、1920×1080 及 390×844 檢查欄寬、草稿和主要控件。理論養成型別首輪缺 innerWays 版本字典，保留既有 ID／重數後建置通過。
+
+
+生成策略、套裝及 UI-10：pnpm --filter @wwm/web exec vitest run src/loadout 13 通過，pnpm --filter @wwm/stat-engine test 49 通過；pnpm lint、pnpm typecheck、pnpm test、pnpm build 皆通過；更新工作台後另跑 Web build 與 pnpm test:e2e，全量 66 通過（桌面／手機各 33）。初次預估 fixture 指向未註冊的公式 ID，改用資料包現有合成公式後重測通過；既有 Playwright 歷史截圖保留原檔。

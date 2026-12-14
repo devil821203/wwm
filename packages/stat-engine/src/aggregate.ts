@@ -93,6 +93,26 @@ export function traceValues(
     },
   };
 }
+function sumRawValues(values: readonly number[]) {
+  // Align the supplied decimal representations before adding. Convert once at the
+  // result boundary so each contribution retains the precision of its source.
+  const parts = values.map((value) => {
+    const [mantissa, exponent = '0'] = value.toString().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return {
+      coefficient: BigInt(whole + fraction),
+      exponent: Number(exponent) - fraction.length,
+    };
+  });
+  const exponent = Math.min(0, ...parts.map((part) => part.exponent));
+  const total = parts.reduce(
+    (accumulator, part) =>
+      accumulator + part.coefficient * 10n ** BigInt(part.exponent - exponent),
+    0n,
+  );
+  return Number(total.toString() + 'e' + exponent);
+}
+
 function sum(
   contributions: Contribution[],
   version: string,
@@ -106,7 +126,9 @@ function sum(
     issues,
   );
   const total = traced.provenance.canCalculate
-    ? Object.values(traced.dependencies).reduce((a, v) => a + v.value!, 0)
+    ? sumRawValues(
+        Object.values(traced.dependencies).map((value) => value.value!),
+      )
     : null;
   if (total !== null && !Number.isFinite(total)) {
     traced.provenance.canCalculate = false;

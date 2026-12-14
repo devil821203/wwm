@@ -355,3 +355,6 @@ UI-09 S01–S02 IN_PROGRESS：資料維護入口可查已匯入版本、位置�
 
 
 UI-03 響應欄寬、收合及固定面板已實作；UI-05 已提供理論養成與實際配置分離，五音及 75 層資料效應 BLOCKED；UI-07 可由工作台執行現有最佳化 Worker 和預覽套用；UI-08 裝備庫支援搜尋與階級／品質／建立來源篩選。上一提交 58b8b26；本批由 Complete workbench layout training and DPS search integration 查找。接續生成模式、全量回歸及驗收盤點。
+
+
+UI-02 已加入單件、承音、比例、可重現範圍隨機；UI-04 批次套裝使用同版本裝備定義，鎖定或配對缺失阻擋整批。UI-06 G10 保留十進位來源精度。UI-10 最新全量 Playwright 66 通過、0 失敗，既有截圖檔以測試前的原始位元保留。步驟與外部阻塞見 management/plans/UI-V2-ACCEPTANCE.md。上一提交 7ba494c，本批由 Expand loadout generation strategies and verify full browser regression 查找。
