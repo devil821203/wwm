@@ -1,3 +1,4 @@
+import { optimizerArchive } from '../../packages/optimizer/src/test/fixtures.js';
 import { loadoutFixture } from '../../apps/web/src/loadout/loadout-fixture';
 import { expect, test } from '@playwright/test';
 import {
@@ -33,7 +34,9 @@ test('配裝雙模式同步裝備、鎖定、復原及草稿', async ({ page }) 
     ),
   });
   await page.getByRole('button', { name: '匯入已檢查備份' }).click();
-  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
 
   const open = page.getByRole('button', { name: '配裝工作台', exact: true });
   await open.click();
@@ -117,12 +120,22 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
     ),
   });
   await page.getByRole('button', { name: '匯入已檢查備份' }).click();
-  await expect(page.getByRole('status')).toHaveText('備份已匯入。');
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
   await page.getByRole('button', { name: '配裝工作台', exact: true }).click();
 
   const panel = page.getByLabel('即時人物面板');
   await panel.getByLabel('人物面板基準').selectOption('original-panel');
   await expect(panel.getByText(/Synthetic attack：100 points/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'DPS 最佳化', exact: true }).click();
+  const search = page.getByLabel('配裝 DPS 搜尋');
+  await search.getByLabel('搜尋情境配置').selectOption('original-panel');
+  await expect(search).toContainText('DPS 無法計算');
+  await expect(search.getByRole('button', { name: '開始最佳化' })).toHaveCount(
+    0,
+  );
 
   const generate = page.getByRole('button', { name: '生成滿值', exact: true });
   const preview = page.getByLabel('配裝生成預覽');
@@ -192,4 +205,99 @@ test('資料維護將待審核上限與版本規則分開', async ({ page }) => 
   await expect(pending).toContainText('適用遊戲版本：未知');
   await expect(pending).toContainText('90.6 · 待審核');
   await expect(pending).toContainText('level-100-affix-maxima-2026-12-01.json');
+});
+
+test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) => {
+  await page.goto('/');
+  const open = page.getByRole('button', { name: '配裝工作台', exact: true });
+  await open.click();
+  const sidebar = page.getByLabel('部位欄寬度');
+  await sidebar.focus();
+  await sidebar.press('ArrowRight');
+  await expect(sidebar).toHaveValue('200');
+  await page.getByRole('button', { name: '收合部位欄' }).click();
+  await expect(page.getByRole('navigation', { name: '裝備部位' })).toBeHidden();
+  await page.getByRole('button', { name: '展開部位欄' }).click();
+  await expect(
+    page.getByRole('navigation', { name: '裝備部位' }),
+  ).toBeVisible();
+
+  const training = page.getByLabel('角色養成', { exact: true });
+  await training.locator('summary').click();
+  await training.getByLabel('頭盔疊音', { exact: true }).fill('75');
+  await training.getByRole('button', { name: '保存理論養成' }).click();
+  await page.reload();
+  await open.click();
+  await expect(sidebar).toHaveValue('200');
+  await training.locator('summary').click();
+  await expect(training.getByLabel('頭盔疊音', { exact: true })).toHaveValue(
+    '75',
+  );
+
+  await page.getByRole('button', { name: '試算表式' }).click();
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 1080],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByLabel('即時人物面板')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '全部滿值', exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test('工作台 DPS 真實循環排序及候選套用保留既有鎖定', async ({ page }) => {
+  const archive = optimizerArchive();
+  for (const def of archive.dataReleases[0].equipment) {
+    def.loadout = {
+      slot: def.slotId === 'head' ? 'head' : 'mainWeapon',
+      positions: [['attack-affix']],
+      tuningStage: 0,
+      sourceIds: ['synthetic-source'],
+    };
+  }
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('匯入玩家備份').setInputFiles({
+    name: 'optimizer-workbench.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(archive)),
+  });
+  await page.getByRole('button', { name: '匯入已檢查備份' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: '配裝工作台', exact: true }).click();
+  await page.getByLabel('主武器裝備', { exact: true }).selectOption('weapon-0');
+  await page.getByRole('button', { name: '頭盔 · 空槽' }).click();
+  await page.getByLabel('頭盔裝備', { exact: true }).selectOption('head-0');
+  await page.getByLabel('鎖定部位').check();
+
+  await page.getByRole('button', { name: 'DPS 最佳化', exact: true }).click();
+  const search = page.getByLabel('配裝 DPS 搜尋');
+  await search.getByLabel('搜尋情境配置').selectOption('synthetic-build');
+  await expect(search.getByLabel('鎖定 head', { exact: true })).toBeDisabled();
+  await search.getByRole('button', { name: '開始最佳化' }).click();
+  await expect(search.getByLabel('候選DPS 1')).toHaveText('730');
+  await search.getByRole('button', { name: '預覽候選 1', exact: true }).click();
+  await expect(page.getByLabel('配裝生成預覽')).toContainText(
+    'DPS 候選配裝預覽',
+  );
+  await page.getByRole('button', { name: '套用配裝' }).click();
+
+  await expect(page.getByLabel('頭盔裝備', { exact: true })).toHaveValue(
+    'head-0',
+  );
+  await expect(page.getByLabel('鎖定部位')).toBeChecked();
+  await page.getByRole('button', { name: '主武器 · 合成 weapon 1' }).click();
+  await expect(page.getByLabel('主武器裝備', { exact: true })).toHaveValue(
+    'weapon-1',
+  );
 });

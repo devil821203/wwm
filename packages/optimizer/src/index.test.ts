@@ -167,3 +167,43 @@ describe('S13 synthetic optimizer', () => {
     expect(r.top[0].gainPercent).toBeNull();
   });
 });
+
+it('uses logical workbench slots and counts a matched ranged pair as one set piece', () => {
+  const f = optimizerFixture();
+  const release = f.combat.release!;
+  const setId = 'synthetic-set';
+  release.equipmentSets = [
+    {
+      id: setId,
+      gameVersionId: release.version.id,
+      name: '弓箭射玦測試套裝',
+      verified: true,
+      sourceIds: ['synthetic-source'],
+      bonuses: [
+        { pieces: 1, stats: [{ statId: 'attack', value: recorded(10) }] },
+      ],
+    },
+  ];
+  for (const definition of release.equipment) {
+    definition.setId = setId;
+    definition.loadout = {
+      slot: definition.slotId === 'head' ? 'bow' : 'archeryJade',
+      positions: [],
+      tuningStage: 0,
+      sourceIds: ['synthetic-source'],
+    };
+  }
+  f.useLoadoutSlots = true;
+  f.slots = ['bow', 'archeryJade'];
+  f.locked = { bow: 'head-0' };
+  f.requiredSets = { [setId]: 1 };
+
+  const result = optimize(f);
+  expect(result.top).toHaveLength(2);
+  expect(result.top.every((item) => item.equipmentIds.includes('head-0'))).toBe(
+    true,
+  );
+  expect(result.baselineDps).toBe(550);
+  f.requiredSets = { [setId]: 2 };
+  expect(optimize(f).top).toEqual([]);
+});

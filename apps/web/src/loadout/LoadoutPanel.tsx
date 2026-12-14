@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import type { PlayerArchive, ResolvedValue } from '@wwm/game-data';
 import { aggregateStats } from '@wwm/stat-engine';
 import type { LoadoutSnapshot } from './loadout-history';
@@ -25,6 +25,7 @@ export function LoadoutPanel({
   candidate?: LoadoutSnapshot;
 }) {
   const [buildId, setBuildId] = useState('');
+  const [expanded, setExpanded] = useState(true);
   const build = data.builds.find((item) => item.id === buildId);
   const character = data.characters.find(
     (item) => item.id === build?.characterId,
@@ -64,6 +65,9 @@ export function LoadoutPanel({
   return (
     <aside className="panel loadout-panel" aria-label="即時人物面板">
       <h2>即時人物面板</h2>
+      <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? '收合人物詳情' : '展開人物詳情'}
+      </button>
       <label>
         人物面板基準
         <select
@@ -83,7 +87,10 @@ export function LoadoutPanel({
         <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>
       )}
       {current &&
-        Object.values(current.stats).map((stat) => {
+        (expanded
+          ? Object.values(current.stats)
+          : Object.values(current.stats).slice(0, 3)
+        ).map((stat) => {
           const label =
             release?.stats.find((def) => def.id === stat.statId)?.name ??
             stat.statId;

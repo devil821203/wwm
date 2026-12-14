@@ -1,3 +1,6 @@
+import { LoadoutTraining } from './LoadoutTraining';
+import { LoadoutLayout } from './LoadoutLayout';
+import { LoadoutOptimization } from './LoadoutOptimization';
 import { LoadoutSheet, type AffixCell } from './LoadoutSheet';
 import { LoadoutPlanLibrary } from './LoadoutPlanLibrary';
 import { LoadoutAffixEditor } from './LoadoutAffixEditor';
@@ -81,6 +84,8 @@ export default function LoadoutWorkspace() {
   const [selected, setSelected] = useState<LoadoutSlot>('mainWeapon');
   const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState('');
+  const [modeSearch, setModeSearch] = useState(false);
+  const [optimizationPreview, setOptimizationPreview] = useState(false);
   const [quality, setQuality] = useState('gold');
   const [tsv, setTsv] = useState('');
   const [comparison, setComparison] = useState<LoadoutSnapshot>();
@@ -117,6 +122,7 @@ export default function LoadoutWorkspace() {
 
   function generatePreview() {
     if (!release) return;
+    setOptimizationPreview(false);
     const rules = loadoutRulesForRelease(release);
     for (const slot of loadoutSlots) {
       rules[slot] = rules[slot]?.filter((rule) =>
@@ -494,9 +500,40 @@ export default function LoadoutWorkspace() {
         )}
         {release?.purpose === 'SYNTHETIC_TEST' && <p>合成測試規則</p>}
       </fieldset>
+      {data && 'format' in data && (
+        <>
+          <button
+            aria-expanded={modeSearch}
+            onClick={() => setModeSearch((open) => !open)}
+          >
+            DPS 最佳化
+          </button>
+          {modeSearch && (
+            <LoadoutOptimization
+              archive={data}
+              snapshot={current}
+              onPreview={(candidate) => {
+                setOptimizationPreview(true);
+                setPreview({
+                  baseRevision: current.revision,
+                  candidate,
+                  complete: true,
+                  diagnostics: [],
+                });
+              }}
+            />
+          )}
+        </>
+      )}
       {preview && (
         <section aria-label="配裝生成預覽">
-          <h2>{preview.complete ? '十槽配裝預覽' : '配裝預覽未完成'}</h2>
+          <h2>
+            {preview.complete
+              ? optimizationPreview
+                ? 'DPS 候選配裝預覽'
+                : '十槽配裝預覽'
+              : '配裝預覽未完成'}
+          </h2>
           <ul>
             {loadoutSlots.map((slot) => {
               const before = current.slots[slot]?.equipment;
@@ -535,122 +572,155 @@ export default function LoadoutWorkspace() {
           <button onClick={() => setPreview(undefined)}>取消預覽</button>
         </section>
       )}
-      {mode === 'game' ? (
-        <div className="loadout-game">
-          <nav aria-label="裝備部位">
-            {loadoutSlots.map((slot) => (
-              <button
-                key={slot}
-                aria-pressed={slot === selected}
-                onClick={() => setSelected(slot)}
-              >
-                {labels[slot]} ·{' '}
-                {current.slots[slot]?.equipment.name ??
-                  (current.slots[slot] ? '已配置' : '空槽')}
-              </button>
-            ))}
-          </nav>
-          <section aria-label={labels[selected]}>
-            <h2>{labels[selected]}</h2>
-            {renderSlot(selected)}
-            {renderAffixes(selected)}
-          </section>
-        </div>
-      ) : (
-        <LoadoutSheet
-          labels={labels}
-          renderEquipment={renderSlot}
-          renderAffix={renderAffixes}
-          onCopy={copySelection}
-          onMax={previewSelectionMax}
-        />
-      )}
-      {mode === 'sheet' && (
-        <section aria-label="批次編輯">
-          <label>
-            貼上詞條 TSV
-            <textarea
-              value={tsv}
-              onChange={(event) => {
-                setTsv(event.target.value);
-                setBatch(undefined);
-              }}
+      <LoadoutLayout
+        gameMode={mode === 'game'}
+        panel={
+          data && (
+            <LoadoutPanel
+              data={data}
+              snapshot={current}
+              candidate={preview?.complete ? preview.candidate : comparison}
             />
-          </label>
-          <p>
-            每列依序貼上部位 ID、位置 1–6、詞條 ID、原始數值或 MAX。欄位以 Tab
-            分隔。
-          </p>
-          <details>
-            <summary>部位 ID</summary>
-            <ul>
-              {loadoutSlots.map((slot) => (
-                <li key={slot}>
-                  {labels[slot]}：{slot}
-                </li>
-              ))}
-            </ul>
-          </details>
-          <button disabled={!release || !tsv.trim()} onClick={editBatch}>
-            預覽批次編輯
-          </button>
-          {batch && (
-            <section aria-label="批次編輯預覽">
-              {batch.issues.length > 0 ? (
-                <ul>
-                  {batch.issues.map((issue, index) => (
-                    <li key={index}>
-                      第 {issue.row} 列：{issue.message}
-                    </li>
+          )
+        }
+        main={
+          <>
+            {mode === 'game' ? (
+              <div className="loadout-game">
+                <nav aria-label="裝備部位">
+                  {loadoutSlots.map((slot) => (
+                    <button
+                      key={slot}
+                      aria-pressed={slot === selected}
+                      onClick={() => setSelected(slot)}
+                    >
+                      {labels[slot]} ·{' '}
+                      {current.slots[slot]?.equipment.name ??
+                        (current.slots[slot] ? '已配置' : '空槽')}
+                    </button>
                   ))}
-                </ul>
-              ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>部位</th>
-                      <th>位置</th>
-                      <th>詞條</th>
-                      <th>套用前</th>
-                      <th>套用後</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {parseAffixTsv(tsv).edits.map((change) => {
-                      const before =
-                        current.slots[change.slot]?.equipment.affixes[
-                          change.position - 1
-                        ];
-                      const after =
-                        batch.candidate.slots[change.slot]?.equipment.affixes[
-                          change.position - 1
-                        ];
-                      return (
-                        <tr key={change.slot + ':' + change.position}>
-                          <td>{labels[change.slot]}</td>
-                          <td>{change.position}</td>
-                          <td>{change.affixId}</td>
-                          <td>{before?.effective.value ?? '未知'}</td>
-                          <td>{after?.effective.value ?? '未知'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
-              <button
-                disabled={!batch.complete}
-                onClick={() => {
-                  const result = applyLoadout(history, batch);
-                  if (result.ok) update(result.history);
-                }}
-              >
-                套用批次編輯
-              </button>
-              <button onClick={() => setBatch(undefined)}>取消批次編輯</button>
-            </section>
-          )}
-        </section>
+                </nav>
+                <section aria-label={labels[selected]}>
+                  <h2>{labels[selected]}</h2>
+                  {renderSlot(selected)}
+                  {renderAffixes(selected)}
+                </section>
+              </div>
+            ) : (
+              <LoadoutSheet
+                labels={labels}
+                renderEquipment={renderSlot}
+                renderAffix={renderAffixes}
+                onCopy={copySelection}
+                onMax={previewSelectionMax}
+              />
+            )}
+            {mode === 'sheet' && (
+              <section aria-label="批次編輯">
+                <label>
+                  貼上詞條 TSV
+                  <textarea
+                    value={tsv}
+                    onChange={(event) => {
+                      setTsv(event.target.value);
+                      setBatch(undefined);
+                    }}
+                  />
+                </label>
+                <p>
+                  每列依序貼上部位 ID、位置 1–6、詞條 ID、原始數值或 MAX。欄位以
+                  Tab 分隔。
+                </p>
+                <details>
+                  <summary>部位 ID</summary>
+                  <ul>
+                    {loadoutSlots.map((slot) => (
+                      <li key={slot}>
+                        {labels[slot]}：{slot}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+                <button disabled={!release || !tsv.trim()} onClick={editBatch}>
+                  預覽批次編輯
+                </button>
+                {batch && (
+                  <section aria-label="批次編輯預覽">
+                    {batch.issues.length > 0 ? (
+                      <ul>
+                        {batch.issues.map((issue, index) => (
+                          <li key={index}>
+                            第 {issue.row} 列：{issue.message}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>部位</th>
+                            <th>位置</th>
+                            <th>詞條</th>
+                            <th>套用前</th>
+                            <th>套用後</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {parseAffixTsv(tsv).edits.map((change) => {
+                            const before =
+                              current.slots[change.slot]?.equipment.affixes[
+                                change.position - 1
+                              ];
+                            const after =
+                              batch.candidate.slots[change.slot]?.equipment
+                                .affixes[change.position - 1];
+                            return (
+                              <tr key={change.slot + ':' + change.position}>
+                                <td>{labels[change.slot]}</td>
+                                <td>{change.position}</td>
+                                <td>{change.affixId}</td>
+                                <td>{before?.effective.value ?? '未知'}</td>
+                                <td>{after?.effective.value ?? '未知'}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
+                    <button
+                      disabled={!batch.complete}
+                      onClick={() => {
+                        const result = applyLoadout(history, batch);
+                        if (result.ok) update(result.history);
+                      }}
+                    >
+                      套用批次編輯
+                    </button>
+                    <button onClick={() => setBatch(undefined)}>
+                      取消批次編輯
+                    </button>
+                  </section>
+                )}
+              </section>
+            )}
+          </>
+        }
+      />
+      {data && (
+        <LoadoutTraining
+          archive={data}
+          labels={labels}
+          theory={current.training}
+          revision={current.revision}
+          onSave={(training) => {
+            const result = applyLoadout(history, {
+              baseRevision: current.revision,
+              candidate: { ...current, training },
+              complete: true,
+            });
+            if (result.ok) update(result.history);
+          }}
+        />
       )}
       <LoadoutPlanLibrary
         draft={current}
@@ -684,13 +754,6 @@ export default function LoadoutWorkspace() {
           </ul>
           <button onClick={() => setComparison(undefined)}>關閉比較</button>
         </section>
-      )}
-      {data && (
-        <LoadoutPanel
-          data={data}
-          snapshot={current}
-          candidate={preview?.complete ? preview.candidate : comparison}
-        />
       )}
     </section>
   );

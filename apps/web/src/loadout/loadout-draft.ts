@@ -1,3 +1,4 @@
+import { decodeTrainingTheory } from './loadout-training';
 import { EquipmentInstanceSchema } from '@wwm/game-data';
 import { loadoutSlots, type LoadoutSnapshot } from './loadout-history';
 
@@ -63,6 +64,9 @@ export function decodeLoadoutSnapshot(value: unknown): LoadoutSnapshot {
     revision: value.revision,
     characterProfileId: value.characterProfileId,
     dataVersion: value.dataVersion,
+    ...(value.training === undefined
+      ? {}
+      : { training: decodeTrainingTheory(value.training) }),
     slots,
   };
 }

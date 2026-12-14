@@ -1030,3 +1030,58 @@ input[type='range'] {
   display: grid;
   grid-template-columns: 1fr;
 }
+
+.loadout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--stat-width));
+  gap: 1rem;
+  align-items: start;
+}
+
+.loadout-layout .loadout-game {
+  grid-template-columns: minmax(0, var(--slot-width)) minmax(0, 1fr);
+}
+
+.loadout-layout[data-slots-hidden='true'] .loadout-game {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.loadout-layout[data-slots-hidden='true'] .loadout-game nav {
+  display: none;
+}
+
+.loadout-panel-shell {
+  position: sticky;
+  top: 0.5rem;
+  max-height: calc(100vh - 1rem);
+  overflow: auto;
+  z-index: 3;
+}
+
+.loadout-layout-controls {
+  margin-block: 0.5rem;
+}
+
+@media (max-width: 62rem) {
+  .loadout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loadout-layout .loadout-game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loadout-panel-shell {
+    grid-row: 1;
+    top: 0;
+    max-height: 32vh;
+  }
+
+  .loadout-game nav {
+    flex-direction: row;
+  }
+
+  .loadout-layout-controls input[type='range'] {
+    max-width: 8rem;
+  }
+}

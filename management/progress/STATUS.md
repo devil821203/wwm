@@ -352,3 +352,6 @@ UI-04 鍵盤及選取 IN_PROGRESS：試算表有六位置欄，支援方向鍵�
 
 
 UI-09 S01–S02 IN_PROGRESS：資料維護入口可查已匯入版本、位置詞池、上限與來源，另列 100 階待審核上限。S03 正式來源審核需補遊戲證據，尚未發布；本機備份仍走既有驗證。上一提交 befc5d6，本批可由 Add read-only version and staging data workspace 查找。
+
+
+UI-03 響應欄寬、收合及固定面板已實作；UI-05 已提供理論養成與實際配置分離，五音及 75 層資料效應 BLOCKED；UI-07 可由工作台執行現有最佳化 Worker 和預覽套用；UI-08 裝備庫支援搜尋與階級／品質／建立來源篩選。上一提交 58b8b26；本批由 Complete workbench layout training and DPS search integration 查找。接續生成模式、全量回歸及驗收盤點。

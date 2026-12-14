@@ -1,3 +1,4 @@
+import type { TrainingTheory } from './loadout-training';
 import { equipmentLoadoutSlots, type EquipmentInstance } from '@wwm/game-data';
 
 export const loadoutSlots = equipmentLoadoutSlots;
@@ -16,6 +17,7 @@ export type LoadoutSnapshot = {
   revision: number;
   characterProfileId: string;
   dataVersion: string | null;
+  training?: TrainingTheory;
   slots: Partial<Record<LoadoutSlot, LoadoutEntry>>;
 };
 

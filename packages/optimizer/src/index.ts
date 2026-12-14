@@ -7,6 +7,7 @@ import {
   RotationPlanSchema,
   resolveEquipment,
   type EquipmentInstance,
+  type GameDataRelease,
 } from '@wwm/game-data';
 import { aggregateStats, calculateDamage } from '@wwm/stat-engine';
 import {
@@ -16,6 +17,7 @@ import {
 } from '@wwm/combat-engine';
 export const OptimizerOptionsSchema = z.strictObject({
   slots: z.array(z.string().min(1)).min(1).max(16),
+  useLoadoutSlots: z.boolean().optional(),
   locked: z.record(z.string(), z.string()),
   excludedIds: z.array(z.string()),
   minimumStats: z.record(z.string(), z.number().finite()),
@@ -62,6 +64,18 @@ export type OptimizationResult = {
   issues: string[];
   purpose: string | null;
 };
+export function optimizationSlot(
+  item: EquipmentInstance,
+  release?: GameDataRelease,
+  useLoadoutSlots = false,
+) {
+  return useLoadoutSlots
+    ? release?.equipment.find(
+        (definition) => definition.id === item.definitionId,
+      )?.loadout?.slot
+    : item.slotId;
+}
+
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const keyOf = (ids: string[]) => JSON.stringify(ids);
 export function optimize(
@@ -159,6 +173,7 @@ export function optimize(
     if (result.rejected.length < 100) result.rejected.push({ id, reason });
   };
   const setByItem = new Map<string, string>();
+  const ranged = new Map<string, string>();
   const slots = [...o.slots].sort(compareText),
     pools = new Map<string, EquipmentInstance[]>();
   slots.forEach((s) => pools.set(s, []));
@@ -167,16 +182,17 @@ export function optimize(
     compareText(a.id, b.id),
   )) {
     if (stop()) break;
+    const slot = optimizationSlot(item, release, o.useLoadoutSlots);
     if (
       o.excludedIds.includes(item.id) ||
       item.gameVersionId !== release.version.id ||
-      !item.slotId ||
-      !pools.has(item.slotId)
+      !slot ||
+      !pools.has(slot)
     ) {
       reject(item.id, '不在本次版本/部位/允許清單');
       continue;
     }
-    if (o.locked[item.slotId] && o.locked[item.slotId] !== item.id) {
+    if (o.locked[slot] && o.locked[slot] !== item.id) {
       reject(item.id, '此部位已鎖定其他裝備');
       continue;
     }
@@ -224,7 +240,9 @@ export function optimize(
       continue;
     }
     if (def.setId) setByItem.set(item.id, def.setId);
-    pools.get(item.slotId)!.push(resolved.equipment);
+    if (o.useLoadoutSlots && (slot === 'bow' || slot === 'archeryJade'))
+      ranged.set(item.id, slot);
+    pools.get(slot)!.push(resolved.equipment);
   }
   const finish = () => {
     result.coverage =
@@ -290,9 +308,18 @@ export function optimize(
     }
     if (o.maximumCost !== null && (cost === null || cost > o.maximumCost))
       return;
+    const bow = ids.find((id) => ranged.get(id) === 'bow');
+    const jade = ids.find((id) => ranged.get(id) === 'archeryJade');
+    const bowSet = bow ? setByItem.get(bow) : undefined;
+    if ((bow || jade) && (!bowSet || !jade || setByItem.get(jade) !== bowSet)) {
+      reject(key, '弓箭與射玦必須配成同套');
+      return;
+    }
     for (const [setId, minimum] of Object.entries(o.requiredSets)) {
-      if (ids.filter((id) => setByItem.get(id) === setId).length < minimum)
-        return;
+      const individual = ids.filter(
+        (id) => !ranged.has(id) && setByItem.get(id) === setId,
+      ).length;
+      if (individual + (bowSet === setId ? 1 : 0) < minimum) return;
     }
     const request = makeCombat(ids);
     if (Object.keys(o.minimumStats).length) {
