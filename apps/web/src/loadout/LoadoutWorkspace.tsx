@@ -1,3 +1,4 @@
+import { compatibleKinds, loadoutFromExistingBuild } from './loadout-existing';
 import { previewSetChanges } from './loadout-sets';
 import type { GenerationStrategy } from './loadout-generation-strategy';
 import { LoadoutTraining } from './LoadoutTraining';
@@ -44,19 +45,6 @@ const labels: Record<LoadoutSlot, string> = {
   bow: '弓箭',
   archeryJade: '射玦',
 };
-const supportedKinds: Record<LoadoutSlot, string[]> = {
-  mainWeapon: ['sword', 'spear', 'weapon', 'mainweapon'],
-  offWeapon: ['sword', 'spear', 'weapon', 'offweapon'],
-  head: ['head'],
-  chest: ['chest'],
-  wrist: ['wrist'],
-  legs: ['legs'],
-  ring: ['ring'],
-  pendant: ['pendant'],
-  bow: ['bow'],
-  archeryJade: ['archery-jade', 'archeryjade'],
-};
-
 function startDraft() {
   const empty: LoadoutSnapshot = {
     schemaVersion: 1,
@@ -94,6 +82,7 @@ export default function LoadoutWorkspace() {
   const [ratio, setRatio] = useState('0.9');
   const [seed, setSeed] = useState('0');
   const [tsv, setTsv] = useState('');
+  const [existingBuild, setExistingBuild] = useState('');
   const [comparison, setComparison] = useState<LoadoutSnapshot>();
   const [batch, setBatch] = useState<ReturnType<typeof previewAffixEdits>>();
   const [editError, setEditError] = useState('');
@@ -196,7 +185,7 @@ export default function LoadoutWorkspace() {
     return (data?.equipment ?? []).filter(
       (item) =>
         item.slotId &&
-        supportedKinds[slot].includes(item.slotId) &&
+        compatibleKinds[slot].includes(item.slotId) &&
         !loadoutSlots.some(
           (other) =>
             other !== slot && current.slots[other]?.equipment.id === item.id,
@@ -807,6 +796,50 @@ export default function LoadoutWorkspace() {
           }}
         />
       )}
+      {data?.builds.length ? (
+        <fieldset className="loadout-generation">
+          <legend>既有角色配置</legend>
+          <label>
+            工作台匯入來源
+            <select
+              value={existingBuild}
+              onChange={(event) => setExistingBuild(event.target.value)}
+            >
+              <option value="">選擇既有配置</option>
+              {data.builds.map((build) => (
+                <option key={build.id} value={build.id}>
+                  {build.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            disabled={!existingBuild}
+            onClick={() => {
+              const build = data.builds.find(
+                (item) => item.id === existingBuild,
+              );
+              if (!build) return;
+              const result = loadoutFromExistingBuild(current, data, build);
+              if (result.unmapped.length) {
+                setPreview(undefined);
+                setEditError('部位未知或重複：' + result.unmapped.join('、'));
+                return;
+              }
+              setEditError('');
+              setPreviewTitle('既有配置預覽');
+              setPreview({
+                candidate: result.candidate,
+                complete: true,
+                baseRevision: current.revision,
+                diagnostics: [],
+              });
+            }}
+          >
+            預覽既有配置
+          </button>
+        </fieldset>
+      ) : null}
       <LoadoutPlanLibrary
         draft={current}
         onCompare={setComparison}

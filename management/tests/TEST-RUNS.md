@@ -610,3 +610,6 @@ UI-03／05／07／08：pnpm --filter @wwm/optimizer test 10 通過；pnpm --filt
 
 
 生成策略、套裝及 UI-10：pnpm --filter @wwm/web exec vitest run src/loadout 13 通過，pnpm --filter @wwm/stat-engine test 49 通過；pnpm lint、pnpm typecheck、pnpm test、pnpm build 皆通過；更新工作台後另跑 Web build 與 pnpm test:e2e，全量 66 通過（桌面／手機各 33）。初次預估 fixture 指向未註冊的公式 ID，改用資料包現有合成公式後重測通過；既有 Playwright 歷史截圖保留原檔。
+
+
+既有配置橋接與裝備庫備份：TypeScript 與 Web build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 12 通過。由舊版配置預覽載入頭盔與武器後執行最佳化；裝備批次一進一出比對 4 個 ID 與原版本來源。修正確認文字的換行跳脫後重跑通過。

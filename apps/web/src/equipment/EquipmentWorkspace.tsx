@@ -1,3 +1,4 @@
+import { EquipmentBackupControls } from './EquipmentBackupControls';
 import EquipmentWorkshop from './EquipmentWorkshop';
 import EquipmentCards from './EquipmentCards';
 import EquipmentRulesPanel from './EquipmentRulesPanel';
@@ -102,6 +103,9 @@ export default function EquipmentWorkspace({
     }
   }
   const builds = data?.builds ?? [];
+  const references = expected
+    ? builds.filter((build) => build.equipmentIds.includes(expected.id))
+    : [];
 
   return (
     <section className="character-workspace" aria-labelledby="equipment-title">
@@ -166,6 +170,7 @@ export default function EquipmentWorkspace({
         </p>
       )}
       {!result && <p>讀取裝備中…</p>}
+      {data && <EquipmentBackupControls />}
       {data && (
         <EquipmentWorkshop
           releases={data.dataReleases}
@@ -227,7 +232,14 @@ export default function EquipmentWorkspace({
                     onClick={() => {
                       if (
                         window.confirm(
-                          '刪除此裝備、相關原圖與編輯歷史，並從所有配置解除引用？',
+                          '刪除此裝備、相關原圖與編輯歷史？' +
+                            (references.length
+                              ? ' 目前引用此裝備的配置：' +
+                                references
+                                  .map((build) => build.name)
+                                  .join('、') +
+                                '。確認後將解除這些引用。'
+                              : ' 目前沒有配置引用。'),
                         )
                       )
                         action(async () => {

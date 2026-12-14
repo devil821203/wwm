@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { optimizerArchive } from '../../packages/optimizer/src/test/fixtures.js';
 import { loadoutFixture } from '../../apps/web/src/loadout/loadout-fixture';
 import { expect, test } from '@playwright/test';
@@ -275,9 +276,17 @@ test('工作台 DPS 真實循環排序及候選套用保留既有鎖定', async 
     page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
   ).toBeVisible();
   await page.getByRole('button', { name: '配裝工作台', exact: true }).click();
-  await page.getByLabel('主武器裝備', { exact: true }).selectOption('weapon-0');
-  await page.getByRole('button', { name: '頭盔 · 空槽' }).click();
-  await page.getByLabel('頭盔裝備', { exact: true }).selectOption('head-0');
+  await page.getByLabel('工作台匯入來源').selectOption('synthetic-build');
+  await page.getByRole('button', { name: '預覽既有配置' }).click();
+  await expect(page.getByLabel('配裝生成預覽')).toContainText('既有配置預覽');
+  await page.getByRole('button', { name: '套用配裝' }).click();
+  await expect(page.getByLabel('主武器裝備', { exact: true })).toHaveValue(
+    'weapon-0',
+  );
+  await page.getByRole('button', { name: '頭盔 · 合成 head 0' }).click();
+  await expect(page.getByLabel('頭盔裝備', { exact: true })).toHaveValue(
+    'head-0',
+  );
   await page.getByLabel('鎖定部位').check();
 
   await page.getByRole('button', { name: 'DPS 最佳化', exact: true }).click();
@@ -300,4 +309,32 @@ test('工作台 DPS 真實循環排序及候選套用保留既有鎖定', async 
   await expect(page.getByLabel('主武器裝備', { exact: true })).toHaveValue(
     'weapon-1',
   );
+});
+
+test('裝備庫批次匯入與下載保留裝備 ID 及版本來源', async ({ page }) => {
+  const archive = optimizerArchive();
+  await page.goto('/');
+  await page.getByRole('button', { name: '裝備庫', exact: true }).click();
+  await page.getByText('裝備庫批次備份', { exact: true }).click();
+  await page.getByLabel('選擇裝備庫備份').setInputFiles({
+    name: 'library-import.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(archive)),
+  });
+  await expect(page.getByLabel('裝備庫備份預覽')).toContainText('裝備 4 件');
+  await page.getByRole('button', { name: '匯入裝備庫備份' }).click();
+  await expect(page.getByText('裝備庫備份已匯入。')).toBeVisible();
+  await page.getByLabel('搜尋裝備', { exact: true }).fill('weapon 1');
+  await expect(page.getByText('顯示 1 件')).toBeVisible();
+
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', { name: '下載裝備庫備份' }).click();
+  const file = await event;
+  const data = JSON.parse(await readFile((await file.path())!, 'utf8'));
+  expect(data.characters).toEqual([]);
+  expect(data.builds).toEqual([]);
+  expect(data.equipment.map((item: { id: string }) => item.id).sort()).toEqual(
+    archive.equipment.map((item) => item.id).sort(),
+  );
+  expect(data.dataReleases).toEqual(archive.dataReleases);
 });
