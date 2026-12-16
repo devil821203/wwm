@@ -204,8 +204,12 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
   await expect(firstCell).toHaveAttribute('data-selected', 'true');
   const amount = firstCell.getByLabel('原始數值', { exact: true });
   await amount.focus();
+  await amount.fill('66');
   expect(
     await amount.evaluate((input) => {
+      input.dispatchEvent(
+        new CompositionEvent('compositionstart', { bubbles: true }),
+      );
       const event = new KeyboardEvent('keydown', {
         key: 'Enter',
         bubbles: true,
@@ -213,9 +217,18 @@ test('空白配裝一鍵預覽十槽滿值，取消、套用與復原', async ({
         isComposing: true,
       });
       input.dispatchEvent(event);
+      input.closest('form')?.requestSubmit();
       return event.defaultPrevented;
     }),
-  ).toBe(true);
+  ).toBe(false);
+  await expect(
+    firstCell.getByText('生效值 100', { exact: true }),
+  ).toBeVisible();
+  await amount.dispatchEvent('compositionend');
+  await amount.press('Enter');
+  await expect(firstCell.getByText('生效值 66', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '復原', exact: true }).click();
+  await amount.focus();
   await amount.press('Tab');
   await expect(
     firstCell.getByRole('button', { name: '更新', exact: true }),

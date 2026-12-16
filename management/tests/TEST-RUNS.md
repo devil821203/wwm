@@ -702,3 +702,7 @@ Windows、Node 22.14.0、pnpm 10.6.5、Playwright Chromium 桌面及手機。基
 ## 2026-12-16 UI-08 既有配置與方案回歸
 
 Windows、Node 22.14.0、pnpm 10.6.5、Chromium 桌面與手機。`pnpm.cmd --filter @wwm/web exec vitest run src/loadout` 21 通過、0 失敗、0 跳過。`pnpm.cmd lint`、`pnpm.cmd build` 及受影響檔案的 Prettier 檢查通過。首次建置修正部位型別與預覽缺版本時的型別，兩次 E2E 各 14 通過、2 失敗，原因是方案下拉欄的測試定位與比較區重名或未匹配。改用確切的 combobox 名稱並保留原資料斷言後，`pnpm.cmd test:e2e tests/e2e/loadout.spec.ts tests/e2e/review-100.spec.ts --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 16 通過、0 失敗、0 跳過。日誌見 `.tools/ui08-unit.log`、`.tools/ui08-build-final.log`、`.tools/ui08-e2e-pass.log`。正式角色跨版本人工抽驗仍待核實資料。
+
+## 2026-12-16 UI-04 中文組字及全量回歸
+
+Windows、Node 22.14.0、pnpm 10.6.5、Chromium 桌面與手機。`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build` 通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 共 409 項通過（177／67／42／10／113），0 失敗、0 跳過。`pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 共 82 項通過（桌面及手機各 41），0 失敗、0 跳過。U03 模擬組字開始後確認 Enter 未被取消、表單提交不改生效數值；組字結束後驗證 Enter 提交、復原及 Tab 焦點。這些事件由瀏覽器測試產生。日誌在 `.tools/ui04-{lint,typecheck,build,unit,e2e}.log`，實機輸入法保留人工驗收。

@@ -1,5 +1,5 @@
 import { review100 } from './review-100';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GameDataRelease } from '@wwm/game-data';
 import type { AffixEdit } from './loadout-affixes';
 import type { LoadoutEntry, LoadoutSlot } from './loadout-history';
@@ -34,6 +34,7 @@ export function LoadoutAffixEditor({
   onEdit: (edit: AffixEdit) => void;
   onLock: (position: number, locked: boolean) => void;
 }) {
+  const composingForm = useRef<HTMLFormElement | null>(null);
   const item = entry.equipment;
   const def =
     release?.version.id === item.gameVersionId
@@ -68,12 +69,19 @@ export function LoadoutAffixEditor({
             <form
               key={revision}
               aria-label={label}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && event.nativeEvent.isComposing)
-                  event.preventDefault();
+              onCompositionStart={(event) => {
+                composingForm.current = event.currentTarget;
+              }}
+              onCompositionEnd={() => {
+                composingForm.current = null;
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  composingForm.current = null;
               }}
               onSubmit={(event) => {
                 event.preventDefault();
+                if (composingForm.current === event.currentTarget) return;
                 const data = new FormData(event.currentTarget);
                 const raw = String(data.get('amount') ?? '').trim();
                 const max =
