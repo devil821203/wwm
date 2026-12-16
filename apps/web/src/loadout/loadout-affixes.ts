@@ -1,4 +1,5 @@
-﻿import {
+﻿import { review100 } from './review-100';
+import {
   resolveEquipment,
   type EquipmentInstance,
   type GameDataRelease,
@@ -25,6 +26,7 @@ export function previewAffixEdits(
   edits: readonly AffixEdit[],
   release: GameDataRelease,
   evaluatedAt: string,
+  allowEstimated = true,
 ): LoadoutPreview & { issues: AffixEditIssue[] } {
   const candidate = structuredClone(snapshot);
   const issues: AffixEditIssue[] = [];
@@ -51,7 +53,7 @@ export function previewAffixEdits(
     if (
       item.gameVersionId !== release.version.id ||
       def?.loadout?.slot !== edit.slot ||
-      !def.legality?.verified ||
+      (!def.legality?.verified && release !== review100) ||
       !def.loadout.positions[position]?.includes(edit.affixId)
     )
       return fail('缺少同版本位置詞池，或詞條不適用於該位置');
@@ -106,7 +108,23 @@ export function previewAffixEdits(
     }
     const resolved = resolveEquipment(entry.equipment, release, {
       estimatedAt: evaluatedAt,
+      onlyExplicit: !allowEstimated || entry.equipment.onlyExplicit,
     }).equipment;
+    if (
+      resolved.affixes.some(
+        (a, i) =>
+          a.effective.value === null &&
+          snapshot.slots[slot]?.equipment.affixes[i].effective.value !== null,
+      )
+    ) {
+      rows.forEach((row) =>
+        issues.push({
+          row,
+          message: '目前規則無法保留既有值，請檢查預估值設定',
+        }),
+      );
+      continue;
+    }
     if (resolved.validation.status === 'INVALID') {
       rows.forEach((row) =>
         issues.push({ row, message: resolved.validation.reasons.join('；') }),

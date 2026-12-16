@@ -1,3 +1,4 @@
+import { ReviewPanel } from './ReviewPanel';
 import { useState } from 'react';
 import type {
   PlayerArchive,
@@ -132,6 +133,7 @@ export function LoadoutPanel({
           ))}
         </select>
       </label>
+      {expanded && <ReviewPanel snapshot={snapshot} candidate={candidate} />}
       {!build && <p>選擇具版本規則的裸裝面板後，可計算草稿裝備的屬性變化。</p>}
       {build && !current && (
         <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>

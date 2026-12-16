@@ -430,7 +430,7 @@ const EquipmentLoadoutPolicySchema = z.strictObject({
   equipmentLevel: Level.optional(),
   positions: z.array(z.array(IdSchema).min(1)),
   sourceIds: z.array(IdSchema).min(1),
-  tuningStage: z.number().int().nonnegative().safe(),
+  tuningStage: z.number().int().nonnegative().safe().nullable(),
 });
 
 export const EquipmentDefinitionSchema = z.strictObject({

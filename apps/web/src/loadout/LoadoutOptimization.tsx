@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿import { review100 } from './review-100';
+import { useState } from 'react';
 import { optimizationSlot } from '@wwm/optimizer';
 import type { PlayerArchive } from '@wwm/game-data';
 import { OptimizationPanel } from '../optimization/OptimizationWorkspace';
@@ -24,12 +25,13 @@ export function LoadoutOptimization({
   const equipment = new Map(archive.equipment.map((item) => [item.id, item]));
   const fixedLocks: Record<string, string> = {};
   const ids: string[] = [];
-  let incompatible = false;
+  let incompatible = snapshot.dataVersion === review100.version.id;
   for (const slot of loadoutSlots) {
     const entry = snapshot.slots[slot];
     if (!entry) continue;
     const item = entry.equipment;
     if (
+      item.gameVersionId === review100.version.id ||
       optimizationSlot(item, release, true) !== slot ||
       item.gameVersionId !== release?.version.id
     ) {
@@ -114,6 +116,13 @@ export function LoadoutOptimization({
                         lockedPositions: [],
                       };
               }
+              if (
+                Object.entries(fixedLocks).some(
+                  ([key, id]) =>
+                    slots[key as keyof typeof slots]?.equipment.id !== id,
+                )
+              )
+                return;
               onPreview({
                 ...snapshot,
                 slots,

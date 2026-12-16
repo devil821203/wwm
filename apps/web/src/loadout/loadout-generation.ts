@@ -1,3 +1,4 @@
+import { review100 } from './review-100';
 import {
   generatedAffix,
   type GenerationStrategy,
@@ -20,7 +21,7 @@ export type LoadoutDefinition = {
   equipmentLevel?: number;
   sourceIds: readonly string[];
   positions: readonly (readonly string[])[];
-  tuningStage: number;
+  tuningStage: number | null;
 };
 
 type Context = {
@@ -64,6 +65,12 @@ function resolveSlot(
   const strategy = context.strategy ?? { mode: 'max' };
   const def = release.equipment.find((item) => item.id === rule.definitionId);
   const previous = snapshot.slots[slot];
+  if (
+    previous &&
+    (previous.lockedPositions.length || previous.setLocked) &&
+    previous.equipment.gameVersionId !== release.version.id
+  )
+    return;
   const equipmentLevel =
     rule.equipmentLevel ??
     def?.loadout?.equipmentLevel ??
@@ -72,7 +79,10 @@ function resolveSlot(
   if (
     !def ||
     !rule.sourceIds.length ||
-    !def.legality?.verified ||
+    !def.legality ||
+    (!def.legality.verified && release !== review100) ||
+    def.loadout?.slot !== slot ||
+    (!ranged && !def.setId) ||
     !release.version.availableLevels.includes(context.level) ||
     equipmentLevel !== (context.targetEquipmentLevel ?? context.level) ||
     def.requiredLevel === null ||
@@ -120,7 +130,7 @@ function resolveSlot(
         generation: {
           algorithmVersion: 'loadout-generation-v1',
           mode:
-            strategy.mode === 'max'
+            strategy.mode === 'max' && release !== review100
               ? 'PERFECT_LEGAL'
               : strategy.mode === 'random'
                 ? 'RANDOM_LEGAL'
@@ -132,7 +142,10 @@ function resolveSlot(
             definitionId: def.id,
             sourceIds: rule.sourceIds,
           }),
-          note: '依版本詞池與數值規則產生的配裝候選',
+          note:
+            release === review100
+              ? '待審核，未驗證的模擬草稿'
+              : '依版本詞池與數值規則產生的配裝候選',
         },
         validation: { status: 'UNVERIFIED', reasons: [] },
       },
@@ -142,8 +155,11 @@ function resolveSlot(
     if (
       item.validation.status === 'INVALID' ||
       item.affixes.some((line) => line.effective.status === 'UNKNOWN') ||
-      (!ranged && !item.effectiveBaseStats?.length) ||
-      item.effectiveBaseStats?.some((stat) => stat.value.status === 'UNKNOWN')
+      (release !== review100 &&
+        ((!ranged && !item.effectiveBaseStats?.length) ||
+          item.effectiveBaseStats?.some(
+            (stat) => stat.value.status === 'UNKNOWN',
+          )))
     )
       return;
     for (const position of previous?.lockedPositions ?? []) {
@@ -161,16 +177,60 @@ function resolveSlot(
     }
     return item;
   };
+  // Check empty pools once, before searching combinations. In particular,
+  // a missing final cap must not trigger thousands of identical failed lookups.
+  const pools = rule.positions.map((ids, position) => {
+    const old = previous?.equipment.affixes[position];
+    const locked = previous?.lockedPositions.includes(position + 1);
+    return ids
+      .flatMap((id) => {
+        if (!def.allowedAffixIds.includes(id)) return [];
+        if (locked) return old?.affixId === id ? [old] : [];
+        const statId = release.affixes.find((a) => a.id === id)?.statId;
+        const stat = release.stats.find((s) => s.id === statId);
+        const caps = release.affixCaps.filter(
+          (c) =>
+            c.gameVersionId === version &&
+            c.affixId === id &&
+            c.tierId === def.tierId &&
+            c.quality === def.quality &&
+            c.tuningStage === rule.tuningStage,
+        );
+        if (caps.length !== 1 || caps[0].unit !== stat?.unit) return [];
+        const line = generatedAffix(
+          caps[0],
+          strategy,
+          allowEstimatedValues,
+          unknown,
+          evaluatedAt,
+          slot + ':' + position + ':' + id,
+        );
+        return line ? [line] : [];
+      })
+      .sort((a, b) => {
+        const estimated = (id: string) =>
+          Number(
+            release.affixCaps.some(
+              (c) =>
+                c.tierId === def.tierId &&
+                c.quality === def.quality &&
+                c.tuningStage === rule.tuningStage &&
+                c.affixId === id &&
+                (strategy.mode === 'inherit' ? c.chengYinValue : c.maximum)
+                  .status !== 'RECORDED',
+            ),
+          );
+        return estimated(a.affixId) - estimated(b.affixId);
+      });
+  });
+  if (pools.some((pool) => !pool.length)) return;
   function search(position: number): EquipmentInstance | undefined {
     if (++attempts > 5000) return;
     if (position === rule.positions.length) return complete();
-    const locked = previous?.lockedPositions.includes(position + 1);
-    const old = previous?.equipment.affixes[position];
-    for (const id of rule.positions[position]) {
+    for (const affix of pools[position]) {
+      const id = affix.affixId;
       if (
         attempts > 5000 ||
-        !def?.allowedAffixIds.includes(id) ||
-        (locked && old?.affixId !== id) ||
         (position >= 1 &&
           position <= 4 &&
           selected.slice(1).some((line) => line.affixId === id)) ||
@@ -181,33 +241,6 @@ function resolveSlot(
         )
       )
         continue;
-      const stat = release.stats.find(
-        (entry) =>
-          entry.id === release.affixes.find((affix) => affix.id === id)?.statId,
-      );
-      const caps = release.affixCaps.filter(
-        (cap) =>
-          cap.gameVersionId === version &&
-          cap.affixId === id &&
-          cap.tierId === def.tierId &&
-          cap.quality === def.quality &&
-          cap.tuningStage === rule.tuningStage,
-      );
-      const cap =
-        caps.length === 1 && caps[0].unit === stat?.unit ? caps[0] : undefined;
-      const affix =
-        locked && old
-          ? old
-          : cap &&
-            generatedAffix(
-              cap,
-              strategy,
-              allowEstimatedValues,
-              unknown,
-              evaluatedAt,
-              slot + ':' + position + ':' + id,
-            );
-      if (!affix) continue;
       selected.push(affix);
       const result = search(position + 1);
       selected.pop();
@@ -227,6 +260,54 @@ export function previewGeneratedLoadout(
     const entry = snapshot.slots[slot];
     if (entry?.locked) {
       const item = entry.equipment;
+      const rule = context.rules[slot]?.find(
+        (r) => r.definitionId === item.definitionId,
+      );
+      const def = context.release.equipment.find(
+        (d) => d.id === item.definitionId,
+      );
+      if (
+        !rule ||
+        !def ||
+        def.loadout?.slot !== slot ||
+        !context.release.version.availableLevels.includes(context.level) ||
+        def.requiredLevel === null ||
+        def.requiredLevel > context.level ||
+        item.slotId !== def.slotId ||
+        item.tierId !== def.tierId ||
+        item.quality !== def.quality ||
+        item.setId !== def.setId ||
+        item.tuningStage !== rule.tuningStage ||
+        item.equipmentLevel !==
+          (context.targetEquipmentLevel ?? context.level) ||
+        item.affixes.length !== rule.positions.length ||
+        new Set(item.affixes.slice(1, 5).map((a) => a.affixId)).size !==
+          Math.min(4, item.affixes.length) ||
+        item.affixes.some(
+          (a, i) =>
+            !rule.positions[i].includes(a.affixId) ||
+            a.effective.value === null ||
+            (!context.allowEstimatedValues &&
+              a.effective.status === 'ESTIMATED'),
+        )
+      )
+        return;
+      const checked = resolveEquipment(item, context.release, {
+        estimatedAt: context.evaluatedAt,
+        onlyExplicit: !context.allowEstimatedValues,
+      }).equipment;
+      if (
+        checked.validation.status === 'INVALID' ||
+        checked.effectiveBaseStats?.some(
+          (stat, i) =>
+            !item.effectiveBaseStats?.[i] ||
+            !unchangedAmount(stat.value, item.effectiveBaseStats[i].value),
+        ) ||
+        checked.affixes.some(
+          (a, i) => !unchangedAmount(a.effective, item.affixes[i].effective),
+        )
+      )
+        return;
       return (!requiredSet || item.setId === requiredSet) &&
         item.gameVersionId === context.release.version.id &&
         item.validation.status !== 'INVALID'
@@ -248,7 +329,16 @@ export function previewGeneratedLoadout(
           existing?.lockedPositions.length ||
           existing?.setLocked
             ? '鎖定內容與可用版本規則或套裝配對衝突'
-            : '缺少可生成的版本定義、位置詞池、基礎值或滿值',
+            : context.release === review100 &&
+                context.strategy?.mode === 'inherit'
+              ? '缺少適用承音值或定音承音規則，請改用滿值或匯入完整版本'
+              : context.release === review100 &&
+                  (context.strategy?.mode === 'random' ||
+                    context.strategy?.mode === 'ratio')
+                ? '下限或步進未知，請匯入完整規則或改用滿值'
+                : context.release === review100 && !context.allowEstimatedValues
+                  ? '定音缺明確上限，請允許預估值或匯入已核實版本'
+                  : '缺少可生成的版本定義、位置詞池、基礎值或滿值，請到配裝資料維護核對',
         severity: 'error',
       });
       return;
@@ -264,7 +354,10 @@ export function previewGeneratedLoadout(
     if (item.validation.status !== 'VALID') {
       diagnostics.push({
         slot,
-        message: item.validation.reasons.join('；'),
+        message:
+          context.release === review100
+            ? '待審核，階段及適用版本未知'
+            : item.validation.reasons.join('；'),
         severity: 'warning',
       });
     }
@@ -296,6 +389,19 @@ export function previewGeneratedLoadout(
     put(bow, pair?.[0]);
     put(jade, pair?.[1]);
   }
+  for (const slot of loadoutSlots) {
+    const entry = candidate.slots[slot];
+    if (
+      entry &&
+      entry.equipment.gameVersionId !== context.release.version.id &&
+      !diagnostics.some((d) => d.slot === slot && d.severity === 'error')
+    )
+      diagnostics.push({
+        slot,
+        severity: 'error',
+        message: '其他部位屬於不同版本，請切回原版本或重新生成整套',
+      });
+  }
   candidate.dataVersion = context.release.version.id;
   return {
     baseRevision: snapshot.revision,
@@ -314,7 +420,12 @@ export function loadoutRulesForRelease(
   const rules: Context['rules'] = {};
   for (const definition of release.equipment) {
     const policy = definition.loadout;
-    if (!policy || !definition.legality?.verified) continue;
+    if (
+      !policy ||
+      (release !== review100 &&
+        (!definition.legality?.verified || policy.tuningStage === null))
+    )
+      continue;
     (rules[policy.slot] ??= []).push({
       ...policy,
       definitionId: definition.id,

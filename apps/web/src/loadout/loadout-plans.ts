@@ -1,4 +1,6 @@
-﻿import { decodeLoadoutSnapshot } from './loadout-draft';
+﻿import { resolveEquipment, type GameDataRelease } from '@wwm/game-data';
+import { review100 } from './review-100';
+import { decodeLoadoutSnapshot } from './loadout-draft';
 import type { LoadoutSnapshot } from './loadout-history';
 
 const plansKey = 'wwm.loadout-plans';
@@ -31,6 +33,7 @@ function decodePlan(input: unknown): NamedLoadout {
     throw new Error('方案名稱或格式無法辨識');
   }
   return {
+    ...input,
     id: input.id,
     name: input.name,
     createdAt: input.createdAt,
@@ -71,7 +74,10 @@ export function exportLoadoutPlan(plan: NamedLoadout): string {
   );
 }
 
-export function parseLoadoutPlan(text: string): NamedLoadout {
+export function parseLoadoutPlan(
+  text: string,
+  releases?: readonly GameDataRelease[],
+): NamedLoadout {
   const value: unknown = JSON.parse(text);
   if (
     !value ||
@@ -84,5 +90,64 @@ export function parseLoadoutPlan(text: string): NamedLoadout {
   ) {
     throw new Error('方案檔案格式或版本無法辨識');
   }
-  return decodePlan(value.plan);
+  const plan = decodePlan(value.plan);
+  const { slots, dataVersion } = plan.snapshot;
+  const release = [review100, ...(releases ?? [])].find(
+    (r) => r.version.id === dataVersion,
+  );
+  const ids = new Set<string>();
+  for (const [slot, entry] of Object.entries(slots)) {
+    const item = entry.equipment;
+    if (ids.has(item.id)) throw new Error('方案重複引用同一件裝備');
+    ids.add(item.id);
+    // Legacy unversioned items can still be preserved without treating them as verified.
+    if (
+      !item.affixLayout &&
+      item.gameVersionId !== review100.version.id &&
+      !release?.equipment.some((d) => d.id === item.definitionId && d.loadout)
+    )
+      continue;
+    if (!releases && !release && item.gameVersionId !== review100.version.id)
+      continue;
+    if (!release || item.gameVersionId !== release.version.id)
+      throw new Error('請先匯入方案對應的版本資料');
+    const def = release.equipment.find((d) => d.id === item.definitionId);
+    if (
+      !def?.loadout ||
+      def.loadout.slot !== slot ||
+      def.slotId !== item.slotId ||
+      def.tierId !== item.tierId ||
+      def.quality !== item.quality ||
+      def.setId !== item.setId ||
+      def.loadout.tuningStage !== item.tuningStage ||
+      item.equipmentLevel !== def.loadout.equipmentLevel ||
+      item.affixes.length !== def.loadout.positions.length ||
+      item.affixes.some(
+        (a, i) => !def.loadout!.positions[i].includes(a.affixId),
+      ) ||
+      (item.affixes.length &&
+        new Set(item.affixes.slice(1, 5).map((a) => a.affixId)).size !== 4)
+    )
+      throw new Error(slot + ' 的部位、套裝或詞條位置不合法');
+    const resolved = resolveEquipment(item, release, {
+      estimatedAt: plan.createdAt,
+    }).equipment;
+    if (
+      resolved.validation.status === 'INVALID' ||
+      resolved.affixes.some(
+        (a, i) =>
+          a.effective.value !== item.affixes[i].effective.value ||
+          a.effective.status !== item.affixes[i].effective.status,
+      )
+    )
+      throw new Error(slot + ' 的詞條值與版本規則不符');
+    if (release === review100) entry.equipment = resolved;
+  }
+  if (
+    slots.bow &&
+    slots.archeryJade &&
+    slots.bow.equipment.setId !== slots.archeryJade.equipment.setId
+  )
+    throw new Error('弓箭與射玦必須同套');
+  return plan;
 }

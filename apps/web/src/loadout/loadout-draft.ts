@@ -25,6 +25,12 @@ export function decodeLoadoutSnapshot(value: unknown): LoadoutSnapshot {
     throw new Error('草稿版本或內容無法辨識');
   }
 
+  if (
+    Object.keys(value.slots).some(
+      (key) => !loadoutSlots.some((slot) => slot === key),
+    )
+  )
+    throw new Error('未知部位，保留原始草稿');
   const slots: LoadoutSnapshot['slots'] = {};
   for (const slot of loadoutSlots) {
     const raw = value.slots[slot];
@@ -52,6 +58,7 @@ export function decodeLoadoutSnapshot(value: unknown): LoadoutSnapshot {
       lockedPositions.add(position);
     }
     slots[slot] = {
+      ...raw,
       equipment: checked.data,
       locked: raw.locked,
       setLocked: raw.setLocked,
@@ -60,6 +67,7 @@ export function decodeLoadoutSnapshot(value: unknown): LoadoutSnapshot {
   }
 
   return {
+    ...value,
     schemaVersion: 1,
     revision: value.revision,
     characterProfileId: value.characterProfileId,

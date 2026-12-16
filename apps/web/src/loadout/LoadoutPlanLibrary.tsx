@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿import type { GameDataRelease } from '@wwm/game-data';
+import { useState } from 'react';
 import { loadoutSlots, type LoadoutSnapshot } from './loadout-history';
 import {
   exportLoadoutPlan,
@@ -18,10 +19,12 @@ function start() {
 
 export function LoadoutPlanLibrary({
   draft,
+  releases,
   onLoad,
   onCompare,
 }: {
   draft: LoadoutSnapshot;
+  releases: readonly GameDataRelease[];
   onLoad: (snapshot: LoadoutSnapshot) => void;
   onCompare: (snapshot: LoadoutSnapshot) => void;
 }) {
@@ -129,7 +132,7 @@ export function LoadoutPlanLibrary({
             event.currentTarget.value = '';
             if (!file) return;
             try {
-              save(parseLoadoutPlan(await file.text()));
+              save(parseLoadoutPlan(await file.text(), releases));
             } catch (failure) {
               setStatus('');
               setError(

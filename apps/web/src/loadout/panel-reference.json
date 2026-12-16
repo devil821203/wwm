@@ -1,0 +1,11 @@
+﻿{
+  "version": "ui-v2-20261214",
+  "source": "wwm-ui-v2/TESTS.md · P01–P04",
+  "armoryBonus": [148, 297],
+  "baseHp": 184260,
+  "hpBonusRatio": 0.2,
+  "arts": [
+    { "name": "十方", "attack": [59, 118], "penetrationRatio": 0.0672 },
+    { "name": "嗟夫", "attack": [80, 160], "penetrationRatio": 0.0672 }
+  ]
+}

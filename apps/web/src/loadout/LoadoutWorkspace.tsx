@@ -1,10 +1,13 @@
+import { PanelReference } from './PanelReference';
+import { review100, reviewGaps } from './review-100';
+import { GearDetails } from './GearDetails';
 import preset from './generation-preset.json';
 import {
   readGenerationSettings,
   saveGenerationSettings,
 } from './loadout-generation-settings';
 import { compatibleKinds, loadoutFromExistingBuild } from './loadout-existing';
-import { previewSetChanges } from './loadout-sets';
+import { setSummary, previewSetChanges } from './loadout-sets';
 import type { GenerationStrategy } from './loadout-generation-strategy';
 import { LoadoutTraining } from './LoadoutTraining';
 import { LoadoutLayout } from './LoadoutLayout';
@@ -82,7 +85,9 @@ export default function LoadoutWorkspace() {
   const [libraryStatus, setLibraryStatus] = useState('');
   const [preferences] = useState(readGenerationSettings);
   const [settingsStatus, setSettingsStatus] = useState('');
-  const [version, setVersion] = useState(preferences.version);
+  const [version, setVersion] = useState(
+    initial.history.current.dataVersion ?? preferences.version,
+  );
   const [modeSearch, setModeSearch] = useState(false);
   const [previewTitle, setPreviewTitle] = useState('十槽配裝預覽');
   const [quality, setQuality] = useState(preferences.quality);
@@ -115,11 +120,25 @@ export default function LoadoutWorkspace() {
     }
   }, []);
   const { current } = history;
-  const releases = data?.dataReleases ?? [];
+  const imported = (data?.dataReleases ?? []).filter(
+    (r) => r.version.id !== review100.version.id,
+  );
+  const releases = [...imported, review100];
+  const compatible = imported.filter((r) =>
+    r.equipment.some(
+      (d) =>
+        d.loadout?.equipmentLevel === preset.equipmentTier &&
+        d.legality?.verified,
+    ),
+  );
   const release =
     releases.find(
       (item) => item.version.id === (version || current.dataVersion),
-    ) ?? (releases.length === 1 ? releases[0] : undefined);
+    ) ?? (compatible.length === 1 ? compatible[0] : review100);
+  const review = release === review100;
+  const active = current.slots[selected]?.equipment;
+  const setLabel = (id?: string) =>
+    release.equipmentSets?.find((s) => s.id === id)?.name ?? id ?? '未指定';
   const qualities = [
     ...new Set([
       'gold',
@@ -129,6 +148,8 @@ export default function LoadoutWorkspace() {
 
   function generatePreview(target?: LoadoutSlot) {
     if (!release) return;
+    setBatch(undefined);
+    setEditError('');
     setPreviewTitle(target ? '所選部位生成預覽' : '十槽配裝預覽');
     const rules = loadoutRulesForRelease(release);
     for (const slot of loadoutSlots) {
@@ -142,7 +163,7 @@ export default function LoadoutWorkspace() {
       previewGeneratedLoadout(current, {
         release,
         rules,
-        level: preset.characterLevel,
+        level: current.training?.level ?? preset.characterLevel,
         targetEquipmentLevel: preset.equipmentTier,
         ...(target ? { targetSlots: [target] } : {}),
         allowEstimatedValues: allowEstimated,
@@ -172,6 +193,7 @@ export default function LoadoutWorkspace() {
 
   function update(next: LoadoutHistory) {
     setHistory(next);
+    if (next.current.dataVersion) setVersion(next.current.dataVersion);
     setComparison(undefined);
     setBatch(undefined);
     setEditError('');
@@ -234,15 +256,18 @@ export default function LoadoutWorkspace() {
       [change],
       release,
       new Date().toISOString(),
+      allowEstimated,
     );
     const applied = applyLoadout(history, result);
     if (applied.ok) update(applied.history);
     else setEditError(result.issues.map((issue) => issue.message).join('；'));
   }
 
-  function editBatch() {
+  function editBatch(text = tsv) {
+    setPreview(undefined);
+    setTsv(text);
     if (!release) return;
-    const parsed = parseAffixTsv(tsv);
+    const parsed = parseAffixTsv(text);
     if (parsed.issues.length) {
       setBatch({
         baseRevision: current.revision,
@@ -258,6 +283,7 @@ export default function LoadoutWorkspace() {
         parsed.edits,
         release,
         new Date().toISOString(),
+        allowEstimated,
       ),
     );
   }
@@ -297,7 +323,9 @@ export default function LoadoutWorkspace() {
         )
           return [];
         const value =
-          max || affix.valueMode === 'MAX' ? 'MAX' : affix.current.value;
+          max || affix.valueMode === 'MAX'
+            ? 'MAX'
+            : (affix.current.value ?? affix.effective.value);
         return value === null
           ? []
           : [[slot, position, affix.affixId, value].join('\t')];
@@ -314,6 +342,7 @@ export default function LoadoutWorkspace() {
     }
     setMode('sheet');
     setTsv(text);
+    setPreview(undefined);
     setEditError('');
     setBatch(
       previewAffixEdits(
@@ -321,6 +350,7 @@ export default function LoadoutWorkspace() {
         parseAffixTsv(text).edits,
         release,
         new Date().toISOString(),
+        allowEstimated,
       ),
     );
   }
@@ -431,8 +461,11 @@ export default function LoadoutWorkspace() {
               {entry.equipment.equipmentLevel ??
                 entry.equipment.tierId ??
                 '未知'}{' '}
-              · 品質 {entry.equipment.quality ?? '未知'} · 套裝{' '}
-              {entry.equipment.setId ?? '未指定'}
+              · 品質{' '}
+              {entry.equipment.quality === 'gold'
+                ? '金色'
+                : (entry.equipment.quality ?? '未知')}{' '}
+              · 套裝 {setLabel(entry.equipment.setId)}
             </span>
             <span>
               {entry.equipment.validation.status === 'VALID'
@@ -447,7 +480,15 @@ export default function LoadoutWorkspace() {
 
   return (
     <section className="panel loadout-workspace" aria-label="配裝工作台">
-      <h1>配裝工作台</h1>
+      <div className="loadout-title">
+        <h1>配裝工作台</h1>
+        <span>
+          {preset.school} · 等級{' '}
+          {current.training?.level ?? preset.characterLevel} · 照幽{' '}
+          {current.training?.worldLevel ?? preset.worldLevel}
+        </span>
+        <strong>{Object.keys(current.slots).length} / 10 部位</strong>
+      </div>
       <div className="loadout-toolbar">
         <button aria-pressed={mode === 'game'} onClick={() => setMode('game')}>
           遊戲式
@@ -491,6 +532,7 @@ export default function LoadoutWorkspace() {
             value={release?.version.id ?? ''}
             onChange={(event) => {
               setVersion(event.target.value);
+              setBatch(undefined);
               setPreview(undefined);
             }}
           >
@@ -526,6 +568,7 @@ export default function LoadoutWorkspace() {
             checked={allowEstimated}
             onChange={(event) => {
               setAllowEstimated(event.target.checked);
+              setBatch(undefined);
               setPreview(undefined);
             }}
           />
@@ -581,7 +624,11 @@ export default function LoadoutWorkspace() {
             />
           </label>
         )}
-        <button disabled={!release} onClick={() => generatePreview()}>
+        <button
+          className="generate-primary"
+          disabled={!data}
+          onClick={() => generatePreview()}
+        >
           {generationMode === 'max' ? '生成滿值' : '預覽生成配裝'}
         </button>
         <button
@@ -629,10 +676,16 @@ export default function LoadoutWorkspace() {
           保存生成預設
         </button>
         {settingsStatus && <span aria-live="polite">{settingsStatus}</span>}
-        {!releases.length && (
-          <p>
-            缺少版本化裝備規則。可由「角色與配置」匯入包含位置詞池的版本資料。
-          </p>
+        {review && (
+          <details className="review-notice">
+            <summary>本機候選 · 待審核，僅套用至草稿，無法計算 DPS</summary>
+            {reviewGaps} 可在「角色與配置」匯入已審核版本。
+            {review100.sources.map((s) => (
+              <p key={s.id}>
+                {s.id} · {s.title}
+              </p>
+            ))}
+          </details>
         )}
         {release?.purpose === 'SYNTHETIC_TEST' && <p>合成測試規則</p>}
       </fieldset>
@@ -649,6 +702,7 @@ export default function LoadoutWorkspace() {
               archive={data}
               snapshot={current}
               onPreview={(candidate) => {
+                setBatch(undefined);
                 setPreviewTitle('DPS 候選配裝預覽');
                 setPreview({
                   baseRevision: current.revision,
@@ -664,7 +718,10 @@ export default function LoadoutWorkspace() {
       {preview && (
         <section aria-label="配裝生成預覽">
           <h2>{preview.complete ? previewTitle : '配裝預覽未完成'}</h2>
-          <ul>
+          {preview.candidate.dataVersion === review100.version.id && (
+            <p>{reviewGaps}</p>
+          )}
+          <ul className="preview-grid">
             {loadoutSlots.map((slot) => {
               const before = current.slots[slot]?.equipment;
               const after = preview.candidate.slots[slot]?.equipment;
@@ -672,7 +729,15 @@ export default function LoadoutWorkspace() {
                 <li key={slot}>
                   {labels[slot]}：{before?.name ?? '空槽'} →{' '}
                   {after?.name ?? '空槽'}
-                  {after?.setId && ' · ' + after.setId}
+                  {after?.setId &&
+                    ' · ' + setLabel(after.setId) + ' (' + after.setId + ')'}
+                  {after && (
+                    <GearDetails
+                      item={after}
+                      before={before}
+                      release={release}
+                    />
+                  )}
                   {after?.affixes.some(
                     (affix) => affix.effective.status === 'ESTIMATED',
                   ) && ' · 包含預估資料'}
@@ -680,7 +745,9 @@ export default function LoadoutWorkspace() {
               );
             })}
           </ul>
-          {preview.diagnostics.length > 0 && (
+          {preview.diagnostics.some(
+            (d) => d.severity === 'error' || !review,
+          ) && (
             <ul aria-label="配裝診斷">
               {preview.diagnostics.map(({ slot, message }) => (
                 <li key={slot}>
@@ -693,8 +760,10 @@ export default function LoadoutWorkspace() {
             disabled={!preview.complete}
             onClick={() => {
               const result = applyLoadout(history, preview);
-              if (result.ok) update(result.history);
-              else setError('草稿內容已更新，請重新預覽。');
+              if (result.ok) {
+                setVersion(result.history.current.dataVersion ?? '');
+                update(result.history);
+              } else setError('草稿內容已更新，請重新預覽。');
             }}
           >
             套用配裝
@@ -709,7 +778,13 @@ export default function LoadoutWorkspace() {
             <LoadoutPanel
               data={data}
               snapshot={current}
-              candidate={preview?.complete ? preview.candidate : comparison}
+              candidate={
+                preview?.complete
+                  ? preview.candidate
+                  : batch?.complete
+                    ? batch.candidate
+                    : comparison
+              }
             />
           )
         }
@@ -727,28 +802,59 @@ export default function LoadoutWorkspace() {
                       {labels[slot]} ·{' '}
                       {current.slots[slot]?.equipment.name ??
                         (current.slots[slot] ? '已配置' : '空槽')}
+                      {current.slots[slot] && (
+                        <small>
+                          {current.slots[slot].equipment.equipmentLevel ??
+                            '未知'}{' '}
+                          階 ·{' '}
+                          {current.slots[slot].equipment.quality === 'gold'
+                            ? '金色'
+                            : (current.slots[slot].equipment.quality ??
+                              '未知')}{' '}
+                          · {setLabel(current.slots[slot].equipment.setId)}
+                          <br />
+                          {current.slots[slot].locked
+                            ? '已鎖定 · '
+                            : current.slots[slot].setLocked
+                              ? '套裝鎖定 · '
+                              : current.slots[slot].lockedPositions.length
+                                ? '詞條鎖定 · '
+                                : ''}
+                          {current.slots[slot].equipment.validation.status ===
+                          'VALID'
+                            ? '已驗證'
+                            : '待核對'}
+                        </small>
+                      )}
                     </button>
                   ))}
                 </nav>
                 <section aria-label={labels[selected]}>
                   <h2>{labels[selected]}</h2>
                   {renderSlot(selected)}
-                  {renderAffixes(selected)}
-                  {current.slots[selected] && (
-                    <button
-                      disabled={librarySaving || !data}
-                      onClick={() => {
-                        const item = current.slots[selected]?.equipment;
-                        if (item) void saveGearToLibrary(item);
-                      }}
-                    >
-                      另存至裝備庫
-                    </button>
+                  {active && (
+                    <GearDetails item={active} release={release} baseOnly />
                   )}
+                  {renderAffixes(selected)}
+                  {current.slots[selected] &&
+                    active?.gameVersionId !== review100.version.id && (
+                      <button
+                        disabled={librarySaving || !data}
+                        onClick={() => {
+                          const item = current.slots[selected]?.equipment;
+                          if (item) void saveGearToLibrary(item);
+                        }}
+                      >
+                        另存至裝備庫
+                      </button>
+                    )}
                 </section>
               </div>
             ) : (
               <LoadoutSheet
+                selected={selected}
+                onSelect={setSelected}
+                onPaste={editBatch}
                 labels={labels}
                 renderEquipment={renderSlot}
                 renderAffix={renderAffixes}
@@ -759,6 +865,7 @@ export default function LoadoutWorkspace() {
                 }
                 onSet={(cells, setId) => {
                   if (!release) return;
+                  setBatch(undefined);
                   setPreviewTitle('批次套裝預覽');
                   setPreview(
                     previewSetChanges(
@@ -798,7 +905,10 @@ export default function LoadoutWorkspace() {
                     ))}
                   </ul>
                 </details>
-                <button disabled={!release || !tsv.trim()} onClick={editBatch}>
+                <button
+                  disabled={!release || !tsv.trim()}
+                  onClick={() => editBatch()}
+                >
                   預覽批次編輯
                 </button>
                 {batch && (
@@ -864,6 +974,17 @@ export default function LoadoutWorkspace() {
         }
       />
       {data && (
+        <p className="set-line">
+          套裝統計 · {setSummary(current, release)} ｜ 待核對{' '}
+          {
+            Object.values(current.slots).filter(
+              (e) => e.equipment.validation.status !== 'VALID',
+            ).length
+          }{' '}
+          件
+        </p>
+      )}
+      {data && (
         <LoadoutTraining
           archive={data}
           labels={labels}
@@ -879,6 +1000,7 @@ export default function LoadoutWorkspace() {
           }}
         />
       )}
+      <PanelReference />
       {data?.builds.length ? (
         <fieldset className="loadout-generation">
           <legend>既有角色配置</legend>
@@ -910,6 +1032,7 @@ export default function LoadoutWorkspace() {
                 return;
               }
               setEditError('');
+              setBatch(undefined);
               setPreviewTitle('既有配置預覽');
               setPreview({
                 candidate: result.candidate,
@@ -924,9 +1047,11 @@ export default function LoadoutWorkspace() {
         </fieldset>
       ) : null}
       <LoadoutPlanLibrary
+        releases={imported}
         draft={current}
         onCompare={setComparison}
         onLoad={(snapshot) => {
+          setVersion(snapshot.dataVersion ?? '');
           const loaded = applyLoadout(history, {
             baseRevision: current.revision,
             candidate: {

@@ -100,3 +100,30 @@ export function previewSetChanges(
     diagnostics,
   };
 }
+
+export function setSummary(
+  snapshot: LoadoutSnapshot,
+  release: GameDataRelease,
+) {
+  const counts = new Map<string, number>();
+  for (const [slot, entry] of Object.entries(snapshot.slots)) {
+    const id = entry.equipment.setId;
+    if (
+      !id ||
+      slot === 'archeryJade' ||
+      (slot === 'bow' && snapshot.slots.archeryJade?.equipment.setId !== id)
+    )
+      continue;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return (
+    [...counts]
+      .map(
+        ([id, n]) =>
+          (release.equipmentSets?.find((s) => s.id === id)?.name ?? id) +
+          ' × ' +
+          n,
+      )
+      .join('　') || '尚無套裝'
+  );
+}

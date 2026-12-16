@@ -4,6 +4,9 @@ import { loadoutSlots, type LoadoutSlot } from './loadout-history';
 type Cell = { row: number; column: number };
 export type AffixCell = { slot: LoadoutSlot; position: number };
 type Props = {
+  selected: LoadoutSlot;
+  onSelect: (slot: LoadoutSlot) => void;
+  onPaste: (text: string) => void;
   labels: Record<LoadoutSlot, string>;
   renderEquipment: (slot: LoadoutSlot) => ReactNode;
   renderAffix: (slot: LoadoutSlot, position: number) => ReactNode;
@@ -22,6 +25,9 @@ const arrows: Record<string, Cell> = {
 };
 
 export function LoadoutSheet({
+  selected,
+  onSelect,
+  onPaste,
   labels,
   renderEquipment,
   renderAffix,
@@ -31,7 +37,10 @@ export function LoadoutSheet({
   onSet,
 }: Props) {
   const table = useRef<HTMLTableElement>(null);
-  const [cursor, setCursor] = useState<Cell>({ row: 0, column: 0 });
+  const [cursor, setCursor] = useState<Cell>({
+    row: loadoutSlots.indexOf(selected),
+    column: 0,
+  });
   const [setId, setSetId] = useState('');
   const [anchor, setAnchor] = useState<Cell | null>(null);
   const first = anchor ?? cursor;
@@ -70,6 +79,7 @@ export function LoadoutSheet({
     };
     setAnchor(event.shiftKey ? (anchor ?? { row, column }) : null);
     setCursor(next);
+    onSelect(loadoutSlots[next.row]);
     table.current
       ?.querySelector<HTMLElement>(
         '[data-cell="' + next.row + ':' + next.column + '"]',
@@ -124,7 +134,7 @@ export function LoadoutSheet({
           </thead>
           <tbody>
             {loadoutSlots.map((slot, row) => (
-              <tr key={slot}>
+              <tr key={slot} onFocus={() => onSelect(slot)}>
                 <th scope="row">{labels[slot]}</th>
                 <td>{renderEquipment(slot)}</td>
                 {columns.map((label, column) => (
@@ -141,6 +151,13 @@ export function LoadoutSheet({
                       setAnchor(event.shiftKey ? (anchor ?? cursor) : null);
                       setCursor({ row, column });
                       event.currentTarget.focus();
+                    }}
+                    onPaste={(event) => {
+                      const text = event.clipboardData.getData('text/plain');
+                      if (text.includes('\t')) {
+                        event.preventDefault();
+                        onPaste(text);
+                      }
                     }}
                     onKeyDown={(event) => key(event, row, column)}
                   >

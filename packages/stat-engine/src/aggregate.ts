@@ -113,7 +113,7 @@ function sumRawValues(values: readonly number[]) {
   return Number(total.toString() + 'e' + exponent);
 }
 
-function sum(
+export function sumContributions(
   contributions: Contribution[],
   version: string,
   onlyExplicit: boolean,
@@ -340,7 +340,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       statId: stat.id,
       unit: stat.unit,
       contributions: structuredClone(list),
-      ...sum(list, version, request.onlyExplicit, issues),
+      ...sumContributions(list, version, request.onlyExplicit, issues),
     };
   }
   return result;

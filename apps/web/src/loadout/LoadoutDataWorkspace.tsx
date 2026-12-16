@@ -1,3 +1,4 @@
+import { review100, reviewGaps } from './review-100';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { playerRepository } from '../player/database';
@@ -121,6 +122,36 @@ export default function LoadoutDataWorkspace() {
       </section>
       <section aria-label="100 階待審核資料">
         <h2>100 階待審核資料</h2>
+        <p>{reviewGaps}</p>
+        <p>
+          全奇術增傷 11.4%（預估值） · 依 UI v2 REQUIREMENTS.md 指定，原始比例
+          0.114，適用部位待核，未加入詞池。
+        </p>
+        <details>
+          <summary>本機生成詞池與來源 · {review100.version.id}</summary>
+          {review100.sources.map((s) => (
+            <p key={s.id}>
+              <a href={s.url}>{s.title}</a> · {s.id} · SHA-256 {s.rawHash}
+            </p>
+          ))}
+          {review100.equipment.map((d) => (
+            <details key={d.id}>
+              <summary>
+                {d.name} · {d.loadout?.slot}
+              </summary>
+              {d.loadout?.positions.map((pool, i) => (
+                <p key={i}>
+                  {i + 1} ·{' '}
+                  {pool
+                    .map(
+                      (id) => review100.affixes.find((a) => a.id === id)?.name,
+                    )
+                    .join('、')}
+                </p>
+              ))}
+            </details>
+          ))}
+        </details>
         <p>
           適用遊戲版本：{level100.gameBuild ?? '未知'} · 調律階段：
           {level100.tuningStage ?? '未知'} · 完整位置詞池：
