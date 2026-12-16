@@ -1,4 +1,3 @@
-import { PanelReference } from './PanelReference';
 import { review100, reviewGaps } from './review-100';
 import { GearDetails } from './GearDetails';
 import preset from './generation-preset.json';
@@ -139,29 +138,57 @@ export default function LoadoutWorkspace() {
       (item) => item.version.id === (version || current.dataVersion),
     ) ?? (compatible.length === 1 ? compatible[0] : review100);
   const review = release === review100;
+  const reviewDraft = current.dataVersion === review100.version.id;
+  const maxCells = loadoutSlots.flatMap((slot) => {
+    const entry = current.slots[slot];
+    if (!entry || entry.locked) return [];
+    return entry.equipment.affixes.flatMap((_, index) =>
+      entry.lockedPositions.includes(index + 1)
+        ? []
+        : [{ slot, position: index + 1 }],
+    );
+  });
   const previewRelease = releases.find(
     (item) => item.version.id === preview?.candidate.dataVersion,
   );
   const active = current.slots[selected]?.equipment;
   const setLabel = (id?: string) =>
     release.equipmentSets?.find((s) => s.id === id)?.name ?? id ?? '未指定';
+  const generationRules = loadoutRulesForRelease(release);
+  const ruleIds = new Set(
+    Object.values(generationRules)
+      .flat()
+      .map((rule) => rule.definitionId),
+  );
   const qualities = [
-    ...new Set([
-      'gold',
-      ...(release?.equipment.map((item) => item.quality) ?? []),
-    ]),
+    ...new Set(
+      release.equipment
+        .filter(
+          (item) =>
+            ruleIds.has(item.id) &&
+            (item.loadout?.equipmentLevel ??
+              (release.purpose === 'SYNTHETIC_TEST'
+                ? item.requiredLevel
+                : undefined)) === preset.equipmentTier,
+        )
+        .map((item) => item.quality),
+    ),
   ];
+  const generationQuality = qualities.includes(quality)
+    ? quality
+    : (qualities[0] ?? quality);
 
   function generatePreview(target?: LoadoutSlot) {
     if (!release) return;
     setBatch(undefined);
     setEditError('');
     setPreviewTitle(target ? '所選部位生成預覽' : '十槽配裝預覽');
-    const rules = loadoutRulesForRelease(release);
+    const rules = { ...generationRules };
     for (const slot of loadoutSlots) {
       rules[slot] = rules[slot]?.filter((rule) =>
         release.equipment.some(
-          (def) => def.id === rule.definitionId && def.quality === quality,
+          (def) =>
+            def.id === rule.definitionId && def.quality === generationQuality,
         ),
       );
     }
@@ -542,9 +569,6 @@ export default function LoadoutWorkspace() {
               setPreview(undefined);
             }}
           >
-            <option value="" disabled>
-              選擇規則版本
-            </option>
             {releases.map((item) => (
               <option key={item.version.id} value={item.version.id}>
                 {item.version.label}
@@ -552,22 +576,24 @@ export default function LoadoutWorkspace() {
             ))}
           </select>
         </label>
-        <label>
-          生成品質
-          <select
-            value={quality}
-            onChange={(event) => {
-              setQuality(event.target.value);
-              setPreview(undefined);
-            }}
-          >
-            {qualities.map((item) => (
-              <option key={item} value={item}>
-                {item === 'gold' ? '金色' : item}
-              </option>
-            ))}
-          </select>
-        </label>
+        {qualities.length > 1 && (
+          <label>
+            生成品質
+            <select
+              value={generationQuality}
+              onChange={(event) => {
+                setQuality(event.target.value);
+                setPreview(undefined);
+              }}
+            >
+              {qualities.map((item) => (
+                <option key={item} value={item}>
+                  {item === 'gold' ? '金色' : item}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           <input
             type="checkbox"
@@ -580,25 +606,27 @@ export default function LoadoutWorkspace() {
           />
           允許預估值
         </label>
-        <label>
-          生成方式
-          <select
-            aria-label="生成方式"
-            value={generationMode}
-            onChange={(event) => {
-              setGenerationMode(
-                event.target.value as GenerationStrategy['mode'],
-              );
-              setPreview(undefined);
-            }}
-          >
-            <option value="max">滿值</option>
-            <option value="inherit">承音</option>
-            <option value="ratio">比例</option>
-            <option value="random">範圍隨機值</option>
-          </select>
-        </label>
-        {generationMode === 'ratio' && (
+        {qualities.length > 0 && (
+          <label>
+            生成方式
+            <select
+              aria-label="生成方式"
+              value={generationMode}
+              onChange={(event) => {
+                setGenerationMode(
+                  event.target.value as GenerationStrategy['mode'],
+                );
+                setPreview(undefined);
+              }}
+            >
+              <option value="max">滿值</option>
+              <option value="inherit">承音</option>
+              <option value="ratio">比例</option>
+              <option value="random">範圍隨機值</option>
+            </select>
+          </label>
+        )}
+        {qualities.length > 0 && generationMode === 'ratio' && (
           <label>
             滿值比例
             <input
@@ -614,7 +642,7 @@ export default function LoadoutWorkspace() {
             />
           </label>
         )}
-        {generationMode === 'random' && (
+        {qualities.length > 0 && generationMode === 'random' && (
           <label>
             隨機種子
             <input
@@ -630,57 +658,54 @@ export default function LoadoutWorkspace() {
             />
           </label>
         )}
-        <button
-          className="generate-primary"
-          disabled={!data}
-          onClick={() => generatePreview()}
-        >
-          {generationMode === 'max' ? '生成滿值' : '預覽生成配裝'}
-        </button>
-        <button
-          disabled={!release || !Object.keys(current.slots).length}
-          onClick={() =>
-            previewSelectionMax(
-              loadoutSlots.flatMap((slot) =>
-                (current.slots[slot]?.equipment.affixes ?? []).map(
-                  (_, index) => ({ slot, position: index + 1 }),
-                ),
-              ),
-            )
-          }
-        >
-          全部滿值
-        </button>
-        {mode === 'game' && (
+        {qualities.length > 0 ? (
+          <button
+            className="generate-primary"
+            disabled={!data}
+            onClick={() => generatePreview()}
+          >
+            {generationMode === 'max' ? '生成滿值' : '預覽生成配裝'}
+          </button>
+        ) : (
+          <span>此版本缺少 {preset.equipmentTier} 階生成規則。</span>
+        )}
+        {maxCells.length > 0 && (
+          <button onClick={() => previewSelectionMax(maxCells)}>
+            全部滿值
+          </button>
+        )}
+        {mode === 'game' && qualities.length > 0 && (
           <button disabled={!release} onClick={() => generatePreview(selected)}>
             生成所選部位
           </button>
         )}
-        <button
-          onClick={() => {
-            try {
-              saveGenerationSettings(localStorage, {
-                version: release?.version.id ?? version,
-                quality,
-                mode: generationMode,
-                allowEstimated,
-                ratio,
-                seed,
-              });
-              setSettingsStatus('生成預設已保存。');
-              setEditError('');
-            } catch (failure) {
-              setSettingsStatus('');
-              setEditError(
-                failure instanceof Error
-                  ? failure.message
-                  : '無法保存生成預設。',
-              );
-            }
-          }}
-        >
-          保存生成預設
-        </button>
+        {qualities.length > 0 && (
+          <button
+            onClick={() => {
+              try {
+                saveGenerationSettings(localStorage, {
+                  version: release?.version.id ?? version,
+                  quality: generationQuality,
+                  mode: generationMode,
+                  allowEstimated,
+                  ratio,
+                  seed,
+                });
+                setSettingsStatus('生成預設已保存。');
+                setEditError('');
+              } catch (failure) {
+                setSettingsStatus('');
+                setEditError(
+                  failure instanceof Error
+                    ? failure.message
+                    : '無法保存生成預設。',
+                );
+              }
+            }}
+          >
+            保存生成預設
+          </button>
+        )}
         {settingsStatus && <span aria-live="polite">{settingsStatus}</span>}
         {review && (
           <details className="review-notice">
@@ -693,9 +718,12 @@ export default function LoadoutWorkspace() {
             ))}
           </details>
         )}
-        {release?.purpose === 'SYNTHETIC_TEST' && <p>合成測試規則</p>}
+        {!review &&
+          !release.equipmentDevelopment &&
+          release.purpose === 'SYNTHETIC_TEST' && <span>合成測試規則</span>}
       </fieldset>
-      {data && 'format' in data && (
+      {reviewDraft && !review && <p>草稿含待審核裝備，無法計算 DPS。</p>}
+      {data && 'format' in data && data.builds.length > 0 && !reviewDraft && (
         <>
           <button
             aria-expanded={modeSearch}
@@ -870,6 +898,18 @@ export default function LoadoutWorkspace() {
                 labels={labels}
                 renderEquipment={renderSlot}
                 renderAffix={renderAffixes}
+                availableActions={(cells) => ({
+                  copy: Boolean(selectionTsv(cells, false)),
+                  max: Boolean(selectionTsv(cells, true)),
+                  set: cells.some(({ slot }) => {
+                    const entry = current.slots[slot];
+                    return (
+                      entry?.equipment.gameVersionId === release.version.id &&
+                      !entry.locked &&
+                      !entry.setLocked
+                    );
+                  }),
+                })}
                 onCopy={copySelection}
                 onMax={previewSelectionMax}
                 sets={
@@ -985,7 +1025,7 @@ export default function LoadoutWorkspace() {
           </>
         }
       />
-      {data && (
+      {data && Object.keys(current.slots).length > 0 && (
         <p className="set-line">
           套裝統計 · {setSummary(current, release)} ｜ 待核對{' '}
           {
@@ -1012,7 +1052,6 @@ export default function LoadoutWorkspace() {
           }}
         />
       )}
-      <PanelReference />
       {data?.builds.length ? (
         <fieldset className="loadout-generation">
           <legend>既有角色配置</legend>

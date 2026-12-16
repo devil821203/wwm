@@ -1081,8 +1081,9 @@ input[type='range'] {
     flex-direction: row;
   }
 
-  .loadout-layout-controls input[type='range'] {
-    max-width: 8rem;
+  .loadout-workspace .loadout-width-control,
+  .loadout-layout-controls:not(:has(button)) {
+    display: none;
   }
 }
 
@@ -1286,11 +1287,11 @@ input[type='range'] {
 .loadout-table td:nth-child(2) > label {
   margin-right: 6px;
 }
-.loadout-workspace .panel-reference {
+.panel-reference {
   padding: 12px;
   border: 1px solid #40574b;
 }
-.loadout-workspace .panel-reference label {
+.panel-reference label {
   max-width: 16rem;
 }
 .loadout-workspace .loadout-panel {

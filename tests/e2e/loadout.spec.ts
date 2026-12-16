@@ -285,6 +285,7 @@ test('資料維護將待審核上限與版本規則分開', async ({ page }) => 
 });
 
 test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   const open = page.getByRole('button', { name: '配裝工作台', exact: true });
   await open.click();
@@ -299,6 +300,7 @@ test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) 
   await expect(page.getByText('生成預設已保存。')).toBeVisible();
   await page.getByRole('button', { name: '收合部位欄' }).click();
   await expect(page.getByRole('navigation', { name: '裝備部位' })).toBeHidden();
+  await expect(sidebar).toHaveCount(0);
   await page.getByRole('button', { name: '展開部位欄' }).click();
   await expect(
     page.getByRole('navigation', { name: '裝備部位' }),
@@ -333,6 +335,7 @@ test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) 
   );
 
   await page.getByRole('button', { name: '試算表式' }).click();
+  await expect(page.getByLabel('選取操作')).toHaveCount(0);
   for (const [width, height] of [
     [1280, 720],
     [1920, 1080],
@@ -341,8 +344,14 @@ test('工作台欄寬可鍵盤調整且養成草稿可重載', async ({ page }) 
     await page.setViewportSize({ width, height });
     await expect(page.getByLabel('即時人物面板')).toBeVisible();
     await expect(
-      page.getByRole('button', { name: '全部滿值', exact: true }),
+      page.getByRole('button', { name: '預覽生成配裝', exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '全部滿值', exact: true }),
+    ).toHaveCount(0);
+    const panelWidth = page.getByLabel('人物欄寬度');
+    if (width === 390) await expect(panelWidth).toBeHidden();
+    else await expect(panelWidth).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,

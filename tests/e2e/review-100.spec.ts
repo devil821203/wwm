@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { LoadoutSnapshot } from '../../apps/web/src/loadout/loadout-history';
 
 test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、復原及保存', async ({
@@ -21,6 +21,18 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   await open.click();
   const generate = button('生成滿值');
   await expect(generate).toBeEnabled();
+  await expect(button('全部滿值')).toHaveCount(0);
+  await expect(button('DPS 最佳化')).toHaveCount(0);
+  await expect(button('收合人物詳情')).toHaveCount(0);
+  await expect(page.getByLabel('人物面板基準')).toHaveCount(0);
+  await expect(page.getByLabel('生成品質')).toHaveCount(0);
+  const version = page.getByRole('combobox', { name: '規則版本' });
+  await version.selectOption({
+    label: '1.0.334.64785 · 100 階裝備開發版（Build 待核）',
+  });
+  await expect(page.getByText('此版本缺少 100 階生成規則。')).toBeVisible();
+  await expect(generate).toHaveCount(0);
+  await version.selectOption({ label: '100 階 · 本機候選（待審核）' });
   const preview = page.getByLabel('配裝生成預覽');
   await page.getByLabel('允許預估值').uncheck();
   await generate.click();
@@ -44,6 +56,8 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   expect(first.slots.bow?.equipment.setId).toBe('yinyu');
   expect(first.slots.archeryJade?.equipment.setId).toBe('yinyu');
   await expect(page.getByText(/套裝統計/)).toContainText('飲羽 × 1');
+  await expect(button('全部滿值')).toBeVisible();
+  await expect(button('收合人物詳情')).toBeVisible();
   await button('復原').click();
   expect((await draft()).slots).toEqual({});
   await button('重做').click();
@@ -104,8 +118,10 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   await open.click();
   await expect(fixed.getByLabel('鎖定詞條')).toBeChecked();
   expect(await draft()).toEqual(saved);
-  await button('DPS 最佳化').click();
-  await expect(page.getByLabel('配裝 DPS 搜尋')).toContainText('無法計算');
+  await expect(button('DPS 最佳化')).toHaveCount(0);
+  await expect(
+    page.getByText(/本機候選 · 待審核，僅套用至草稿，無法計算 DPS/),
+  ).toBeVisible();
   for (const [width, height] of [
     [1280, 720],
     [1920, 1080],
@@ -118,6 +134,8 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
       ),
     ).toBe(true);
   }
+  await expect(page.getByText('武庫、氣血與穿透規格試算')).toHaveCount(0);
+  await button('資料維護').click();
   await page.getByText('武庫、氣血與穿透規格試算').click();
   const ref = page.locator('.panel-reference');
   await expect(ref.getByLabel('範例武庫')).toBeVisible();

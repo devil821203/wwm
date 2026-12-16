@@ -710,3 +710,9 @@ Windows、Node 22.14.0、pnpm 10.6.5、Chromium 桌面與手機。`pnpm.cmd lint
 ## 2026-12-16 阻塞與來源恢復條件核對
 
 Windows PowerShell 嚴格 UTF-8 驗證證實舊阻塞索引含無效位元組。按現行問題單重建後嚴格解碼及 12 個相對連結均通過。檢查 `100.json` 的 `gameBuild` 和 `tuningStage` 皆為 null，`slotListsComplete` 為 false，四筆來源授權皆為 unverified。Windows Node 22.14.0 分別執行 `node --preserve-symlinks-main tools/check-splendor-template.mjs data/staging/splendor-templates/external.json` 與同指令的 `player.json`。外部 55 秒樣本（39 個動作、35 筆技能）標為 ESTIMATED，玩家 34 欄面板的單技能與循環均回傳 UNKNOWN，缺同配置確認及實測樣本。這一輪只改管理文件，未重新發布或變更遊戲資料。
+
+## 2026-12-16 UI-03 工作台介面清理
+
+另執行 `pnpm.cmd typecheck`，五個套件均通過，日誌為 `.tools/ui-clean-typecheck.log`。
+
+Windows、Node 22.14.0、pnpm 10.6.5。`pnpm.cmd lint`、`pnpm.cmd build` 及變更檔 Prettier 檢查通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 409 通過；`pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 82 通過，桌面與手機各 41 項。兩者皆為 0 失敗、0 跳過。E2E 覆蓋生成前後控制項、缺規則版本、空選區、欄寬及獨立試算新位置。本機 Vite 以 Chromium 在 1280px 與 390px 確認工作台可載入、無橫向溢出及頁面錯誤。日誌見 `.tools/ui-clean-{lint,build,unit,e2e}-final.log`。

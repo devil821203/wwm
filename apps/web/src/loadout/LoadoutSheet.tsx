@@ -10,6 +10,11 @@ type Props = {
   labels: Record<LoadoutSlot, string>;
   renderEquipment: (slot: LoadoutSlot) => ReactNode;
   renderAffix: (slot: LoadoutSlot, position: number) => ReactNode;
+  availableActions: (cells: AffixCell[]) => {
+    copy: boolean;
+    max: boolean;
+    set: boolean;
+  };
   onCopy: (cells: AffixCell[]) => void;
   onMax: (cells: AffixCell[]) => void;
   sets: { id: string; name: string }[];
@@ -31,6 +36,7 @@ export function LoadoutSheet({
   labels,
   renderEquipment,
   renderAffix,
+  availableActions,
   onCopy,
   onMax,
   sets,
@@ -49,12 +55,13 @@ export function LoadoutSheet({
     row <= Math.max(first.row, cursor.row) &&
     column >= Math.min(first.column, cursor.column) &&
     column <= Math.max(first.column, cursor.column);
-  const cells = () =>
-    loadoutSlots.flatMap((slot, row) =>
-      columns.flatMap((_, column) =>
-        contains(row, column) ? [{ slot, position: column + 1 }] : [],
-      ),
-    );
+  const cells = loadoutSlots.flatMap((slot, row) =>
+    columns.flatMap((_, column) =>
+      contains(row, column) ? [{ slot, position: column + 1 }] : [],
+    ),
+  );
+  const { copy, max, set } = availableActions(cells);
+  const canPreviewSet = set && sets.length > 0;
 
   function key(
     event: KeyboardEvent<HTMLTableCellElement>,
@@ -64,8 +71,10 @@ export function LoadoutSheet({
     if (event.target !== event.currentTarget || event.nativeEvent.isComposing)
       return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
-      event.preventDefault();
-      onCopy(cells());
+      if (copy) {
+        event.preventDefault();
+        onCopy(cells);
+      }
       return;
     }
     const step =
@@ -89,31 +98,37 @@ export function LoadoutSheet({
 
   return (
     <>
-      <div className="loadout-toolbar" aria-label="選取操作">
-        <label>
-          批次套裝
-          <select
-            aria-label="批次套裝"
-            value={setId}
-            onChange={(event) => setSetId(event.target.value)}
-          >
-            <option value="">選擇套裝</option>
-            {sets.map((set) => (
-              <option value={set.id} key={set.id}>
-                {set.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          disabled={!sets.some((set) => set.id === setId)}
-          onClick={() => onSet(cells(), setId)}
-        >
-          預覽批次套裝
-        </button>
-        <button onClick={() => onCopy(cells())}>複製選取 TSV</button>
-        <button onClick={() => onMax(cells())}>預覽選取滿值</button>
-      </div>
+      {(canPreviewSet || copy || max) && (
+        <div className="loadout-toolbar" aria-label="選取操作">
+          {canPreviewSet && (
+            <>
+              <label>
+                批次套裝
+                <select
+                  aria-label="批次套裝"
+                  value={setId}
+                  onChange={(event) => setSetId(event.target.value)}
+                >
+                  <option value="">選擇套裝</option>
+                  {sets.map((set) => (
+                    <option value={set.id} key={set.id}>
+                      {set.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                disabled={!sets.some((set) => set.id === setId)}
+                onClick={() => onSet(cells, setId)}
+              >
+                預覽批次套裝
+              </button>
+            </>
+          )}
+          {copy && <button onClick={() => onCopy(cells)}>複製選取 TSV</button>}
+          {max && <button onClick={() => onMax(cells)}>預覽選取滿值</button>}
+        </div>
+      )}
       <div
         className="loadout-table"
         tabIndex={0}

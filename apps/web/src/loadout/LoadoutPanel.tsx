@@ -1,4 +1,5 @@
 import { ReviewPanel } from './ReviewPanel';
+import { review100 } from './review-100';
 import { useState } from 'react';
 import type {
   PlayerArchive,
@@ -117,6 +118,16 @@ export function LoadoutPanel({
   const next = candidate ? calculate(candidate) : undefined;
   const groups = new Map<Group, AggregatedStat[]>();
   const stats = Object.values(current?.stats ?? {});
+  const hasDetails =
+    stats.length > 0 ||
+    [snapshot, candidate].some((value) =>
+      Object.values(value?.slots ?? {}).some(
+        ({ equipment }) =>
+          equipment.gameVersionId === review100.version.id &&
+          (equipment.affixes.length > 0 ||
+            (equipment.effectiveBaseStats?.length ?? 0) > 0),
+      ),
+    );
   for (const stat of expanded ? stats : stats.slice(0, 3)) {
     const group =
       release?.stats.find((def) => def.id === stat.statId)?.panelGroup ??
@@ -129,25 +140,31 @@ export function LoadoutPanel({
   return (
     <aside className="panel loadout-panel" aria-label="即時人物面板">
       <h2>即時人物面板</h2>
-      <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? '收合人物詳情' : '展開人物詳情'}
-      </button>
-      <label>
-        人物面板基準
-        <select
-          value={buildId}
-          onChange={(event) => setBuildId(event.target.value)}
-        >
-          <option value="">選擇已儲存配置</option>
-          {data.builds.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {hasDetails && (
+        <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? '收合人物詳情' : '展開人物詳情'}
+        </button>
+      )}
+      {data.builds.length > 0 && (
+        <label>
+          人物面板基準
+          <select
+            value={buildId}
+            onChange={(event) => setBuildId(event.target.value)}
+          >
+            <option value="">選擇已儲存配置</option>
+            {data.builds.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {expanded && <ReviewPanel snapshot={snapshot} candidate={candidate} />}
-      {!build && <p>選擇具版本規則的裸裝面板後，可計算草稿裝備的屬性變化。</p>}
+      {data.builds.length === 0 && (
+        <p>在「角色與配置」保存裸裝面板後，可在此查看屬性變化。</p>
+      )}
       {build && !current && (
         <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>
       )}

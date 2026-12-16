@@ -1,4 +1,4 @@
-﻿import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 
 const layoutStorage = 'wwm.loadout-layout';
 type Layout = { slots: number; panel: number; slotsVisible: boolean };
@@ -70,23 +70,24 @@ export function LoadoutLayout({
             >
               {layout.slotsVisible ? '收合部位欄' : '展開部位欄'}
             </button>
-            <label>
-              部位欄寬度
-              <input
-                type="range"
-                min={128}
-                max={256}
-                step={8}
-                value={layout.slots}
-                disabled={!layout.slotsVisible}
-                onChange={(event) =>
-                  change({ ...layout, slots: event.target.valueAsNumber })
-                }
-              />
-            </label>
+            {layout.slotsVisible && (
+              <label className="loadout-width-control">
+                部位欄寬度
+                <input
+                  type="range"
+                  min={128}
+                  max={256}
+                  step={8}
+                  value={layout.slots}
+                  onChange={(event) =>
+                    change({ ...layout, slots: event.target.valueAsNumber })
+                  }
+                />
+              </label>
+            )}
           </>
         )}
-        <label>
+        <label className="loadout-width-control">
           人物欄寬度
           <input
             type="range"

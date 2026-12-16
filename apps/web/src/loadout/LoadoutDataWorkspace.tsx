@@ -1,4 +1,5 @@
 import { review100, reviewGaps } from './review-100';
+import { PanelReference } from './PanelReference';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { playerRepository } from '../player/database';
@@ -175,6 +176,7 @@ export default function LoadoutDataWorkspace() {
           ))}
         </dl>
       </section>
+      <PanelReference />
     </section>
   );
 }
