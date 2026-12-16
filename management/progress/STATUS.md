@@ -341,3 +341,86 @@ S1 範圍重整，沿用 S04、S05、S07、S08 及 ISSUE-021 開發包。集中�
 ## 2026-12-14 內建 100 階裝備開發資料
 
 裝備庫及工坊可直接讀取 V2 開發版本；瀏覽器中同 ID 的已保存資料優先。工坊自動生成仍需所選定義有已驗證的調律階段。
+
+## 2026-12-14 雙模式工作台迭代
+
+| 階段 | 狀態 | 結果 |
+|---|---|---|
+| UI-00 | 部分完成 | 已確認本機分支與基線，定位版本規則入口和 MAX 預覽缺下限的阻塞 |
+| UI-02 | IN_PROGRESS | 單件已知 MAX 解析及未驗證診斷已實作；十槽、套裝、鎖定及配裝交易尚待完成 |
+| UI-01、UI-03–UI-10 | NOT_STARTED | 共用草稿、雙模式、養成、即時面板、最佳化整合、資料維護及完整驗收待完成 |
+
+
+### 持續自主開發恢復點
+
+| 步驟 | 狀態 | 結果 |
+|---|---|---|
+| UI-01 S01–S02 | IN_PROGRESS | 共用快照映射 EquipmentInstance、修訂版套用及復原重做；工作台接線待完成 |
+| UI-01 S03 | TODO | 版控草稿保存及錯誤恢復 |
+| UI-02 S03–S05 | IN_PROGRESS | 十槽 MAX 服務與合成 100 階測試；鎖槽、套裝與位置鎖定；實際入口待接線 |
+| UI-02 正式 100 階資料 | BLOCKED | 缺少定位詞池、配對與適用 build，詳 ISSUE-021；合成資料已驗證服務路徑 |
+| UI-03–UI-10 | TODO | 新工作台、試算表、養成、人物面板、最佳化整合、庫與審核、完整驗收 |
+
+最後提交以新增 `loadout-generation.ts` 的提交為準，上一筆為 `b4c587c`。下一步 UI-01 S03 草稿保存，接續 UI-03／04 同源工作台。最近一次定向測試 4 通過，測試明細見 TEST-RUNS。
+
+
+### UI-01／UI-03／UI-04 工作台第一批
+
+UI-01 S02–S03、UI-03、UI-04 為 IN_PROGRESS。遊戲式與試算表式已透過同一個快照選裝及鎖定，復原、重做及草稿重載已過瀏覽器測試。草稿採獨立版本化本機儲存，讀取錯誤保留原內容，寫入錯誤顯示重試。上一提交 `9ce22de`；本批提交可由 `Add shared loadout workspace and local draft persistence` 查找。下一步接線版本規則、十槽預覽及套用，再加入六詞編輯和即時面板。
+
+
+UI-02 工作台十槽瀏覽器流程以合成資料通過。正式 100 階版本 BLOCKED，位置詞池、套裝及上限待補。上一提交 610a709，本批以 Connect versioned ten-slot generation to the loadout workspace 查找。接續 UI-06 人物面板及 UI-03／04 共用詞條編輯與 TSV。
+
+
+UI-06 S01–S03 IN_PROGRESS：工作台選擇已儲存的版本化裸裝配置後即時合成屬性、展示來源和預覽差值。上一提交 a97ae90；本批由 Add live loadout panel backed by the stat engine 查找。下一步是 UI-03／04 共用六詞編輯和批次交易。UI-06 S04 的實測規格仍有資料及公式缺項。
+
+
+UI-03／04 批次交易 IN_PROGRESS：兩模式的共用有版本詞條編輯、位置鎖定及 TSV 逐列診斷已接線。Playwright 驗證錯誤列阻擋提交、合法兩列一次套用及復原。上一提交 99d9873，本批依 Add shared affix editor and transactional TSV edits 查找。接續 UI-08 命名方案及 UI-04 選取、鍵盤與複製。
+
+
+UI-08 S02 IN_PROGRESS：命名快照、複製、比較、載入及獨立 JSON 匯入匯出已接線。上一提交 a3c8ea6；本批由 Add versioned loadout plan library and browser panel checks 查找。接續 UI-03／04 響應布局、表格鍵盤選取及批次 MAX，其後 UI-05／07／09。
+
+
+UI-04 鍵盤及選取 IN_PROGRESS：試算表有六位置欄，支援方向鍵、Shift 矩形選取、複製與預覽選取滿值。整套既有詞條 MAX 沿用批次預覽、排除鎖定。上一提交 4e54f35；本批由 Add keyboard selection and MAX batch actions to the loadout sheet 查找。
+
+
+UI-09 S01–S02 IN_PROGRESS：資料維護入口可查已匯入版本、位置詞池、上限與來源，另列 100 階待審核上限。S03 正式來源審核需補遊戲證據，尚未發布；本機備份仍走既有驗證。上一提交 befc5d6，本批可由 Add read-only version and staging data workspace 查找。
+
+
+UI-03 響應欄寬、收合及固定面板已實作；UI-05 已提供理論養成與實際配置分離，五音及 75 層資料效應 BLOCKED；UI-07 可由工作台執行現有最佳化 Worker 和預覽套用；UI-08 裝備庫支援搜尋與階級／品質／建立來源篩選。上一提交 58b8b26；本批由 Complete workbench layout training and DPS search integration 查找。接續生成模式、全量回歸及驗收盤點。
+
+
+UI-02 已加入單件、承音、比例、可重現範圍隨機；UI-04 批次套裝使用同版本裝備定義，鎖定或配對缺失阻擋整批。UI-06 G10 保留十進位來源精度。UI-10 最新全量 Playwright 66 通過、0 失敗，既有截圖檔以測試前的原始位元保留。步驟與外部阻塞見 management/plans/UI-V2-ACCEPTANCE.md。上一提交 7ba494c，本批由 Expand loadout generation strategies and verify full browser regression 查找。
+
+
+UI-01 S03／UI-08：既有配置可由角色備份載入工作台並先預覽，保留裝備 ID。裝備庫可批次檢查匯入及下載裝備／同版本規則，刪除確認列出配置引用。上一提交 604a84b，本批由 Bridge existing player builds and equipment archives into workbench 查找。
+
+
+### 可執行工作的最後驗收
+
+- 當前階段 UI-10 自動回歸 DONE。最近完成生成預設／確定階級映射、批次套裝、備份橋接、群組與預覽來源、DPS 搜尋預設、保存失敗復原。
+- 全量 lint、型別、378 項單元／整合、建置及 68 項 Playwright 通過。測試含桌機與手機各 34 項。全庫 Prettier 的 143 個未修改檔案有既有差異，本次變更檔通過格式檢查。
+- 恢復步驟：正式遊戲版本規則及實測資料補入後，依 UI-V2-ACCEPTANCE.md 執行真實 G01、人物面板 P01–P05、首領固定情境及人工驗收，再決定入口切換。目前並列入口可安全使用測試或具來源的匯入版本。外部缺項仍見 ISSUE-021。
+
+- 最近已驗收程式提交：34b372a。下一可啟動步驟為收到正式資料包後比對來源、執行正式資料自動驗證及人工驗收。
+
+## 2026-12-16 工作台 UI-00 IN_PROGRESS
+基線 035c738。先驗證空白啟動、既有服務與來源，再依 UI-01–10 修正草稿、生成、雙模式與面板，集中執行 Vitest、lint、型別、建置、Chromium。
+UI-00 DONE，乾淨 Chromium 停用生成，基線 14 + 12 通過。UI-01／02 IN_PROGRESS，沿用 schema v1、revision、resolveEquipment，使用獨立待審核來源。
+
+UI-01／02 核心測試 17 通過，定音來源聯集型別修正後待重測。UI-03／04 IN_PROGRESS，接雙模式、差異來源與直接貼上。
+
+UI-05–09 IN_PROGRESS。理論等級、候選小計與直接貼上、最佳化隔離、方案與來源維護依既有版本和修訂驗收。
+
+UI-10 IN_PROGRESS。新環境免匯入生成在桌面與手機已通過。回歸發現套裝 ID 顯示缺漏，補回並重測，另核對方案竄改及 P01–P04 規格算例。
+
+
+### 2026-12-16 最終結果
+
+程式提交 fd61108。UI-00、01 及 UI-10 自動回歸 DONE。UI-02 的空白十槽待審核流程 DONE，正式遊戲 G01 BLOCKED。UI-03–09 的可用功能、未核實欄位、實際驗證與恢復條件見 [分步報告](../plans/UI-V2-2026-12-16.md)。UI-10 實機人工驗收與替換入口尚未執行。
+
+最後五套件 386 項通過，Playwright 70 項通過，資料模板 3 項通過。手動抽查遊戲式、試算表式及窄屏瀏覽器截圖。未發布來源或推送遠端。後續依 ISSUE-021 核實同版資料並重跑正式 G01 與人物面板對照。
+
+## 2026-12-16 dev 分支同步（DONE）
+
+合併本機 `5655239` 的 7 筆提交與遠端 `c09a915` 的 16 筆提交，解決 13 個檔案的衝突。十槽配裝工作台、100 階內建開發資料、主副武器與單人十九級入口均已整合。Lint、型別、建置、407 項單元與整合，以及桌面與手機 80 項 E2E 通過。S14 正式流派資料與 ISSUE-020／021／022 的資料驗收依賴仍待處理。

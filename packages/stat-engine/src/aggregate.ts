@@ -111,7 +111,27 @@ export function traceValues(
     },
   };
 }
-function sum(
+function sumRawValues(values: readonly number[]) {
+  // Align the supplied decimal representations before adding. Convert once at the
+  // result boundary so each contribution retains the precision of its source.
+  const parts = values.map((value) => {
+    const [mantissa, exponent = '0'] = value.toString().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return {
+      coefficient: BigInt(whole + fraction),
+      exponent: Number(exponent) - fraction.length,
+    };
+  });
+  const exponent = Math.min(0, ...parts.map((part) => part.exponent));
+  const total = parts.reduce(
+    (accumulator, part) =>
+      accumulator + part.coefficient * 10n ** BigInt(part.exponent - exponent),
+    0n,
+  );
+  return Number(total.toString() + 'e' + exponent);
+}
+
+export function sumContributions(
   contributions: Contribution[],
   version: string,
   onlyExplicit: boolean,
@@ -124,7 +144,9 @@ function sum(
     issues,
   );
   const total = traced.provenance.canCalculate
-    ? Object.values(traced.dependencies).reduce((a, v) => a + v.value!, 0)
+    ? sumRawValues(
+        Object.values(traced.dependencies).map((value) => value.value!),
+      )
     : null;
   if (total !== null && !Number.isFinite(total)) {
     traced.provenance.canCalculate = false;
@@ -233,34 +255,43 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         continue;
       }
       const slot = archerySlot(item.slotId) ?? item.slotId;
-      const loadoutSlot = equipmentLoadoutSlot(slot, build.weaponHands?.[id]);
-      if (!slot || !loadoutSlot || slots.has(loadoutSlot)) {
-        issues.push('裝備部位未知或重複：' + id);
-        continue;
-      }
-      slots.add(loadoutSlot);
       const definitions = release.equipment.filter(
         (d) =>
           (item.definitionId === undefined || d.id === item.definitionId) &&
           (release.equipmentDevelopment ||
             item.setId === undefined ||
             d.setId === item.setId) &&
-          (!item.affixLayout || d.requiredLevel === item.equipmentLevel) &&
+          (!item.affixLayout ||
+            (d.loadout?.equipmentLevel ?? d.requiredLevel) ===
+              item.equipmentLevel) &&
           (archerySlot(d.slotId) ?? d.slotId) === slot &&
           d.tierId === item.tierId &&
           d.quality === item.quality,
       );
       const definition = definitions.length === 1 ? definitions[0] : undefined;
+      const role = definition?.loadout?.slot;
+      const physicalSlot = equipmentLoadoutSlot(slot, build.weaponHands?.[id]);
+      const loadoutSlot =
+        physicalSlot === slot
+          ? (archerySlot(slot) ?? archerySlot(role) ?? role ?? slot)
+          : physicalSlot;
+      if (!loadoutSlot || slots.has(loadoutSlot)) {
+        issues.push('裝備部位未知或重複：' + id);
+        continue;
+      }
+      slots.add(loadoutSlot);
       const group = equipmentSetGroup(slot);
+      const rangedRole = archerySlot(role);
+      const setGroup = rangedRole ? 'LOADOUT_RANGED' : group;
       const setId =
-        group === 'ARCHERY' || release.equipmentDevelopment
+        (group === 'ARCHERY' && !rangedRole) || release.equipmentDevelopment
           ? (item.setId ?? definition?.setId)
           : definition?.setId;
       if (setId) {
         const byGroup = setGroups.get(setId) ?? new Map<string, Set<string>>();
-        const members = byGroup.get(group) ?? new Set<string>();
+        const members = byGroup.get(setGroup) ?? new Set<string>();
         members.add(loadoutSlot);
-        byGroup.set(group, members);
+        byGroup.set(setGroup, members);
         setGroups.set(setId, byGroup);
       }
       if (group === 'ARCHERY') continue;
@@ -314,7 +345,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
             id +
             ':affix:' +
             affix.affixId +
-            (item.affixLayout ? ':' + index : ''),
+            (item.affixLayout ? ':' + (index + 1) : ''),
           label: (item.name ?? id) + ' 詞條 ' + def.name,
           value: affix.effective,
         });
@@ -324,6 +355,12 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       result.arenaEffects = resolveArenaEffects(arena, 'PVP');
     for (const [id, groups] of setGroups) {
       const set = release.equipmentSets?.find((s) => s.id === id);
+      const logicalRanged = groups.get('LOADOUT_RANGED');
+      groups.delete('LOADOUT_RANGED');
+      if (logicalRanged?.size === 1)
+        warnings.push('弓箭與射玦尚未配成同套，未計入套裝件數：' + id);
+      if (logicalRanged?.size === 2 && set?.group === 'ARCHERY')
+        groups.set('ARCHERY', logicalRanged);
       if (set && !set.group) {
         const main = [
           ...(groups.get('MAIN_HAND_ACCESSORY') ?? []),
@@ -331,6 +368,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
         ];
         groups.delete('MAIN_HAND_ACCESSORY');
         groups.delete('ARMOR');
+        if (logicalRanged?.size === 2) main.push('ranged-pair');
         if (main.length) groups.set('LEGACY', new Set(main));
       }
       for (const [group, members] of groups) {
@@ -393,7 +431,7 @@ export function aggregateStats(request: EngineRequest): Aggregation {
       statId: stat.id,
       unit: stat.unit,
       contributions: structuredClone(list),
-      ...sum(list, version, request.onlyExplicit, issues),
+      ...sumContributions(list, version, request.onlyExplicit, issues),
     };
   }
   return result;

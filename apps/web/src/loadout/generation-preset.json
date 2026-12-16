@@ -1,0 +1,38 @@
+{
+  "characterLevel": 100,
+  "worldLevel": 19,
+  "equipmentTier": 100,
+  "quality": "gold",
+  "school": "鳴金·虹",
+  "primaryMartialArt": "無名劍法",
+  "secondaryMartialArt": "無名槍法",
+  "resonanceTarget": 75,
+  "generationMode": "max",
+  "optimizationTarget": "dps",
+  "allowEstimatedValues": true,
+  "autoSelectSet": true,
+  "autoSelectAffixes": true,
+  "autoSelectTuning": true,
+  "lockedSlots": [],
+  "lockedAffixes": [],
+  "optimizationScope": "equipment",
+  "scenario": {
+    "enemy": "boss",
+    "judgmentResistance": 0.85,
+    "durationSeconds": 60,
+    "search": "balanced",
+    "retain": 5
+  },
+  "ui": {
+    "mode": "dual",
+    "resizable": true,
+    "collapsible": true,
+    "previewBeforeApply": true,
+    "autosaveDraft": true,
+    "manualSavePreset": true,
+    "livePanel": true,
+    "inlineEvidence": true,
+    "separateGenerationAndOptimization": true,
+    "replaceLegacyAfterAcceptance": true
+  }
+}

@@ -1,6 +1,12 @@
 export function archerySlot(slotId: string | undefined) {
   if (slotId === 'bow') return 'bow';
-  if (slotId === 'archery_ring' || slotId === 'archery-ring')
+  if (
+    slotId === 'archery_ring' ||
+    slotId === 'archery-ring' ||
+    slotId === 'archery-jade' ||
+    slotId === 'archeryjade' ||
+    slotId === 'archeryJade'
+  )
     return 'archery-ring';
   return undefined;
 }

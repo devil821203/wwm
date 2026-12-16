@@ -133,15 +133,8 @@ export function generateIdealGear(input: GenerationRequest) {
     }
     for (const id of def.allowedAffixIds) {
       const cap = capFor(id);
-      if (
-        !cap ||
-        cap.maximum.status !== 'RECORDED' ||
-        cap.minimum?.status !== 'RECORDED' ||
-        !cap.precisionVerified ||
-        cap.step === null ||
-        cap.roundingRule === null
-      ) {
-        result.issues.push('缺少完整明確當階上限/下限/步進：' + id);
+      if (!cap || cap.maximum.status !== 'RECORDED') {
+        result.issues.push('缺少明確的當階上限規則：' + id);
         return result;
       }
     }

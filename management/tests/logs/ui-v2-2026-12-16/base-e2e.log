@@ -1,0 +1,31 @@
+pnpm.cmd : [WebServer] (node:23792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+位於 線路:2 字元:391
++ ... og -Tail 10;pnpm.cmd exec playwright test tests/e2e/loadout.spec.ts - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 2 workers
+
+(node:25516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [mobile-chromium] › tests\e2e\loadout.spec.ts:12:1 › 配裝雙模式同步裝備、鎖定、復原及草稿 (5.0s)
+  ok  1 [desktop-chromium] › tests\e2e\loadout.spec.ts:12:1 › 配裝雙模式同步裝備、鎖定、復原及草稿 (5.2s)
+  ok  4 [desktop-chromium] › tests\e2e\loadout.spec.ts:76:1 › 空白配裝一鍵預覽十槽滿值，取消、套用與復原 (7.8s)
+  ok  3 [mobile-chromium] › tests\e2e\loadout.spec.ts:76:1 › 空白配裝一鍵預覽十槽滿值，取消、套用與復原 (8.8s)
+  ok  5 [desktop-chromium] › tests\e2e\loadout.spec.ts:260:1 › 資料維護將待審核上限與版本規則分開 (2.3s)
+  ok  6 [mobile-chromium] › tests\e2e\loadout.spec.ts:260:1 › 資料維護將待審核上限與版本規則分開 (1.8s)
+  ok  7 [desktop-chromium] › tests\e2e\loadout.spec.ts:270:1 › 工作台欄寬可鍵盤調整且養成草稿可重載 (4.1s)
+  ok  8 [mobile-chromium] › tests\e2e\loadout.spec.ts:270:1 › 工作台欄寬可鍵盤調整且養成草稿可重載 (4.3s)
+  ok  9 [desktop-chromium] › tests\e2e\loadout.spec.ts:337:1 › 工作台 DPS 真實循環排序及候選套用保留既有鎖定 (3.7s)
+  ok 10 [mobile-chromium] › tests\e2e\loadout.spec.ts:337:1 › 工作台 DPS 真實循環排序及候選套用保留既有鎖定 (3.7s)
+  ok 11 [desktop-chromium] › tests\e2e\loadout.spec.ts:394:1 › 裝備庫批次匯入與下載保留裝備 ID 及版本來源 (3.7s)
+  ok 12 [mobile-chromium] › tests\e2e\loadout.spec.ts:394:1 › 裝備庫批次匯入與下載保留裝備 ID 及版本來源 (3.7s)
+
+  12 passed (44.8s)

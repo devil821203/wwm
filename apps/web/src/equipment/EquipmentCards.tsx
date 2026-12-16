@@ -89,23 +89,95 @@ export default function EquipmentCards({
   onOpen: (item: EquipmentInstance) => void;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+  const [tier, setTier] = useState('');
+  const [quality, setQuality] = useState('');
+  const [origin, setOrigin] = useState('');
   const equipped = new Set(builds.flatMap((build) => build.equipmentIds));
+  const levels = [
+    ...new Set(
+      equipment.map(
+        (item) => item.equipmentLevel?.toString() ?? item.tierId ?? '未知',
+      ),
+    ),
+  ];
+  const qualities = [
+    ...new Set(equipment.map((item) => item.quality ?? '未知')),
+  ];
+  const search = query.trim().toLocaleLowerCase();
   const visible = equipment.filter(
     (item) =>
-      filter === 'all' ||
-      (filter === 'equipped'
-        ? equipped.has(item.id)
-        : filter === 'owned'
-          ? item.creationMethod !== 'GENERATED'
-          : filter === 'virtual'
-            ? item.creationMethod === 'GENERATED'
-            : slot(item) === filter),
+      (filter === 'all' ||
+        (filter === 'equipped'
+          ? equipped.has(item.id)
+          : filter === 'owned'
+            ? item.creationMethod !== 'GENERATED'
+            : filter === 'virtual'
+              ? item.creationMethod === 'GENERATED'
+              : slot(item) === filter)) &&
+      (!tier ||
+        (item.equipmentLevel?.toString() ?? item.tierId ?? '未知') === tier) &&
+      (!quality || (item.quality ?? '未知') === quality) &&
+      (!origin || item.creationMethod === origin) &&
+      (!search ||
+        (item.name ?? '').toLocaleLowerCase().includes(search) ||
+        item.id.includes(search)),
   );
   return (
     <section className="equipment-library" aria-labelledby="inventory-title">
       <div className="inventory-heading">
         <h2 id="inventory-title">所有裝備（{equipment.length}）</h2>
         <span>顯示 {visible.length} 件</span>
+      </div>
+      <div className="equipment-filters" aria-label="搜尋與篩選">
+        <label>
+          搜尋裝備
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <label>
+          階級
+          <select
+            value={tier}
+            onChange={(event) => setTier(event.target.value)}
+          >
+            <option value="">全部階級</option>
+            {levels.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          品質
+          <select
+            value={quality}
+            onChange={(event) => setQuality(event.target.value)}
+          >
+            <option value="">全部品質</option>
+            {qualities.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          建立來源
+          <select
+            value={origin}
+            onChange={(event) => setOrigin(event.target.value)}
+          >
+            <option value="">全部來源</option>
+            <option value="SCREENSHOT">截圖</option>
+            <option value="GENERATED">生成</option>
+            <option value="MANUAL">手動</option>
+          </select>
+        </label>
       </div>
       <div className="equipment-filters" role="group" aria-label="篩選裝備">
         {filters.map(([id, label]) => (

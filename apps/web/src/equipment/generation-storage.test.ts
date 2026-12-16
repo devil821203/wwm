@@ -41,3 +41,35 @@ describe('S12 unified generation storage', () => {
     }
   });
 });
+
+it('round-trips a MAX preview with a missing lower bound as unverified', async () => {
+  const db = new PlayerDatabase('max-preview-' + crypto.randomUUID());
+  const restoredDb = new PlayerDatabase('max-restore-' + crypto.randomUUID());
+  const repository = new PlayerRepository(db);
+  const restored = new PlayerRepository(restoredDb);
+  try {
+    const request = generationFixture();
+    request.mode = 'PERFECT_LEGAL';
+    request.affixes = [];
+    delete request.release.affixCaps[0].minimum;
+    const maximum = request.release.affixCaps[0].maximum;
+    if (maximum.status !== 'RECORDED')
+      throw new Error('Missing fixture maximum');
+    maximum.value = 84.08;
+    await db.dataReleases.put(request.release);
+
+    const preview = generateIdealGear(request);
+    expect((await repository.snapshot()).equipment).toEqual([]);
+    const candidate = preview.candidates[0];
+    await repository.saveEquipment(candidate, []);
+    await restored.importJson(await repository.exportJson());
+
+    const [item] = (await restored.snapshot()).equipment;
+    expect(item.id).toBe(candidate.id);
+    expect(item.validation.status).toBe('UNVERIFIED');
+    expect(item.affixes[0].effective).toEqual(maximum);
+  } finally {
+    await db.delete();
+    await restoredDb.delete();
+  }
+});

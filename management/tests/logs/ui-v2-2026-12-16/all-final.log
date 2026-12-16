@@ -1,0 +1,110 @@
+RUN  v3.2.7 <workspace>/packages/game-data
+
+ ✓ src/equipment-generation.test.ts (10 tests) 61ms
+ ✓ src/equipment-rules.test.ts (35 tests) 72ms
+ ✓ src/value-resolution.test.ts (33 tests) 45ms
+ ✓ src/schemas.test.ts (51 tests) 69ms
+ ✓ src/import-review.test.ts (16 tests) 72ms
+ ✓ src/player-schemas.test.ts (14 tests) 46ms
+ ✓ src/equipment-evidence.test.ts (5 tests) 28ms
+ ✓ src/damage-contract.test.ts (3 tests) 29ms
+ ✓ src/version-contracts.test.ts (5 tests) 15ms
+ ✓ src/ocr-trace.test.ts (3 tests) 19ms
+ ✓ src/path-coverage.test.ts (2 tests) 4ms
+
+ Test Files  11 passed (11)
+      Tests  177 passed (177)
+   Start at  11:14:15
+   Duration  10.25s (transform 902ms, setup 0ms, collect 6.93s, tests 460ms, environment 2ms, prepare 4.57s)
+
+
+ RUN  v3.2.7 <workspace>/packages/stat-engine
+
+ ✓ src/measurement.test.ts (13 tests) 199ms
+ ✓ src/engine.test.ts (33 tests) 254ms
+ ✓ src/paths.test.ts (1 test) 146ms
+ ✓ src/sets.test.ts (2 tests) 76ms
+ ✓ src/panel-effects.test.ts (3 tests) 10ms
+
+ Test Files  5 passed (5)
+      Tests  52 passed (52)
+   Start at  11:14:28
+   Duration  8.23s (transform 1.23s, setup 0ms, collect 5.83s, tests 685ms, environment 1ms, prepare 2.91s)
+
+
+ RUN  v3.2.7 <workspace>/packages/combat-engine
+
+ ✓ src/engine.test.ts (30 tests) 634ms
+ ✓ src/simulation.test.ts (9 tests) 4310ms
+   ✓ S11 synthetic simulation > replays seed zero including serialized input without mutation  726ms
+   ✓ S11 synthetic simulation > uses distinct seeds, exact outcomes and an analytic expectation  2609ms
+   ✓ S11 synthetic simulation > shares buff/DOT scheduling and attribution across both modes  526ms
+ ✓ src/paths.test.ts (1 test) 127ms
+
+ Test Files  3 passed (3)
+      Tests  40 passed (40)
+   Start at  11:14:40
+   Duration  11.05s (transform 1.86s, setup 0ms, collect 7.06s, tests 5.07s, environment 1ms, prepare 1.79s)
+
+
+ RUN  v3.2.7 <workspace>/packages/optimizer
+
+ ✓ src/index.test.ts (10 tests) 566ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  11:14:55
+   Duration  3.98s (transform 736ms, setup 0ms, collect 2.21s, tests 566ms, environment 0ms, prepare 413ms)
+
+
+ RUN  v3.2.7 <workspace>/apps/web
+
+ ✓ src/loadout/review-100.test.ts (5 tests) 435ms
+ ✓ src/measurement/MeasurementWorkspace.test.tsx (3 tests) 1958ms
+   ✓ S09 observation UI and input > saves explicit form input without changing coefficient data  1770ms
+ ✓ src/equipment/ocr/OcrPanel.test.tsx (2 tests) 1043ms
+   ✓ OCR candidate review UI > requires an explicit add action and exposes unknown confidence  607ms
+   ✓ OCR candidate review UI > does not claim metadata was applied when a manual value is protected  435ms
+ ✓ src/equipment/EquipmentWorkshop.test.tsx (3 tests) 1116ms
+   ✓ S12 equipment workshop > previews chengyin estimates, opens shared editor and clears stale output  768ms
+ ✓ src/calculation/DamageWorkspace.test.tsx (2 tests) 611ms
+   ✓ S08 damage trace UI > shows estimated dependencies, clears stale results when filtering and keeps DPS unavailable  451ms
+ ✓ src/optimization/OptimizationWorkspace.test.tsx (3 tests) 771ms
+   ✓ S13 optimization UI > cancels, isolates stale worker messages, restarts and terminates on unmount  578ms
+ ✓ src/preview/SplendorPreview.test.tsx (2 tests) 934ms
+   ✓ 鳴金·虹試算配置 > 切換配置時顯示所選面板並保留所選心法  596ms
+   ✓ 生成外部配置並列出人物、裝備及心法的貢獻  336ms
+ ✓ src/player/CharacterWorkspace.test.tsx (3 tests) 1215ms
+   ✓ 角色與配置畫面 > creates a candidate-path draft and stores its default Build  780ms
+ ✓ src/loadout/LoadoutPanel.test.tsx (1 test) 578ms
+   ✓ uses the existing engine to compare drafts, count a ranged pair once and show each positional contribution  576ms
+ ✓ src/rotation/RotationWorkspace.test.tsx (2 tests) 1079ms
+   ✓ S10 rotation editor > validates a fixed rotation and reports cooldown errors after editing  807ms
+ ✓ src/equipment/EquipmentRulesPanel.test.tsx (3 tests) 355ms
+ ✓ src/equipment/equipment-storage.test.ts (8 tests) 260ms
+ ✓ src/equipment/EquipmentCards.test.tsx (2 tests) 906ms
+   ✓ 裝備卡片 > 顯示待核對的截圖詞條，篩選部位並開啟編輯  751ms
+ ✓ src/player/database.test.ts (12 tests) 421ms
+ ✓ src/optimization/optimization-storage.test.ts (1 test) 270ms
+ ✓ src/loadout/loadout-generation.test.ts (6 tests) 192ms
+ ✓ src/simulation/SimulationWorkspace.test.tsx (3 tests) 448ms
+   ✓ S11 worker lifecycle > cancels, isolates old messages, restarts and terminates on unmount  324ms
+ ✓ src/rotation/rotation-storage.test.ts (2 tests) 136ms
+ ✓ src/equipment/generation-storage.test.ts (2 tests) 103ms
+ ✓ src/App.test.tsx (2 tests) 252ms
+ ✓ src/loadout/loadout-plans.test.ts (1 test) 57ms
+ ✓ src/measurement/measurement-storage.test.ts (3 tests) 120ms
+ ✓ src/loadout/loadout-affixes.test.ts (1 test) 43ms
+ ✓ src/loadout/loadout-sets.test.ts (1 test) 34ms
+ ✓ src/equipment/ocr/ocr.test.ts (16 tests) 30ms
+ ✓ src/equipment/editor-model.test.ts (7 tests) 14ms
+ ✓ src/loadout/loadout-draft.test.ts (2 tests) 13ms
+ ✓ src/player/splendor-reference.test.ts (2 tests) 7ms
+ ✓ src/player/recorded-mapping.test.ts (2 tests) 6ms
+ ✓ src/equipment/image-input.test.ts (3 tests) 4ms
+ ✓ src/loadout/loadout-history.test.ts (2 tests) 3ms
+
+ Test Files  31 passed (31)
+      Tests  107 passed (107)
+   Start at  11:15:03
+   Duration  126.12s (transform 2.56s, setup 66.22s, collect 29.14s, tests 13.41s, environment 103.25s, prepare 13.57s)

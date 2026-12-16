@@ -598,3 +598,103 @@ Windows 本機 pnpm.cmd lint、pnpm.cmd build 通過。pnpm.cmd exec playwright 
 ## 2026-12-14 工坊裝備草稿捷徑
 
 pnpm.cmd lint 通過。首次建置發現裝備等級可為 null，修正草稿映射後 pnpm.cmd build 通過。pnpm.cmd exec playwright test tests/e2e/equipment-editor.spec.ts tests/e2e/generation.spec.ts --workers=2 --reporter=list 共 16 項通過、0 失敗。
+
+## 2026-12-14 UI-00／UI-02 單件滿值預覽
+
+- 基線 `54eeca6`，Windows，pnpm 10.6.5。初次 Corepack 因簽章金鑰錯誤無法啟動，改用本機 npm 快取內的 pnpm。
+- `pnpm --filter @wwm/game-data test src/equipment-generation.test.ts`：修正前新增案例 1 失敗、既有 9 通過。輸入 84.08、缺下限，預期 PARTIAL，實際 BLOCKED。
+- `pnpm --filter @wwm/game-data test`：修正後 177 通過、0 失敗。已記錄上限 84.08 原精度，候選 UNVERIFIED，隨機模式仍阻擋。
+- `pnpm --filter @wwm/web exec vitest run src/equipment/generation-storage.test.ts src/equipment/EquipmentWorkshop.test.tsx`：5 通過、0 失敗。預覽時庫存仍空，保存與備份還原保留 ID、來源、84.08 及 UNVERIFIED。
+- `pnpm build`、`pnpm lint`：通過。建置有既有 Rollup 相依套件註解及輸出 chunk 警告。
+- `pnpm test:e2e tests/e2e/generation.spec.ts --grep 空白工作區` 及 `--grep 未填詞條`：各 2 通過、0 失敗。桌面及手機 Chromium 分別驗證空白環境阻塞、合成規則免填詞的單件 MAX 預覽。首輪平行執行共用 4173 連接埠，2 項因預覽伺服器關閉失敗，獨立重跑通過。
+- `node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs`：3 通過、0 失敗。
+- G01 十槽、完整雙模式與人工驗收待執行。上述測試使用合成規則或現有來源模板。
+- pnpm test：361 項通過、0 失敗。啟動於基線，Web 套件執行時已包含新增整合測試；資料套件修正後的結果單列於上。
+- pnpm typecheck、變更程式及測試的 Prettier 檢查與 git diff --check 均通過。
+
+
+### UI-01／UI-02 十槽服務及快照
+
+`pnpm --filter @wwm/web exec tsc --noEmit` 通過。`pnpm --filter @wwm/web exec vitest run src/loadout` 重測 4 項通過、0 失敗。初次合成資料用 UI 部位名稱作版本 ID，三個大寫 ID 不符合既有 schema，改用合法小寫 ID 後通過。驗證十槽完整、配對、六詞、固定詞可與調律重複、鎖定、未知診斷、過期預覽、復原重做。正式資料及瀏覽器流程待驗收。新增 `apps/web/src/loadout/loadout-{history,generation}{,.test}.ts`。
+
+
+### UI-01／UI-03／UI-04 草稿與雙模式初版
+
+`pnpm --filter @wwm/web exec vitest run src/loadout` 6 通過；`pnpm --filter @wwm/web exec tsc --noEmit` 與 `pnpm --filter @wwm/web build` 通過；`pnpm test:e2e tests/e2e/loadout.spec.ts` 桌面及手機 Chromium 各 1 通過。瀏覽器操作由備份匯入一件頭盔，在遊戲式選裝鎖定，切換試算表驗證鎖定，同步復原重做，刷新查核草稿及 ID。
+
+
+UI-02 版本位置詞池與頁面接線：pnpm --filter @wwm/game-data test 177 通過，pnpm --filter @wwm/web exec vitest run src/loadout 6 通過，Web build 及型別通過，pnpm test:e2e tests/e2e/loadout.spec.ts 4 通過。合成版空白草稿可一鍵產生十槽，取消無副作用，套用及復原均通過。
+
+
+UI-06 首批：pnpm --filter @wwm/stat-engine test 48 通過；pnpm --filter @wwm/stat-engine build 及 pnpm --filter @wwm/web exec tsc --noEmit 通過；pnpm --filter @wwm/web exec vitest run src/loadout 7 通過。合成測試由 100 基礎值、10×80 基礎裝備、48×100 詞條、9 件門檻 10 得到 5710，固定詞重複與弓箭射玦配對均正確計算。
+
+
+UI-03／04：pnpm --filter @wwm/web exec vitest run src/loadout 8 通過；Web 型別與 build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 共 4 通過，兩種 Chromium 皆驗證合法與非法 TSV 及原子復原。
+
+
+UI-08 及 UI-06 瀏覽器回歸：pnpm --filter @wwm/web exec tsc --noEmit 和 Web build 通過；pnpm --filter @wwm/web exec vitest run src/loadout 9 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 4 通過。Playwright 驗證命名快照獨立、比較、載入草稿，並核對裸裝 100、生成預覽 5700、批次編輯後 5631。單元驗證方案版本、來源、鎖定、JSON 往返及拒絕重複 ID。
+
+
+UI-04：修正產生程式碼的換行跳脫後，Web 型別與 build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 4 通過。兩種 Chromium 皆驗證 Shift 方向鍵選取兩格，複製成 TSV、選取 MAX 預覽可套用。
+
+
+UI-09：Web tsc、build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 6 通過，桌面及手機都查核 100 階待審核 90.6 與原始截圖轉寫來源，缺失版本保持未知。
+
+
+UI-03／05／07／08：pnpm --filter @wwm/optimizer test 10 通過；pnpm --filter @wwm/web exec vitest run src/loadout src/optimization 13 通過，裝備卡片 2 通過；Web build 通過。工作台 Chromium 測試先 8 項通過，追加 DPS 排序測試首輪因匯入後有兩個 status 選擇器而失敗，限定匯入訊息後桌面／手機 2 項通過。驗證 730 DPS、鎖定頭盔不換、套用更新武器；1280×720、1920×1080 及 390×844 檢查欄寬、草稿和主要控件。理論養成型別首輪缺 innerWays 版本字典，保留既有 ID／重數後建置通過。
+
+
+生成策略、套裝及 UI-10：pnpm --filter @wwm/web exec vitest run src/loadout 13 通過，pnpm --filter @wwm/stat-engine test 49 通過；pnpm lint、pnpm typecheck、pnpm test、pnpm build 皆通過；更新工作台後另跑 Web build 與 pnpm test:e2e，全量 66 通過（桌面／手機各 33）。初次預估 fixture 指向未註冊的公式 ID，改用資料包現有合成公式後重測通過；既有 Playwright 歷史截圖保留原檔。
+
+
+既有配置橋接與裝備庫備份：TypeScript 與 Web build 通過；pnpm test:e2e tests/e2e/loadout.spec.ts 12 通過。由舊版配置預覽載入頭盔與武器後執行最佳化；裝備批次一進一出比對 4 個 ID 與原版本來源。修正確認文字的換行跳脫後重跑通過。
+
+
+## UI-10 最終全量回歸
+
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build` 均通過。單元與整合共 378 通過、0 失敗，分別為資料 177、數值 49、戰鬥 40、最佳化 10、Web 102。
+- `pnpm test:e2e` 68 通過、0 失敗，桌面與手機 Chromium 各 34 項。新增驗收包含已保存生成預設、批次套裝、組字鍵盤防護及 Tab、裝備另存入庫、儲存配額失敗後重試，以及原有備份流程。中途發現批次套裝與生成方式選擇器的可存取標籤不一致，加入明確標籤後全量通過。
+- Windows／Intel Core i7-1255U／約 16 GB 記憶體，全量 Playwright 併發 6；合成 10 槽、48 詞條、11 定義，按下生成至瀏覽器預覽出現的單次量測為桌面 286 ms、手機模擬 298 ms。此為本次樣本，尚無正式資料負載或一般編輯 p95。
+- `node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs` 來源模板基準 3 項通過。全庫 `pnpm format:check` 發現 143 個未修改檔案不符合格式，僅檢查本次程式變更檔均通過。
+- 本輪產生的既有歷史截圖測試輸出與原歷史檔分開處理，Git 追蹤的歷史截圖保持原位元。正式遊戲資料和人工驗收仍待完成。
+
+
+## 2026-12-16　UI-00–10 空白工作台增量驗收
+
+Windows，Intel Core i7-1255U，Node 24.24.0，pnpm 10.6.5（由既有離線快取裝到 .tools/ui16），Vitest 3.2.7，Playwright Chromium 桌面及 Pixel 7 模擬。原始執行日誌在 .tools/ui16/。版控證據 [logs/ui-v2-2026-12-16](logs/ui-v2-2026-12-16/) 使用 UTF-8，已將工作樹絕對路徑改為 <workspace>。PowerShell 對原生程式 stderr 的 NativeCommandError 包裝包括非失敗警告，結果依退出碼與報表判斷。
+
+|代號|命令與輸入|實際結果及證據|
+|---|---|---|
+|B|pnpm --filter @wwm/web exec vitest run src/loadout；pnpm exec playwright test tests/e2e/loadout.spec.ts --workers=2；node .tools/ui16/repro.cjs|基線 14、12 通過，乾淨環境生成 disabled=true、空槽 10，選單無版本。baseline、base-e2e、repro.log|
+|U|pnpm --filter @wwm/web exec vitest run src/loadout；pnpm --filter @wwm/web exec vitest run src/loadout/review-100.test.ts|核心先 17，加入方案驗證後 18；最後來源專檔 5 通過。關閉預估阻擋頭胸，非法部位、重複調律、錯誤鎖定和方案竄改均拒絕。source.log|
+|D|node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs；上列來源專檔|模板 3 通過，來源三份 SHA-256 與各槽映射通過。git diff --exit-code -- data equiement-recognition.md management/tests/artifacts 無差異。template、source.log|
+|P|pnpm --filter @wwm/stat-engine exec vitest run|52 通過。P01 通用換鳴金外功減 148/297、鳴金增加 148/297，P02 氣血 221112，P03 兩門裂石 139–278，估算穿透 18.7，P04 切換手持不變。參數取自規格，無校準結論。stat-final.log|
+|A|pnpm lint、pnpm typecheck、pnpm test、pnpm build、pnpm --filter @wwm/web build，變更程式檔 pnpm exec prettier --check 及 pnpm exec eslint|根腳本測試當時 381 通過。型別、Lint、建置、變更檔格式和 ESLint 通過。最後綁定來源連結後重跑 Web build。既有 Zod 註解及大於 500 kB 的產物警告保留。lint-final、typecheck、build3、build-pinned、final-format.log|
+|E|pnpm test:e2e --workers=4|70 通過、0 失敗，桌面與手機各 35。含 1280×720、1920×1080、390×844、備份、Worker、舊版與雙模式。full.log|
+
+### 本機候選與 G01–G10、U01–U06
+
+未匯入角色、裝備或版本，預設生成十槽。八件各六詞，46 個直接來源記錄仍待審核，2 個頭胸定音為預估。另有頭盔兩個預估基礎、衣服兩個未知基礎。飲羽同套兩件零普通詞、統計一次。十件均 UNVERIFIED。已有完整合成規則的 G01 仍通過，正式國際服 G01 未驗收。裝備庫未因套用草稿而寫入。
+
+Playwright 在遊戲式將主武器固定詞改為 84.08、鎖詞和套裝，重新生成後 ID 與值不變。表格非法兩列均診斷，合法 84.13 與 80 批次有差值，套用、復原、重做、切回顯示 84.1、命名與重新整理成功。貼上為瀏覽器 ClipboardEvent，未讀取系統剪貼簿。P05 缺資料未計入。O01–04 依既有 Worker、枚舉及取消回歸，不宣稱正式 DPS 或全局最優。
+
+預設十槽生成到預覽單次桌機 305 ms、手機 239 ms。另用 node .tools/ui16/visual.mjs 在 production preview 的 1280×720 Chromium，主武器固定詞連改 20 次，80 至 81.9，每次遞增 0.1。從按更新到裝備小計 DOM 變更後下一次 requestAnimationFrame，最近秩 p95 為 19.6 ms，未包含打字、網路或正式版全量角色。見 perf.log、workbench.png、spreadsheet.png、narrow.png。
+
+### 失敗與修正
+
+1. 來源定音 JSON 的 TypeScript 聯集型別推斷不一致，改用明確 name/max 型別。Playwright 經 fixture 載入 JSON 需要 type=json，已加 import attributes。Lint 另發現全形空白與元件混合匯出，已移除並拆分，重測通過。
+2. 首次可執行的新舊工作台 E2E 為 12 過、2 敗，預覽顯示名稱時漏掉套裝 ID。補回 ID，原斷言保留。並行建置曾讀到正在產生的 schemas.js，改用完整依賴建置後再執行前端建置，通過。
+3. 第二次定向回歸原 12 項皆過，新 2 項於窄屏規格試算選單逾時。移出焦點會改變高度的固定容器、穩定面板尺寸並新增可見性斷言，最後完整 70 項通過。歷史截圖由驗收前備份逐檔核對 Git blob 後復原。
+
+
+### 最終五套件重跑
+
+程式 fd61108。pnpm -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1 退出碼 0。game-data 177、stat-engine 52、combat-engine 40、optimizer 10、Web 107，共 386 項通過，0 失敗。見 [all-final.log](logs/ui-v2-2026-12-16/all-final.log)。最終來源連結固定至 b4c587c，與本機基線的上述三份來源無差異；變更後重跑來源專檔、格式、受影響 ESLint、Web build、完整 Vitest 與瀏覽器小計量測。70 項 Playwright 完整回歸在最後調整來源連結前執行。
+
+## 2026-12-16 dev 分支合併回歸
+
+Windows、Node 22.14.0、pnpm 10.6.5、Playwright Chromium 桌面及手機。基準為本機 `5655239`、遠端 `c09a915`。首輪 `pnpm.cmd test` 發現十九級本機證據不符合外部來源登錄契約，保留原始快照與雜湊並將索引移至來源更新日誌。續跑發現工作台面板拒絕無分組的合成弓箭配對，沿用相符配對計一件的版本規則。三項 E2E 各在桌面與手機重現，包含上述面板問題，以及兩項仍假設沒有內建版本的案例。同步調整後，工坊與資料維護分別驗證內建開發版本及待審核資料的行為。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build`、變更程式的 `pnpm.cmd exec prettier --check --end-of-line auto` 及 `git diff --cached --check` 通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 共 407 項通過（177／67／42／10／111）；`node --test tools/check-splendor-template.test.mjs` 3 項通過。十九級原始快照的 SHA-256 與登記相符。
+
+修正後第一次全量 E2E 有 78 項通過，兩項手機案例因 G: 空間不足而在寫入下載或瀏覽器產物時失敗。以 `pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 下的測試目錄>` 完整重跑，桌面與手機 Chromium 各 40 項通過，共 80 項，0 失敗。本機日誌位於 `.tools/dev-sync-unit-final.log`、`.tools/dev-sync-e2e-final.log`、`.tools/dev-sync-e2e-rerun.log`、`.tools/dev-sync-build.log`、`.tools/dev-sync-lint.log` 及 `.tools/dev-sync-typecheck-final.log`。

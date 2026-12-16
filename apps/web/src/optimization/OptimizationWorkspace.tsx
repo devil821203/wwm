@@ -1,7 +1,11 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { PlayerArchive } from '@wwm/game-data';
-import type { OptimizationRequest, OptimizationResult } from '@wwm/optimizer';
+import {
+  optimizationSlot,
+  type OptimizationRequest,
+  type OptimizationResult,
+} from '@wwm/optimizer';
 import { playerRepository } from '../player/database';
 export default function OptimizationWorkspace({
   onSimulate,
@@ -51,10 +55,15 @@ export function OptimizationPanel({
   archive,
   buildId,
   onSimulate,
+  loadout,
 }: {
   archive: PlayerArchive;
   buildId: string;
   onSimulate?: (id: string) => void;
+  loadout?: {
+    fixedLocks: Record<string, string>;
+    onPreview: (ids: string[]) => void;
+  };
 }) {
   const build = archive.builds.find((b) => b.id === buildId)!,
     character = archive.characters.find((c) => c.id === build.characterId)!;
@@ -64,18 +73,27 @@ export function OptimizationPanel({
   const inventory = archive.equipment.filter(
     (e) => e.gameVersionId === character.gameVersionId,
   );
+  const slotOf = (item: (typeof inventory)[number]) =>
+    optimizationSlot(item, release, Boolean(loadout));
   const availableSlots = [
-    ...new Set(inventory.flatMap((e) => (e.slotId ? [e.slotId] : []))),
+    ...new Set(
+      inventory.flatMap((item) => {
+        const slot = slotOf(item);
+        return slot ? [slot] : [];
+      }),
+    ),
   ].sort();
   const [slots, setSlots] = useState(availableSlots),
-    [locked, setLocked] = useState<Record<string, string>>({});
+    [locked, setLocked] = useState<Record<string, string>>(
+      loadout?.fixedLocks ?? {},
+    );
   const [excluded, setExcluded] = useState<string[]>([]),
     [costs, setCosts] = useState<Record<string, string>>({}),
     [budget, setBudget] = useState('');
   const [minimums, setMinimums] = useState<Record<string, string>>({}),
     [sets, setSets] = useState<Record<string, string>>({});
   const [method, setMethod] = useState<'AUTO' | 'BEAM'>('AUTO'),
-    [topK, setTopK] = useState('3'),
+    [topK, setTopK] = useState(loadout ? '5' : '3'),
     [width, setWidth] = useState('20'),
     [limit, setLimit] = useState('1000');
   const [onlyExplicit, setOnlyExplicit] = useState(false),
@@ -125,6 +143,7 @@ export function OptimizationPanel({
           evaluatedAt: new Date().toISOString(),
         },
         slots,
+        ...(loadout ? { useLoadoutSlots: true } : {}),
         locked,
         excludedIds: excluded,
         minimumStats: Object.fromEntries(
@@ -153,6 +172,7 @@ export function OptimizationPanel({
         new URL('./optimization.worker.ts', import.meta.url),
         { type: 'module' },
       );
+      const startedAt = performance.now();
       worker.current = current;
       setRequest(next);
       setBusy(true);
@@ -175,7 +195,9 @@ export function OptimizationPanel({
         } else {
           if (message.type === 'RESULT') {
             setResult(message.result);
-            setStatus('搜尋完成');
+            setStatus(
+              '搜尋完成 · ' + Math.round(performance.now() - startedAt) + ' ms',
+            );
           } else setStatus(message.message);
           current.terminate();
           worker.current = null;
@@ -198,6 +220,13 @@ export function OptimizationPanel({
       {release?.purpose === 'SYNTHETIC_TEST' && (
         <p>合成測試資料，非遊戲真實最優配裝。</p>
       )}
+      {loadout && (
+        <p>
+          搜尋情境：{character.name} · {release?.version.id ?? '版本未知'} ·
+          循環{' '}
+          {build.rotation ? build.rotation.durationMs / 1000 + ' 秒' : '未保存'}
+        </p>
+      )}
       <fieldset>
         <legend>搜尋部位與鎖定</legend>
         {availableSlots.map((slot) => (
@@ -206,6 +235,7 @@ export function OptimizationPanel({
               <input
                 type="checkbox"
                 checked={slots.includes(slot)}
+                disabled={Boolean(loadout?.fixedLocks[slot])}
                 onChange={(e) => {
                   clear();
                   setSlots((old) =>
@@ -226,7 +256,9 @@ export function OptimizationPanel({
             <label htmlFor={'lock-' + slot}>鎖定 {slot}</label>
             <select
               id={'lock-' + slot}
-              disabled={!slots.includes(slot)}
+              disabled={
+                !slots.includes(slot) || Boolean(loadout?.fixedLocks[slot])
+              }
               value={locked[slot] ?? ''}
               onChange={(e) => {
                 clear();
@@ -241,7 +273,7 @@ export function OptimizationPanel({
             >
               <option value="">不鎖定</option>
               {inventory
-                .filter((e) => e.slotId === slot)
+                .filter((e) => slotOf(e) === slot)
                 .map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.name ?? e.id}
@@ -338,6 +370,29 @@ export function OptimizationPanel({
           </div>
         ))}
       </details>
+      {loadout && (
+        <label>
+          搜尋預設
+          <select
+            defaultValue="balanced"
+            onChange={(event) => {
+              clear();
+              const speed = event.target.value;
+              setMethod(speed === 'quick' ? 'BEAM' : 'AUTO');
+              setWidth(
+                speed === 'quick' ? '12' : speed === 'deep' ? '60' : '20',
+              );
+              setLimit(
+                speed === 'quick' ? '100' : speed === 'deep' ? '4000' : '1000',
+              );
+            }}
+          >
+            <option value="quick">快速</option>
+            <option value="balanced">平衡</option>
+            <option value="deep">深度</option>
+          </select>
+        </label>
+      )}
       <label htmlFor="optimizer-method">搜尋方法</label>
       <select
         id="optimizer-method"
@@ -419,8 +474,13 @@ export function OptimizationPanel({
         <OptimizationOutput
           result={result}
           request={request}
+          previewOnly={Boolean(loadout)}
           onApply={async (ids) => {
             if (busy) return;
+            if (loadout) {
+              loadout.onPreview(ids);
+              return;
+            }
             setBusy(true);
             try {
               const id = await playerRepository.saveOptimizedBuild(
@@ -450,11 +510,13 @@ export function OptimizationOutput({
   request,
   onApply,
   busy,
+  previewOnly = false,
 }: {
   result: OptimizationResult;
   request: OptimizationRequest;
   onApply: (ids: string[]) => Promise<void>;
   busy: boolean;
+  previewOnly?: boolean;
 }) {
   return (
     <section aria-label="最佳化結果">
@@ -514,7 +576,9 @@ export function OptimizationOutput({
             disabled={busy}
             onClick={() => void onApply(row.equipmentIds)}
           >
-            另存候選 {i + 1} 並前往模擬
+            {previewOnly
+              ? '預覽候選 ' + (i + 1)
+              : '另存候選 ' + (i + 1) + ' 並前往模擬'}
           </button>
         </article>
       ))}

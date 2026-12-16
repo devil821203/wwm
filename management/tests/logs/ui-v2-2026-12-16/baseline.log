@@ -1,0 +1,15 @@
+RUN  v3.2.7 <workspace>/apps/web
+
+ ✓ src/loadout/loadout-generation.test.ts (6 tests) 344ms
+ ✓ src/loadout/LoadoutPanel.test.tsx (1 test) 610ms
+   ✓ uses the existing engine to compare drafts, count a ranged pair once and show each positional contribution  607ms
+ ✓ src/loadout/loadout-plans.test.ts (1 test) 212ms
+ ✓ src/loadout/loadout-sets.test.ts (1 test) 165ms
+ ✓ src/loadout/loadout-affixes.test.ts (1 test) 78ms
+ ✓ src/loadout/loadout-draft.test.ts (2 tests) 13ms
+ ✓ src/loadout/loadout-history.test.ts (2 tests) 4ms
+
+ Test Files  7 passed (7)
+      Tests  14 passed (14)
+   Start at  10:52:13
+   Duration  43.26s (transform 1.49s, setup 24.63s, collect 11.28s, tests 1.43s, environment 33.40s, prepare 4.95s)

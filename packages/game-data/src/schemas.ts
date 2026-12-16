@@ -189,6 +189,9 @@ export const StatDefinitionSchema = z.strictObject({
   unit: Text,
   description: Text,
   equipmentContributionOnly: z.literal(true).optional(),
+  panelGroup: z
+    .enum(['BASE', 'ATTRIBUTES', 'RATINGS', 'PENETRATION', 'DAMAGE'])
+    .optional(),
 });
 export const StatValueSchema = z.strictObject({
   statId: IdSchema,
@@ -412,6 +415,27 @@ export const ChengYinModelSchema = z.strictObject({
   precision: z.number().int().min(0).max(15).nullable(),
   precisionVerified: z.boolean(),
 });
+export const equipmentLoadoutSlots = [
+  'mainWeapon',
+  'offWeapon',
+  'head',
+  'chest',
+  'wrist',
+  'legs',
+  'ring',
+  'pendant',
+  'bow',
+  'archeryJade',
+] as const;
+
+const EquipmentLoadoutPolicySchema = z.strictObject({
+  slot: z.enum(equipmentLoadoutSlots),
+  equipmentLevel: Level.optional(),
+  positions: z.array(z.array(IdSchema).min(1)),
+  sourceIds: z.array(IdSchema).min(1),
+  tuningStage: z.number().int().nonnegative().safe().nullable(),
+});
+
 export const EquipmentDefinitionSchema = z.strictObject({
   ...entityBase,
   name: Text,
@@ -430,6 +454,7 @@ export const EquipmentDefinitionSchema = z.strictObject({
     })
     .optional(),
   legality: EquipmentLegalitySchema.optional(),
+  loadout: EquipmentLoadoutPolicySchema.optional(),
 });
 export const AffixDefinitionSchema = z.strictObject({
   ...entityBase,

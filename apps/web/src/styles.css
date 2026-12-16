@@ -932,3 +932,431 @@ input[type='range'] {
   padding-top: 10px;
   border-top: 1px dashed #465244;
 }
+
+.loadout-toolbar,
+.loadout-game nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.loadout-game {
+  display: grid;
+  grid-template-columns: minmax(10rem, 17rem) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.loadout-game nav {
+  flex-direction: column;
+}
+
+.loadout-table {
+  max-width: 100%;
+  overflow: auto;
+  margin-top: 1rem;
+}
+
+.loadout-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.loadout-table th,
+.loadout-table td {
+  padding: 0.5rem;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .loadout-game {
+    grid-template-columns: 1fr;
+  }
+
+  .loadout-game nav {
+    flex-direction: row;
+  }
+}
+
+.loadout-affixes {
+  list-style: none;
+  padding: 0;
+}
+
+.loadout-affixes form,
+.loadout-generation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.loadout-affixes form {
+  padding-block: 0.4rem;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.loadout-affixes form input[inputmode='decimal'] {
+  width: 7rem;
+}
+
+.loadout-table table {
+  min-width: 92rem;
+}
+
+.loadout-table th {
+  background: var(--panel, #1d2423);
+}
+
+.loadout-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.loadout-table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.loadout-table td[data-selected='true'] {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+
+.loadout-table .loadout-affixes form {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.loadout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--stat-width));
+  gap: 1rem;
+  align-items: start;
+}
+
+.loadout-layout .loadout-game {
+  grid-template-columns: minmax(0, var(--slot-width)) minmax(0, 1fr);
+}
+
+.loadout-layout[data-slots-hidden='true'] .loadout-game {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.loadout-layout[data-slots-hidden='true'] .loadout-game nav {
+  display: none;
+}
+
+.loadout-panel-shell {
+  position: sticky;
+  top: 0.5rem;
+  max-height: calc(100vh - 1rem);
+  overflow: auto;
+  z-index: 3;
+}
+
+.loadout-layout-controls {
+  margin-block: 0.5rem;
+}
+
+@media (max-width: 62rem) {
+  .loadout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loadout-layout .loadout-game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loadout-panel-shell {
+    grid-row: 1;
+    top: 0;
+    max-height: 32vh;
+  }
+
+  .loadout-game nav {
+    flex-direction: row;
+  }
+
+  .loadout-layout-controls input[type='range'] {
+    max-width: 8rem;
+  }
+}
+
+/* Workbench controls stay scoped so the previous editor keeps its layout. */
+.loadout-workspace {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding: clamp(12px, 2vw, 26px);
+  background: linear-gradient(125deg, #1b2b27, #141f1d 70%);
+  font-variant-numeric: tabular-nums;
+}
+.loadout-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 14px;
+  color: #abbfb3;
+}
+.loadout-title h1 {
+  font: 600 26px/1.35 serif;
+  letter-spacing: 0.12em;
+  color: #f1dfb6;
+  margin: 0;
+}
+.loadout-title strong {
+  margin-inline-start: auto;
+  color: #d9c08d;
+}
+.loadout-workspace button {
+  cursor: pointer;
+  line-height: 1.4;
+  border: 1px solid #52685e;
+  border-radius: 4px;
+  background: #233631;
+  color: #e1e9de;
+  padding: 7px 11px;
+  font-size: 13px;
+  margin: 0;
+}
+.loadout-workspace button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.loadout-workspace button:hover:enabled,
+.loadout-workspace button[aria-pressed='true'] {
+  border-color: #dcbd80;
+  color: #ffe3aa;
+  background: #344239;
+}
+.loadout-workspace .generate-primary {
+  background: #d6bc85;
+  color: #172720;
+  border-color: #edd9aa;
+  font-weight: 700;
+}
+.loadout-workspace label {
+  margin: 0;
+  font-size: 12px;
+  min-width: 0;
+  color: #c1cec3;
+}
+.loadout-workspace label:has(input[type='checkbox']) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+}
+.loadout-workspace input[type='checkbox'] {
+  width: 16px;
+}
+.loadout-workspace select,
+.loadout-workspace input:not([type='checkbox'], [type='range']) {
+  padding: 7px 8px;
+  color: #e8eee6;
+  max-width: 100%;
+  min-height: 32px;
+}
+.loadout-workspace fieldset {
+  margin: 12px 0;
+  padding: 12px;
+  gap: 10px;
+  background: #101b1955;
+}
+.loadout-workspace summary {
+  cursor: pointer;
+  color: #d8c49c;
+}
+.loadout-workspace .review-notice {
+  flex-basis: 100%;
+  margin: 0;
+}
+.loadout-workspace .loadout-layout-controls {
+  align-items: center;
+  gap: 14px;
+}
+.loadout-layout-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.loadout-layout-controls input[type='range'] {
+  width: 92px;
+  padding: 0;
+  accent-color: #d6bc85;
+}
+.loadout-game nav {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+.loadout-game nav button {
+  text-align: left;
+  border-left: 3px solid #516a5c;
+}
+.loadout-game nav small {
+  display: block;
+  color: #b7cabd;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.loadout-game section {
+  min-width: 0;
+}
+.loadout-game h2,
+.loadout-panel h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #eddfbe;
+}
+.loadout-game section > span,
+.loadout-game section > label {
+  margin-right: 10px;
+  font-size: 12px;
+}
+.loadout-affixes form > strong {
+  font-size: 12px;
+  color: #e1c999;
+  align-self: center;
+  flex-shrink: 0;
+}
+.loadout-affixes form > label:has(select) {
+  flex: 1 1 8rem;
+}
+.loadout-affixes input[type='search'] {
+  width: 6rem;
+}
+.loadout-affixes form details {
+  flex-basis: 100%;
+  margin: 0;
+}
+.loadout-affixes form input[inputmode='decimal'] {
+  width: 6rem;
+}
+.loadout-table {
+  max-height: 68vh;
+  scroll-padding: 50px 0 0 65px;
+}
+.loadout-table td {
+  vertical-align: top;
+  border: 1px solid #36493f;
+}
+.loadout-table td[data-selected='true'] {
+  background: #364437;
+  outline: 2px solid #dcbf81;
+}
+.loadout-table th {
+  z-index: 3;
+}
+.loadout-table thead th:first-child {
+  z-index: 4;
+}
+.loadout-table .loadout-affixes {
+  margin: 0;
+}
+.loadout-table .loadout-affixes form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  border: 0;
+  padding: 0;
+}
+.loadout-table .loadout-affixes form > strong {
+  display: none;
+}
+.loadout-table .loadout-affixes form > label,
+.loadout-table .loadout-affixes form > details {
+  grid-column: 1/-1;
+}
+.loadout-table .loadout-affixes input:not([type='checkbox']) {
+  width: 100%;
+}
+.loadout-table td:nth-child(2) {
+  width: 13rem;
+}
+.loadout-table td:nth-child(2) > span {
+  display: block;
+  margin-block: 4px;
+}
+.loadout-table td:nth-child(2) > label {
+  margin-right: 6px;
+}
+.loadout-workspace .panel-reference {
+  padding: 12px;
+  border: 1px solid #40574b;
+}
+.loadout-workspace .panel-reference label {
+  max-width: 16rem;
+}
+.loadout-workspace .loadout-panel {
+  padding: 14px;
+  background: #14211e;
+}
+.loadout-panel details {
+  padding: 6px 0;
+  border-bottom: 1px solid #33453e;
+  font-size: 13px;
+  margin: 0;
+}
+.loadout-panel details summary {
+  color: #dce8dd;
+}
+.preview-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 6px;
+  padding: 0;
+}
+.preview-grid li,
+.gear-detail,
+.set-line {
+  padding: 9px;
+  background: #101c19;
+  border-left: 2px solid #647b68;
+}
+.preview-grid .gear-detail {
+  margin: 0;
+  border: 0;
+  padding: 3px;
+}
+.loadout-workspace [role='alert'] {
+  color: #ffc0a4;
+}
+@media (max-width: 62rem) {
+  .loadout-game nav {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+  .loadout-workspace .loadout-panel {
+    padding: 9px;
+  }
+  .loadout-workspace .loadout-panel h2 {
+    display: inline;
+    margin-right: 10px;
+  }
+  .loadout-workspace .loadout-panel-shell {
+    box-shadow: 0 6px 12px #0005;
+  }
+  .loadout-workspace
+    .loadout-main
+    :is(button, select, input, textarea, summary, [data-cell]) {
+    scroll-margin-top: 34vh;
+  }
+  .loadout-workspace .loadout-panel-shell {
+    scrollbar-width: thin;
+  }
+  .loadout-workspace .loadout-table {
+    max-height: 58vh;
+  }
+  .loadout-workspace .loadout-layout-controls label {
+    flex-wrap: wrap;
+  }
+  .loadout-workspace button {
+    min-height: 36px;
+  }
+}
