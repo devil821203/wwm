@@ -1,42 +1,55 @@
-﻿import { sumContributions, type Contribution } from '@wwm/stat-engine';
 import { review100 } from './review-100';
 import type { LoadoutSnapshot } from './loadout-history';
-function totals(snapshot?: LoadoutSnapshot) {
-  const map = new Map<string, Contribution[]>();
-  for (const [slot, entry] of Object.entries(snapshot?.slots ?? {})) {
-    const item = entry.equipment;
-    if (item.gameVersionId !== review100.version.id) continue;
-    const values = [
-      ...(item.effectiveBaseStats ?? []),
-      ...item.affixes.map((a) => ({ statId: a.affixId, value: a.effective })),
-    ];
-    values.forEach(({ statId, value }, index) => {
-      const list = map.get(statId) ?? [];
-      list.push({ id: slot + '-' + index, label: item.name ?? slot, value });
-      map.set(statId, list);
-    });
-  }
-  return new Map(
-    [...map].map(([key, list]) => [
-      key,
-      { ...sumContributions(list, review100.version.id, false, []), list },
-    ]),
-  );
-}
+import {
+  estimateObservedLoadout,
+  observedEquipmentTotals,
+} from './observed-loadout-panel';
+
+const amount = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 2 });
+
 export function ReviewPanel({
   snapshot,
   candidate,
+  allowEstimated,
 }: {
   snapshot: LoadoutSnapshot;
   candidate?: LoadoutSnapshot;
+  allowEstimated: boolean;
 }) {
-  const current = totals(snapshot),
-    next = totals(candidate);
+  const current = observedEquipmentTotals(snapshot),
+    next = observedEquipmentTotals(candidate);
   if (!current.size && !next.size) return null;
+  const modeled = allowEstimated
+    ? estimateObservedLoadout(candidate ?? snapshot, candidate ? next : current)
+    : undefined;
   return (
     <section aria-label="候選裝備小計">
-      <h3>裝備小計 · 待審核</h3>
-      <p>未加裸裝、套裝、五音及 75 層防具。條件增傷分列，人物總值未知。</p>
+      {modeled && (
+        <section aria-label="鳴金·虹參考面板">
+          <h3>鳴金·虹參考面板</h3>
+          <p>
+            55 秒參考 DPS：
+            {modeled.dps === null
+              ? '無法計算'
+              : `${amount.format(modeled.dps)} · 預估值`}
+          </p>
+          <details>
+            <summary>參考人物數值</summary>
+            <dl>
+              {Object.entries(modeled.panel).map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>
+                    {amount.format(value)}
+                    {name.includes('率') ? '%' : ''} · 預估值
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </section>
+      )}
+      <h3>裝備與套裝小計</h3>
       {review100.stats.map((stat) => {
         const a = current.get(stat.id),
           b = next.get(stat.id);
@@ -77,18 +90,19 @@ export function ReviewPanel({
             {[a, b].map(
               (r, i) =>
                 r && (
-                  <div key={i}>
-                    {i ? '預覽' : '目前'} ·{' '}
+                  <ul key={i} aria-label={i ? '預覽來源' : '目前來源'}>
                     {r.list.map(({ label, id, value }) => (
-                      <p key={id}>
-                        {label} {value.value ?? '未知'}{' '}
-                        {value.status === 'ESTIMATED' && '預估值'} ·{' '}
-                        {value.status === 'UNKNOWN'
-                          ? value.reason
-                          : (value.note ?? value.status)}
-                      </p>
+                      <li key={id}>
+                        {label}：
+                        {value.value === null
+                          ? '未知'
+                          : stat.unit === 'ratio'
+                            ? `${amount.format(value.value * 100)}%`
+                            : amount.format(value.value)}
+                        {value.status === 'ESTIMATED' ? ' · 預估值' : ''}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ),
             )}
           </details>

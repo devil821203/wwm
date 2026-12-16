@@ -61,10 +61,12 @@ export function LoadoutPanel({
   data,
   snapshot,
   candidate,
+  allowEstimated = true,
 }: {
   data: PanelData;
   snapshot: LoadoutSnapshot;
   candidate?: LoadoutSnapshot;
+  allowEstimated?: boolean;
 }) {
   const [buildId, setBuildId] = useState('');
   const [expanded, setExpanded] = useState(true);
@@ -161,7 +163,13 @@ export function LoadoutPanel({
           </select>
         </label>
       )}
-      {expanded && <ReviewPanel snapshot={snapshot} candidate={candidate} />}
+      {expanded && (
+        <ReviewPanel
+          snapshot={snapshot}
+          candidate={candidate}
+          allowEstimated={allowEstimated}
+        />
+      )}
       {data.builds.length === 0 && (
         <p>在「角色與配置」保存裸裝面板後，可在此查看屬性變化。</p>
       )}

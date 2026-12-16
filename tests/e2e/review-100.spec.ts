@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { LoadoutSnapshot } from '../../apps/web/src/loadout/loadout-history';
 
-test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、復原及保存', async ({
-  page,
-}, info) => {
+test('全新環境生成十槽並計算人物與首領參考 DPS', async ({ page }, info) => {
   test.setTimeout(90000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -32,18 +30,22 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   });
   await expect(page.getByText('此版本缺少 100 階生成規則。')).toBeVisible();
   await expect(generate).toHaveCount(0);
-  await version.selectOption({ label: '100 階 · 本機候選（待審核）' });
+  await version.selectOption({ label: '100 階 · 截圖資料' });
   const preview = page.getByLabel('配裝生成預覽');
   await page.getByLabel('允許預估值').uncheck();
   await generate.click();
   await expect(button('套用配裝')).toBeDisabled();
-  await expect(preview).toContainText('頭盔：定音缺明確上限');
+  await expect(preview).toContainText('定音缺明確上限');
   await page.getByLabel('允許預估值').check();
   const start = Date.now();
   await generate.click();
   await expect(preview.getByRole('heading')).toHaveText('十槽配裝預覽');
   console.log(info.project.name, 'review preview ms', Date.now() - start);
-  await expect(preview).toContainText('飲羽配對只見於 96 階');
+  const panel = page.getByLabel('即時人物面板');
+  await expect(panel.getByText(/55 秒參考 DPS：\d/)).toContainText('預估值');
+  await expect(panel.getByText(/氣血最大值：— → 34395/)).toBeVisible();
+  await panel.getByText(/精準率：— →/).click();
+  await expect(panel.getByText('飲羽 2 件：4.7%')).toBeVisible();
   await expect(preview.getByRole('listitem')).toHaveCount(10);
   await button('取消預覽').click();
   expect(await draft()).toBeNull();
@@ -55,6 +57,31 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   ).toEqual([6, 6, 6, 6, 6, 6, 6, 6, 0, 0]);
   expect(first.slots.bow?.equipment.setId).toBe('yinyu');
   expect(first.slots.archeryJade?.equipment.setId).toBe('yinyu');
+  const registered = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const open = indexedDB.open('wwm-player-v1');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      const tx = db.transaction(['dataReleases', 'dataEvidence']);
+      const release = tx.objectStore('dataReleases').get('review-100-20261216');
+      const records = tx.objectStore('dataEvidence').count();
+      return await new Promise((resolve, reject) => {
+        tx.oncomplete = () =>
+          resolve({
+            scope: release.result?.equipmentEvidence,
+            count: records.result,
+          });
+        tx.onerror = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  });
+  expect(registered).toEqual({ scope: 'USER_OBSERVATIONS', count: 4 });
+  await button('另存至裝備庫').click();
+  await expect(page.getByText('已儲存至裝備庫。')).toBeVisible();
   await expect(page.getByText(/套裝統計/)).toContainText('飲羽 × 1');
   await expect(button('全部滿值')).toBeVisible();
   await expect(button('收合人物詳情')).toBeVisible();
@@ -119,9 +146,7 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   await expect(fixed.getByLabel('鎖定詞條')).toBeChecked();
   expect(await draft()).toEqual(saved);
   await expect(button('DPS 最佳化')).toHaveCount(0);
-  await expect(
-    page.getByText(/本機候選 · 待審核，僅套用至草稿，無法計算 DPS/),
-  ).toBeVisible();
+  await expect(page.getByText(/55 秒參考 DPS：\d/)).toContainText('預估值');
   for (const [width, height] of [
     [1280, 720],
     [1920, 1080],
@@ -136,6 +161,7 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   }
   await expect(page.getByText('武庫、氣血與穿透規格試算')).toHaveCount(0);
   await button('資料維護').click();
+  await expect(page.getByText(/條件四件套的觸發/)).toBeVisible();
   await page.getByText('武庫、氣血與穿透規格試算').click();
   const ref = page.locator('.panel-reference');
   await expect(ref.getByLabel('範例武庫')).toBeVisible();
@@ -149,5 +175,14 @@ test('全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、�
   await ref.getByLabel('範例基礎氣血').fill('');
   await expect(ref).toContainText('生效氣血 未知');
   expect(await draft()).toEqual(saved);
+  await button('裝備庫').click();
+  const workshop = page.getByLabel('理想裝備工坊');
+  await workshop
+    .getByLabel('生成資料版本')
+    .selectOption({ label: '100 階 · 截圖資料' });
+  await workshop.getByLabel('生成裝備定義').selectOption('review-100-chest');
+  await expect(workshop.getByLabel('生成調律階段')).toHaveCount(0);
+  await workshop.getByRole('button', { name: '預覽生成候選' }).click();
+  await expect(workshop.getByLabel('生成預覽')).toContainText('max-hp：13758');
   expect(errors).toEqual([]);
 });

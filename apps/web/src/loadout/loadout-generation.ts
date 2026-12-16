@@ -1,4 +1,3 @@
-import { review100 } from './review-100';
 import {
   generatedAffix,
   type GenerationStrategy,
@@ -80,7 +79,8 @@ function resolveSlot(
     !def ||
     !rule.sourceIds.length ||
     !def.legality ||
-    (!def.legality.verified && release !== review100) ||
+    (!def.legality.verified &&
+      release.equipmentEvidence !== 'USER_OBSERVATIONS') ||
     def.loadout?.slot !== slot ||
     (!ranged && !def.setId) ||
     !release.version.availableLevels.includes(context.level) ||
@@ -128,9 +128,12 @@ function resolveSlot(
         tuningStage: rule.tuningStage,
         creationMethod: 'GENERATED',
         generation: {
-          algorithmVersion: 'loadout-generation-v1',
+          algorithmVersion: release.equipmentEvidence
+            ? 'loadout-generation-v2'
+            : 'loadout-generation-v1',
           mode:
-            strategy.mode === 'max' && release !== review100
+            strategy.mode === 'max' &&
+            release.equipmentEvidence !== 'USER_OBSERVATIONS'
               ? 'PERFECT_LEGAL'
               : strategy.mode === 'random'
                 ? 'RANDOM_LEGAL'
@@ -143,8 +146,8 @@ function resolveSlot(
             sourceIds: rule.sourceIds,
           }),
           note:
-            release === review100
-              ? '待審核，未驗證的模擬草稿'
+            release.equipmentEvidence === 'USER_OBSERVATIONS'
+              ? '使用版本化截圖與可用上限產生'
               : '依版本詞池與數值規則產生的配裝候選',
         },
         validation: { status: 'UNVERIFIED', reasons: [] },
@@ -155,7 +158,7 @@ function resolveSlot(
     if (
       item.validation.status === 'INVALID' ||
       item.affixes.some((line) => line.effective.status === 'UNKNOWN') ||
-      (release !== review100 &&
+      (release.equipmentEvidence !== 'USER_OBSERVATIONS' &&
         ((!ranged && !item.effectiveBaseStats?.length) ||
           item.effectiveBaseStats?.some(
             (stat) => stat.value.status === 'UNKNOWN',
@@ -329,14 +332,15 @@ export function previewGeneratedLoadout(
           existing?.lockedPositions.length ||
           existing?.setLocked
             ? '鎖定內容與可用版本規則或套裝配對衝突'
-            : context.release === review100 &&
+            : context.release.equipmentEvidence === 'USER_OBSERVATIONS' &&
                 context.strategy?.mode === 'inherit'
               ? '缺少適用承音值或定音承音規則，請改用滿值或匯入完整版本'
-              : context.release === review100 &&
+              : context.release.equipmentEvidence === 'USER_OBSERVATIONS' &&
                   (context.strategy?.mode === 'random' ||
                     context.strategy?.mode === 'ratio')
                 ? '下限或步進未知，請匯入完整規則或改用滿值'
-                : context.release === review100 && !context.allowEstimatedValues
+                : context.release.equipmentEvidence === 'USER_OBSERVATIONS' &&
+                    !context.allowEstimatedValues
                   ? '定音缺明確上限，請允許預估值或匯入已核實版本'
                   : '缺少可生成的版本定義、位置詞池、基礎值或滿值，請到配裝資料維護核對',
         severity: 'error',
@@ -351,11 +355,14 @@ export function previewGeneratedLoadout(
         lockedPositions: existing?.lockedPositions ?? [],
       };
     }
-    if (item.validation.status !== 'VALID') {
+    if (
+      item.validation.status !== 'VALID' &&
+      !context.release.equipmentEvidence
+    ) {
       diagnostics.push({
         slot,
         message:
-          context.release === review100
+          context.release.equipmentEvidence === 'USER_OBSERVATIONS'
             ? '待審核，階段及適用版本未知'
             : item.validation.reasons.join('；'),
         severity: 'warning',
@@ -422,7 +429,7 @@ export function loadoutRulesForRelease(
     const policy = definition.loadout;
     if (
       !policy ||
-      (release !== review100 &&
+      (release.equipmentEvidence !== 'USER_OBSERVATIONS' &&
         (!definition.legality?.verified || policy.tuningStage === null))
     )
       continue;

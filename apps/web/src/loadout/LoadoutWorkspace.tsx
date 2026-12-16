@@ -1,4 +1,4 @@
-import { review100, reviewGaps } from './review-100';
+import { review100 } from './review-100';
 import { GearDetails } from './GearDetails';
 import preset from './generation-preset.json';
 import {
@@ -25,7 +25,7 @@ import {
 import { LoadoutPanel } from './LoadoutPanel';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import type { EquipmentInstance } from '@wwm/game-data';
+import { resolveEquipment, type EquipmentInstance } from '@wwm/game-data';
 import { playerRepository } from '../player/database';
 import { readLoadoutDraft, writeLoadoutDraft } from './loadout-draft';
 import {
@@ -65,7 +65,9 @@ function startDraft() {
   };
   try {
     return {
-      history: openLoadout(readLoadoutDraft(localStorage) ?? empty),
+      history: openLoadout(
+        refreshEvidence(readLoadoutDraft(localStorage) ?? empty),
+      ),
       error: '',
     };
   } catch {
@@ -74,6 +76,23 @@ function startDraft() {
       error: '無法讀取本機草稿，原草稿已保留。',
     };
   }
+}
+
+function refreshEvidence(snapshot: LoadoutSnapshot): LoadoutSnapshot {
+  if (snapshot.dataVersion !== review100.version.id) return snapshot;
+  const slots = { ...snapshot.slots };
+  for (const slot of loadoutSlots) {
+    const entry = slots[slot];
+    if (
+      entry?.equipment.gameVersionId === review100.version.id &&
+      entry.equipment.generation?.algorithmVersion === 'loadout-generation-v1'
+    )
+      slots[slot] = {
+        ...entry,
+        equipment: resolveEquipment(entry.equipment, review100).equipment,
+      };
+  }
+  return { ...snapshot, slots };
 }
 
 export default function LoadoutWorkspace() {
@@ -138,7 +157,6 @@ export default function LoadoutWorkspace() {
       (item) => item.version.id === (version || current.dataVersion),
     ) ?? (compatible.length === 1 ? compatible[0] : review100);
   const review = release === review100;
-  const reviewDraft = current.dataVersion === review100.version.id;
   const maxCells = loadoutSlots.flatMap((slot) => {
     const entry = current.slots[slot];
     if (!entry || entry.locked) return [];
@@ -707,23 +725,11 @@ export default function LoadoutWorkspace() {
           </button>
         )}
         {settingsStatus && <span aria-live="polite">{settingsStatus}</span>}
-        {review && (
-          <details className="review-notice">
-            <summary>本機候選 · 待審核，僅套用至草稿，無法計算 DPS</summary>
-            {reviewGaps} 可在「角色與配置」匯入已審核版本。
-            {review100.sources.map((s) => (
-              <p key={s.id}>
-                {s.id} · {s.title}
-              </p>
-            ))}
-          </details>
-        )}
         {!review &&
           !release.equipmentDevelopment &&
           release.purpose === 'SYNTHETIC_TEST' && <span>合成測試規則</span>}
       </fieldset>
-      {reviewDraft && !review && <p>草稿含待審核裝備，無法計算 DPS。</p>}
-      {data && 'format' in data && data.builds.length > 0 && !reviewDraft && (
+      {data && 'format' in data && data.builds.length > 0 && (
         <>
           <button
             aria-expanded={modeSearch}
@@ -752,9 +758,6 @@ export default function LoadoutWorkspace() {
       {preview && (
         <section aria-label="配裝生成預覽">
           <h2>{preview.complete ? previewTitle : '配裝預覽未完成'}</h2>
-          {preview.candidate.dataVersion === review100.version.id && (
-            <p>{reviewGaps}</p>
-          )}
           <ul className="preview-grid">
             {loadoutSlots.map((slot) => {
               const before = current.slots[slot]?.equipment;
@@ -778,9 +781,11 @@ export default function LoadoutWorkspace() {
                       release={previewRelease}
                     />
                   )}
-                  {after?.affixes.some(
-                    (affix) => affix.effective.status === 'ESTIMATED',
-                  ) && ' · 包含預估資料'}
+                  {!previewRelease?.equipmentEvidence &&
+                    after?.affixes.some(
+                      (affix) => affix.effective.status === 'ESTIMATED',
+                    ) &&
+                    ' · 包含預估資料'}
                 </li>
               );
             })}
@@ -818,6 +823,7 @@ export default function LoadoutWorkspace() {
             <LoadoutPanel
               data={data}
               snapshot={current}
+              allowEstimated={allowEstimated}
               candidate={
                 preview?.complete
                   ? preview.candidate
@@ -863,7 +869,13 @@ export default function LoadoutWorkspace() {
                           {current.slots[slot].equipment.validation.status ===
                           'VALID'
                             ? '已驗證'
-                            : '待核對'}
+                            : current.slots[slot].equipment.validation
+                                  .status === 'INVALID'
+                              ? '不符規則'
+                              : current.slots[slot].equipment.gameVersionId ===
+                                  review100.version.id
+                                ? '截圖資料'
+                                : '待核對'}
                         </small>
                       )}
                     </button>
@@ -876,18 +888,17 @@ export default function LoadoutWorkspace() {
                     <GearDetails item={active} release={release} baseOnly />
                   )}
                   {renderAffixes(selected)}
-                  {current.slots[selected] &&
-                    active?.gameVersionId !== review100.version.id && (
-                      <button
-                        disabled={librarySaving || !data}
-                        onClick={() => {
-                          const item = current.slots[selected]?.equipment;
-                          if (item) void saveGearToLibrary(item);
-                        }}
-                      >
-                        另存至裝備庫
-                      </button>
-                    )}
+                  {active && (
+                    <button
+                      disabled={librarySaving || !data}
+                      onClick={() => {
+                        const item = current.slots[selected]?.equipment;
+                        if (item) void saveGearToLibrary(item);
+                      }}
+                    >
+                      另存至裝備庫
+                    </button>
+                  )}
                 </section>
               </div>
             ) : (
@@ -913,7 +924,13 @@ export default function LoadoutWorkspace() {
                 onCopy={copySelection}
                 onMax={previewSelectionMax}
                 sets={
-                  release?.equipmentSets?.filter((set) => set.verified) ?? []
+                  release.equipmentSets?.filter(
+                    (set) =>
+                      set.verified &&
+                      release.equipment.some(
+                        (def) => def.loadout && def.setId === set.id,
+                      ),
+                  ) ?? []
                 }
                 onSet={(cells, setId) => {
                   if (!release) return;
@@ -1026,15 +1043,7 @@ export default function LoadoutWorkspace() {
         }
       />
       {data && Object.keys(current.slots).length > 0 && (
-        <p className="set-line">
-          套裝統計 · {setSummary(current, release)} ｜ 待核對{' '}
-          {
-            Object.values(current.slots).filter(
-              (e) => e.equipment.validation.status !== 'VALID',
-            ).length
-          }{' '}
-          件
-        </p>
+        <p className="set-line">套裝統計 · {setSummary(current, release)}</p>
       )}
       {data && (
         <LoadoutTraining
@@ -1106,7 +1115,7 @@ export default function LoadoutWorkspace() {
           const loaded = applyLoadout(history, {
             baseRevision: current.revision,
             candidate: {
-              ...snapshot,
+              ...refreshEvidence(snapshot),
               characterProfileId: current.characterProfileId,
             },
             complete: true,

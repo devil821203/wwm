@@ -132,16 +132,20 @@ export function parseLoadoutPlan(
     const resolved = resolveEquipment(item, release, {
       estimatedAt: plan.createdAt,
     }).equipment;
+    const rebaseLegacyEvidence =
+      release.equipmentEvidence &&
+      item.generation?.algorithmVersion === 'loadout-generation-v1';
     if (
       resolved.validation.status === 'INVALID' ||
-      resolved.affixes.some(
-        (a, i) =>
-          a.effective.value !== item.affixes[i].effective.value ||
-          a.effective.status !== item.affixes[i].effective.status,
-      )
+      (!rebaseLegacyEvidence &&
+        resolved.affixes.some(
+          (a, i) =>
+            a.effective.value !== item.affixes[i].effective.value ||
+            a.effective.status !== item.affixes[i].effective.status,
+        ))
     )
       throw new Error(slot + ' 的詞條值與版本規則不符');
-    if (release === review100) entry.equipment = resolved;
+    if (release.equipmentEvidence) entry.equipment = resolved;
   }
   if (
     slots.bow &&

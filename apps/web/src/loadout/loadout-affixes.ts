@@ -1,4 +1,3 @@
-﻿import { review100 } from './review-100';
 import {
   resolveEquipment,
   type EquipmentInstance,
@@ -53,7 +52,7 @@ export function previewAffixEdits(
     if (
       item.gameVersionId !== release.version.id ||
       def?.loadout?.slot !== edit.slot ||
-      (!def.legality?.verified && release !== review100) ||
+      (!def.legality?.verified && !release.equipmentEvidence) ||
       !def.loadout.positions[position]?.includes(edit.affixId)
     )
       return fail('缺少同版本位置詞池，或詞條不適用於該位置');

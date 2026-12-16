@@ -6,7 +6,14 @@ import type {
 
 import { review100 } from './review-100';
 
-function detail(v: ResolvedValue) {
+function detail(v: ResolvedValue, brief = false) {
+  if (brief)
+    return (
+      <>
+        {v.value ?? '未知'}
+        {v.status === 'ESTIMATED' && ' · 預估值'}
+      </>
+    );
   const source =
     v.status === 'UNKNOWN'
       ? v.reason
@@ -55,7 +62,7 @@ export function GearDetails({
         <div key={stat.statId}>
           {version?.stats.find((s) => s.id === stat.statId)?.name ??
             stat.statId}{' '}
-          · {detail(stat.value)}
+          · {detail(stat.value, !!version?.equipmentEvidence)}
         </div>
       ))}
       {!baseOnly &&
@@ -71,7 +78,7 @@ export function GearDetails({
               )}
               {version?.affixes.find((a) => a.id === line.affixId)?.name ??
                 line.affixId}{' '}
-              {detail(line.effective)}
+              {detail(line.effective, !!version?.equipmentEvidence)}
             </div>
           );
         })}

@@ -50,7 +50,7 @@ export function previewSetChanges(
         (definition.loadout.equipmentLevel ?? definition.requiredLevel) ===
           item.equipmentLevel &&
         definition.loadout.tuningStage === item.tuningStage &&
-        definition.legality?.verified &&
+        (definition.legality?.verified || release.equipmentEvidence) &&
         definition.loadout.positions.length === item.affixes.length &&
         item.affixes.every((affix, i) =>
           definition.loadout!.positions[i].includes(affix.affixId),

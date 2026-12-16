@@ -96,6 +96,10 @@ export function resolveEquipment(
   }
   if (!definition) unknown.push('缺少唯一匹配的版本／部位／階級／品質裝備定義');
   const rules = definition?.legality;
+  const observedLoadout =
+    release?.equipmentEvidence === 'USER_OBSERVATIONS'
+      ? definition?.loadout
+      : undefined;
   if (item.tuningStage === null) unknown.push('調律階段未知');
   if (!rules?.verified)
     unknown.push('缺少已驗證的完整詞條池、數量、互斥與階段規則');
@@ -143,13 +147,13 @@ export function resolveEquipment(
     unknown.push('存在裝備定義未涵蓋的基礎屬性');
   const rangedRole = definition?.loadout?.slot;
   const setOnlyRanged =
-    rules?.verified &&
+    (rules?.verified || observedLoadout) &&
     (rangedRole === 'bow' || rangedRole === 'archeryJade') &&
     definition?.loadout?.positions.length === 0 &&
     definition.baseStats.length === 0;
   if (!item.effectiveBaseStats.length && !setOnlyRanged)
     unknown.push('缺少基礎屬性資料');
-  if (rules?.verified) {
+  if (rules && (rules.verified || observedLoadout)) {
     if (!rules.tuningStages.includes(item.tuningStage))
       invalid.push('調律階段不在合法規則內');
     if (
@@ -162,6 +166,15 @@ export function resolveEquipment(
         invalid.push('互斥詞條：' + group.join('、'));
     }
   }
+  if (
+    observedLoadout &&
+    (observedLoadout.positions.length !== item.affixes.length ||
+      item.affixes.some(
+        (affix, index) =>
+          !observedLoadout.positions[index]?.includes(affix.affixId),
+      ))
+  )
+    invalid.push('詞條位置不符此裝備規則');
   if (item.equipmentLevel === 100 && item.affixLayout) {
     const random = item.affixes
       .slice(1, 5)
@@ -377,7 +390,9 @@ export function resolveEquipment(
     item.effectiveBaseStats.every((s) => explicit(s.value));
   const canSimulateKnownValues =
     item.validation.status === 'VALID' ||
-    (!!release?.equipmentDevelopment && !!definition && !invalid.length);
+    (!!definition &&
+      !invalid.length &&
+      (!!release?.equipmentDevelopment || !!observedLoadout));
   return {
     equipment: item,
     warnings,

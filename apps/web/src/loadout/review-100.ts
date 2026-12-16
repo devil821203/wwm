@@ -1,20 +1,22 @@
-﻿import {
+import {
   GameDataReleaseSchema,
   type GameDataRelease,
   type ResolvedValue,
 } from '@wwm/game-data';
 import pack from '../../../../data/staging/external-comparison-2026-11-27/equipment.json' with { type: 'json' };
 import caps from '../../../../data/staging/equipment-affixes/100.json' with { type: 'json' };
+import evidence from '../../../../data/staging/equipment-affixes/100-equipment-panel-development-v2.json' with { type: 'json' };
 import type { LoadoutSlot } from './loadout-history';
 
-// This local projection is never registered as an imported release. A matching
-// version string from a backup must not grant permission to use unverified rules.
+// Retain the version key used by existing drafts and exported plans.
+const captured = GameDataReleaseSchema.parse(evidence.dataReleases[0]);
 const gameVersionId = 'review-100-20261216';
 const date = '2026-12-16T10:53:00+08:00';
 const external = 'equipment-20261127',
   shots = 'caps-20261201',
-  observed = 'gear-20261119';
-const sourceIds = [external, shots, observed];
+  observed = 'gear-20261119',
+  v4 = 'tier100-v4-screenshots';
+const sourceIds = [external, shots, observed, v4];
 const sources: GameDataRelease['sources'] = [
   [
     external,
@@ -34,18 +36,23 @@ const sources: GameDataRelease['sources'] = [
     '571f6760ee09cbb889f72dd089a87613c7089e93888bf4e588041f4d531528d3',
     'equiement-recognition.md',
   ],
+  [
+    v4,
+    '100 階原圖與使用者規則',
+    '3bf26fa8abfefdec784ab9040e35df3782c3e6ae50d5a8fda1860e17eeaa4256',
+    'data/staging/equipment-affixes/100-v4-review.json',
+  ],
 ].map(([id, title, rawHash, path]) => ({
   id,
   title,
   rawHash,
   gameVersionId,
   region: 'GLOBAL',
-  licenseStatus: 'UNKNOWN',
-  confidence: 'UNKNOWN',
+  licenseStatus:
+    id === v4 || id === shots || id === observed ? 'MANUAL_ONLY' : 'UNKNOWN',
+  confidence: id === v4 ? 'CROSSCHECKED' : 'UNKNOWN',
   retrievedAt: date,
-  url:
-    'https://github.com/devil821203/wwm/blob/b4c587c21f4d0e8b1185acb6194b7e2c09e0371b/' +
-    path,
+  url: 'https://github.com/devil821203/wwm/blob/aba3a78/' + path,
 }));
 const labels: Record<string, string> = {
   'Max Physical Attack': '最大外功攻擊',
@@ -89,10 +96,10 @@ function recorded(value: number, source: string, note: string): ResolvedValue {
     status: 'RECORDED',
     value,
     sourceIds: [source],
-    note: '待審核 · ' + note,
+    note,
   };
 }
-function projected(value: number, note: string): ResolvedValue {
+function projected(value: number, note: string, id = external): ResolvedValue {
   return {
     gameVersionId,
     status: 'ESTIMATED',
@@ -101,16 +108,23 @@ function projected(value: number, note: string): ResolvedValue {
     modelVersion: 'review-100-v1',
     estimatedAt: date,
     inputs: { reference: value },
-    sourceIds: [external, observed],
+    sourceIds: [id],
     note,
   };
 }
-const sets: Record<string, string> = {
-  yudou: '玉斗',
-  hantian: '撼天',
-  yixiang: '易相',
-  yinyu: '飲羽',
-};
+const capturedStats = new Map(captured.stats.map((stat) => [stat.id, stat]));
+const statKeys = new Map(
+  Object.entries(labels).map(([key, name]) => [name, key]),
+);
+function captureValue(value: ResolvedValue, divisor = 1): ResolvedValue {
+  const scale = (amount: number) =>
+    divisor === 100 ? Number(`${amount}e-2`) : amount;
+  if (value.status === 'RECORDED')
+    return recorded(scale(value.value), v4, value.note ?? '同階原圖');
+  if (value.status === 'ESTIMATED')
+    return projected(scale(value.value), value.note ?? '版本化推估', v4);
+  return unknown('原圖未提供可採用的數值');
+}
 const rows: [LoadoutSlot, string, string, number | null, string[]][] = [
   [
     'mainWeapon',
@@ -157,9 +171,10 @@ function buildReview(): GameDataRelease {
   const release: GameDataRelease = {
     schemaVersion: '1.0.0',
     purpose: 'GAME_DATA',
+    equipmentEvidence: 'USER_OBSERVATIONS',
     version: {
       id: gameVersionId,
-      label: '100 階 · 本機候選（待審核）',
+      label: '100 階 · 截圖資料',
       region: 'GLOBAL',
       availableLevels: [100],
       levelCap: null,
@@ -176,6 +191,13 @@ function buildReview(): GameDataRelease {
         implementationId: 'reference-identity',
         parameters: {},
       },
+      {
+        id: 'observed-chengyin',
+        gameVersionId,
+        formulaVersion: 'v4-0.94',
+        implementationId: 'equipment-review-model',
+        parameters: {},
+      },
     ],
     stats: Object.entries(labels).map(([key, name]) => ({
       gameVersionId,
@@ -187,13 +209,31 @@ function buildReview(): GameDataRelease {
     affixes: [],
     affixCaps: [],
     equipment: [],
-    equipmentSets: Object.entries(sets).map(([id, name]) => ({
-      id,
-      name,
+    equipmentSets: (captured.equipmentSets ?? []).map((set) => ({
+      id: set.id,
+      name: set.name,
+      group: set.group,
       gameVersionId,
-      verified: false,
-      sourceIds: [observed],
-      bonuses: [],
+      verified: set.verified,
+      sourceIds: [v4],
+      ...(set.pveFourPiece?.status === 'PENDING'
+        ? { pveFourPiece: set.pveFourPiece }
+        : {}),
+      bonuses: set.bonuses.map((bonus) => ({
+        ...bonus,
+        stats: bonus.stats.flatMap(({ statId, value }) => {
+          const stat = capturedStats.get(statId);
+          const key = stat && statKeys.get(stat.name);
+          return key
+            ? [
+                {
+                  statId: idOf(key),
+                  value: captureValue(value, stat.unit === '%' ? 100 : 1),
+                },
+              ]
+            : [];
+        }),
+      })),
     })),
   };
   for (const [slot, name, setId, index, preferred] of rows) {
@@ -205,36 +245,24 @@ function buildReview(): GameDataRelease {
     );
     const tierId = 'review-100-' + slot.toLowerCase();
     const baseStats: GameDataRelease['equipment'][number]['baseStats'] = [];
-    if (item)
-      for (const [key, value] of Object.entries(item.baseFields)) {
-        if (labels[key] && typeof value === 'number')
-          baseStats.push({
-            statId: idOf(key),
-            value: recorded(
-              value,
-              external,
-              'items[' + index + '].baseFields · ' + key,
-            ),
-          });
-      }
-    if (slot === 'head' || slot === 'chest')
-      for (const key of ['Max HP', 'Physical Defense']) {
-        baseStats.push({
-          statId: idOf(key),
-          value:
-            slot === 'head'
-              ? projected(
-                  key === 'Max HP' ? 6879 : 25,
-                  '截圖 000939 同階同部位觀察值直接參照，品質待核',
-                )
-              : unknown('缺 100 階金色衣服基礎值'),
-        });
-      }
+    const physicalSlot =
+      slot === 'mainWeapon' ? 'sword' : slot === 'offWeapon' ? 'spear' : slot;
+    const capturedItem = captured.equipment.find(
+      (definition) =>
+        definition.slotId === physicalSlot && definition.quality === 'gold',
+    );
+    for (const { statId, value } of capturedItem?.baseStats ?? []) {
+      const stat = capturedStats.get(statId);
+      const key = stat && statKeys.get(stat.name);
+      if (key)
+        baseStats.push({ statId: idOf(key), value: captureValue(value) });
+    }
     const positions: string[][] = [];
     const add = (
       key: string,
       maximum: ResolvedValue,
       inherit?: ResolvedValue,
+      ordinary = true,
     ) => {
       const id = idOf(key);
       if (!release.affixes.some((a) => a.id === id))
@@ -246,7 +274,19 @@ function buildReview(): GameDataRelease {
         });
       if (
         !release.affixCaps.some((c) => c.tierId === tierId && c.affixId === id)
-      )
+      ) {
+        const supported = captured.affixes.find(
+          (a) =>
+            a.name === labels[key] &&
+            capturedItem?.allowedAffixIds.includes(a.id),
+        );
+        const sourceCap =
+          (ordinary || key === 'Physical Penetration') && supported
+            ? captured.affixCaps.find(
+                (c) => c.quality === 'gold' && c.affixId === supported.id,
+              )
+            : undefined;
+        const divisor = sourceCap?.unit === '%' ? 100 : 1;
         release.affixCaps.push({
           id: tierId + '-' + id,
           gameVersionId,
@@ -254,12 +294,28 @@ function buildReview(): GameDataRelease {
           quality: 'gold',
           affixId: id,
           tuningStage: null,
-          maximum,
+          maximum:
+            sourceCap?.maximum.status === 'RECORDED'
+              ? captureValue(sourceCap.maximum, divisor)
+              : maximum,
+          ...(sourceCap?.minimum?.status === 'RECORDED'
+            ? { minimum: captureValue(sourceCap.minimum, divisor) }
+            : {}),
           chengYinValue: inherit ?? unknown('無承音紀錄'),
+          ...(ordinary && sourceCap?.chengYinModel
+            ? {
+                chengYinModel: {
+                  ...sourceCap.chengYinModel,
+                  formulaId: 'observed-chengyin',
+                  sourceIds: [v4],
+                },
+              }
+            : {}),
           unit: unit(key),
           step: null,
           roundingRule: null,
         });
+      }
       return id;
     };
     if (preferred.length) {
@@ -278,10 +334,10 @@ function buildReview(): GameDataRelease {
             target.push(
               add(
                 line.stat,
-                recorded(line.max, external, note),
+                projected(line.max, note),
                 line.relayed == null
                   ? undefined
-                  : recorded(line.relayed, external, note + ' · relayed'),
+                  : projected(line.relayed, note + ' · relayed'),
               ),
             );
           }
@@ -321,11 +377,7 @@ function buildReview(): GameDataRelease {
         .find((a) => a.name === final);
       const amount =
         found?.max != null
-          ? recorded(
-              found.max,
-              external,
-              'items[' + index + '].attunements · ' + final,
-            )
+          ? projected(found.max, 'items[' + index + '].attunements · ' + final)
           : !item && (slot === 'head' || slot === 'chest')
             ? projected(
                 Number(
@@ -336,7 +388,7 @@ function buildReview(): GameDataRelease {
                 '社群指定武學技能增傷上限 × 0.01，依防具截圖映射無名劍蓄力，適用性待核',
               )
             : unknown('缺定音上限');
-      positions.push([add(final, amount)]);
+      positions.push([add(final, amount, undefined, false)]);
     }
     if (positions.some((pool) => !pool.length)) continue;
     release.equipment.push({
@@ -367,9 +419,22 @@ function buildReview(): GameDataRelease {
         tuningStage: null,
       },
     });
+    if (slot === 'bow' || slot === 'archeryJade') {
+      const matched = release.equipment[release.equipment.length - 1];
+      for (const set of release.equipmentSets ?? []) {
+        if (set.group !== 'ARCHERY' || !set.verified || set.id === setId)
+          continue;
+        release.equipment.push({
+          ...matched,
+          id: `${tierId}-${set.id}`,
+          setId: set.id,
+          name: `${name}・${set.name}`,
+        });
+      }
+    }
   }
   return GameDataReleaseSchema.parse(release);
 }
 export const review100 = buildReview();
 export const reviewGaps =
-  '待審核 · 遊戲版本、階段、下限與步進未知。頭盔品質與頭胸定音為預估值，衣服基礎未知。套裝沿用截圖，飲羽配對只見於 96 階。僅供草稿，未計入套裝效果與 DPS。';
+  '同階截圖的已知基礎與套裝已採用。未見完整階段、步進或互斥規則的資料仍可按已知上限配裝；條件四件套的觸發和正式遊戲 Build 另行追蹤。社群詞綴與跨截圖換算以預估標示。';

@@ -1,4 +1,4 @@
-﻿import type { OptimizationRequest } from '@wwm/optimizer';
+import type { OptimizationRequest } from '@wwm/optimizer';
 import { Dexie, type Table } from 'dexie';
 import panelArchive from '../../../../data/staging/equipment-affixes/100-equipment-panel-development-v2.json';
 import {
@@ -38,7 +38,13 @@ export class PlayerDatabase extends Dexie {
   dataReleases!: Table<GameDataRelease, string>;
   loadoutSnapshots!: Table<PlayerLoadoutSnapshot, string>;
 
-  constructor(name = 'wwm-player-v1') {
+  constructor(
+    name = 'wwm-player-v1',
+    loadEvidence?: () => Promise<{
+      release: GameDataRelease;
+      observations: { id: string; source: string; data: unknown }[];
+    }>,
+  ) {
     super(name);
     this.version(1).stores({
       characters: '&id, name, pathId, gameVersionId',
@@ -55,6 +61,18 @@ export class PlayerDatabase extends Dexie {
     this.version(4).stores({
       loadoutSnapshots: '&id, characterId, buildId, capturedAt',
     });
+    const seedEvidence = async (transaction: import('dexie').Transaction) => {
+      if (!loadEvidence) return;
+      const { release, observations } = await Dexie.waitFor(loadEvidence());
+      const releases = transaction.table<GameDataRelease, string>(
+        'dataReleases',
+      );
+      if (!(await releases.get(release.version.id)))
+        await releases.add(release);
+      await transaction.table('dataEvidence').bulkPut(observations);
+    };
+    this.version(6).stores({ dataEvidence: '&id' }).upgrade(seedEvidence);
+    this.on('populate', seedEvidence);
   }
 }
 
@@ -665,7 +683,10 @@ export class PlayerRepository {
     });
   }
 }
-export const playerDatabase = new PlayerDatabase();
+export const playerDatabase = new PlayerDatabase(
+  undefined,
+  async () => (await import('../loadout/tier100-evidence')).tier100Evidence,
+);
 export const playerRepository = new PlayerRepository(
   playerDatabase,
   PlayerArchiveSchema.parse(panelArchive).dataReleases,

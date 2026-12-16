@@ -649,6 +649,7 @@ export const GameDataReleaseSchema = z
   .strictObject({
     schemaVersion: z.literal('1.0.0'),
     purpose: z.enum(['GAME_DATA', 'SYNTHETIC_TEST']),
+    equipmentEvidence: z.literal('USER_OBSERVATIONS').optional(),
     equipmentDevelopment: z
       .strictObject({
         status: z.literal('DRAFT_REVIEW'),

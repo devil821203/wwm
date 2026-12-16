@@ -50,11 +50,13 @@ export default function LoadoutDataWorkspace() {
           <>
             <p>
               {release.version.id} ·{' '}
-              {release.equipmentDevelopment
-                ? '裝備開發資料（Build 待核）'
-                : release.purpose === 'SYNTHETIC_TEST'
-                  ? '合成測試資料'
-                  : '遊戲版本資料'}
+              {release.equipmentEvidence
+                ? '使用者截圖與實測資料'
+                : release.equipmentDevelopment
+                  ? '裝備開發資料（Build 待核）'
+                  : release.purpose === 'SYNTHETIC_TEST'
+                    ? '合成測試資料'
+                    : '遊戲版本資料'}
             </p>
             <details>
               <summary>位置詞池（100 階）</summary>
@@ -126,6 +128,19 @@ export default function LoadoutDataWorkspace() {
       <section aria-label="100 階待審核資料">
         <h2>100 階待審核資料</h2>
         <p>{reviewGaps}</p>
+        <details>
+          <summary>人物面板與 55 秒 DPS 的推估方法</summary>
+          <p>
+            以 11 月 19
+            日百級角色面板和同批裝備為基準，套用同屬性裝備差值與已知靜態套裝。五維換算及未能拆分的養成維持原面板，歷史弓箭效果不明的部分不換算進實算率。裝備小計仍列出已知弓箭二件套。
+          </p>
+          <p>
+            實算率按 85%
+            抗性換算詞條差值。屬攻合計提供給鳴金參考軸，無相最大攻擊差值併入同一合計。採使用者指定心法與
+            55
+            秒社群固定軸；調律、條件式四件套、五音、目標抗性與逐段時序尚無同配置完整實測校準。結果標為預估值。
+          </p>
+        </details>
         <p>
           全奇術增傷 11.4%（預估值） · 依 UI v2 REQUIREMENTS.md 指定，原始比例
           0.114，適用部位待核，未加入詞池。
@@ -154,6 +169,30 @@ export default function LoadoutDataWorkspace() {
               ))}
             </details>
           ))}
+        </details>
+        <details>
+          <summary>截圖資料上限、承音與推估來源</summary>
+          <ul>
+            {review100.affixCaps.map((cap) => {
+              const affix = review100.affixes.find(
+                (entry) => entry.id === cap.affixId,
+              );
+              const value = cap.maximum;
+              return (
+                <li key={cap.id}>
+                  {affix?.name ?? cap.affixId} · {cap.tierId} ·{' '}
+                  {value.value ?? '未知'}
+                  {cap.unit === 'ratio' ? '（比例）' : ''}
+                  {value.status === 'ESTIMATED' &&
+                    ` · 預估值 · ${value.formulaId} · ${value.modelVersion} · ${value.estimatedAt} · ${JSON.stringify(value.inputs)}`}
+                  {'sourceIds' in value &&
+                    ` · ${value.sourceIds.join('、')} · ${value.note ?? ''}`}
+                  {cap.chengYinModel &&
+                    ` · 普通詞承音可依上限 × ${cap.chengYinModel.ratio} 推估`}
+                </li>
+              );
+            })}
+          </ul>
         </details>
         <p>
           適用遊戲版本：{level100.gameBuild ?? '未知'} · 調律階段：

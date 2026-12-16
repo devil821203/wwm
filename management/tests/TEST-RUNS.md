@@ -716,3 +716,9 @@ Windows PowerShell 嚴格 UTF-8 驗證證實舊阻塞索引含無效位元組。
 另執行 `pnpm.cmd typecheck`，五個套件均通過，日誌為 `.tools/ui-clean-typecheck.log`。
 
 Windows、Node 22.14.0、pnpm 10.6.5。`pnpm.cmd lint`、`pnpm.cmd build` 及變更檔 Prettier 檢查通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 409 通過；`pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 82 通過，桌面與手機各 41 項。兩者皆為 0 失敗、0 跳過。E2E 覆蓋生成前後控制項、缺規則版本、空選區、欄寬及獨立試算新位置。本機 Vite 以 Chromium 在 1280px 與 390px 確認工作台可載入、無橫向溢出及頁面錯誤。日誌見 `.tools/ui-clean-{lint,build,unit,e2e}-final.log`。
+
+## 2026-12-16 截圖資料、套裝與參考 DPS 集中驗證
+
+Windows、Node 22.14.0、pnpm 10.6.5。Node／Chromium 驗證 V4 135 個雜湊、128 張 WebP 與 15 張 PNG 可解碼、歷史圖引用與十九級雜湊。本輪首次定向測試 90 通過、1 失敗，原因為新 V4 來源採 LF 雜湊而既有測試強制 CRLF；更新測試比對兩種換行的固定快照內容後通過。原 V2 開發包 `node tools/build-tier100-development.mjs --check` 通過。`node --test tools/check-splendor-template.test.mjs` 3 通過。
+
+`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build` 均通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 為 410 通過（177／67／42／10／114）；`pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 82 通過（桌面／手機各 41），最終 0 失敗、0 跳過。涵蓋新資料庫、空白生成、版本脫鉤、套裝切換、獨立工坊、儲存裝備及禁用預估。開發伺服器獨立重跑生成與套用，取得氣血 180,922、外功攻擊 1,206–3,833.7、55 秒 DPS 62,736.72，均為預估。日誌位於 `.tools/observed-source-audit.log`、`.tools/observed-{unit,e2e}-verified.log`、`.tools/observed-build-verified.log`、`.tools/observed-lint-final.log`、`.tools/observed-typecheck.log` 與 `.tools/observed-live.log`。

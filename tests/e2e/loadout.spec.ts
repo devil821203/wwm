@@ -484,7 +484,7 @@ test('既有配置保存主副手並可跨版本切換命名方案', async ({ pa
   await page.getByRole('button', { name: '復原', exact: true }).click();
   await page
     .getByLabel('規則版本')
-    .selectOption({ label: '100 階 · 本機候選（待審核）' });
+    .selectOption({ label: '100 階 · 截圖資料' });
   await page.getByRole('button', { name: '生成滿值', exact: true }).click();
   await preview.getByRole('button', { name: '套用配裝' }).click();
   await page.getByRole('button', { name: '比較方案' }).click();
@@ -512,5 +512,5 @@ test('既有配置保存主副手並可跨版本切換命名方案', async ({ pa
   await page.getByRole('button', { name: '復原', exact: true }).click();
   await expect(
     page.getByLabel('規則版本').locator('option:checked'),
-  ).toHaveText('100 階 · 本機候選（待審核）');
+  ).toHaveText('100 階 · 截圖資料');
 });

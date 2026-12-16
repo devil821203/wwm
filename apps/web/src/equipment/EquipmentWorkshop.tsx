@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { emptyEquipment } from './editor-model';
 import {
+  loadoutRulesForRelease,
+  previewGeneratedLoadout,
+} from '../loadout/loadout-generation';
+import {
   generateIdealGear,
   valueStatusLabel,
   type EquipmentInstance,
@@ -36,6 +40,9 @@ export default function EquipmentWorkshop({
   const source = equipment.find((e) => e.id === sourceId);
   const stages = def?.legality?.tuningStages.filter((n) => n !== null) ?? [];
   const missingStages = Boolean(def && stages.length === 0);
+  const observedMaximum = Boolean(
+    release?.equipmentEvidence && def?.loadout && mode === 'PERFECT_LEGAL',
+  );
   const clear = () => {
     setResult(undefined);
     setError('');
@@ -65,6 +72,7 @@ export default function EquipmentWorkshop({
           const nextRelease = releases.find(
             (entry) => entry.version.id === e.target.value,
           );
+          if (nextRelease?.equipmentEvidence) setMode('PERFECT_LEGAL');
           setLevel(
             nextRelease?.version.availableLevels.includes(100) ? '100' : '',
           );
@@ -172,49 +180,57 @@ export default function EquipmentWorkshop({
           </option>
         ))}
       </select>
-      <label htmlFor="workshop-stage">生成調律階段</label>
-      <select
-        id="workshop-stage"
-        value={stage}
-        disabled={mode === 'MODIFY_OWNED' || stages.length === 0}
-        onChange={(e) => {
-          clear();
-          setStage(e.target.value);
-        }}
-      >
-        <option value="">
-          {missingStages ? '此裝備尚無已驗證階段' : '選擇已驗證階段'}
-        </option>
-        {stages.map((n) => (
-          <option key={n} value={n!}>
-            {n}
-          </option>
-        ))}
-      </select>
-      {release && def && missingStages && mode !== 'MODIFY_OWNED' && (
+      {!observedMaximum && (
         <>
-          <p>此裝備可先建立草稿，在編輯器選擇套裝和詞條，再存入裝備庫。</p>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() =>
-              onOpen({
-                ...emptyEquipment(),
-                gameVersionId: release.version.id,
-                definitionId: def.id,
-                tierId: def.tierId,
-                slotId: def.slotId,
-                quality: def.quality,
-                equipmentLevel: def.requiredLevel ?? undefined,
-                creationMethod: 'GENERATED',
-                affixLayout: 'FIXED_RANDOM_TUNED',
-              })
-            }
+          <label htmlFor="workshop-stage">生成調律階段</label>
+          <select
+            id="workshop-stage"
+            value={stage}
+            disabled={mode === 'MODIFY_OWNED' || stages.length === 0}
+            onChange={(e) => {
+              clear();
+              setStage(e.target.value);
+            }}
           >
-            以此裝備開啟編輯器
-          </button>
+            <option value="">
+              {missingStages ? '此裝備尚無已驗證階段' : '選擇已驗證階段'}
+            </option>
+            {stages.map((n) => (
+              <option key={n} value={n!}>
+                {n}
+              </option>
+            ))}
+          </select>
         </>
       )}
+      {release &&
+        def &&
+        missingStages &&
+        !observedMaximum &&
+        mode !== 'MODIFY_OWNED' && (
+          <>
+            <p>此裝備可先建立草稿，在編輯器選擇套裝和詞條，再存入裝備庫。</p>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() =>
+                onOpen({
+                  ...emptyEquipment(),
+                  gameVersionId: release.version.id,
+                  definitionId: def.id,
+                  tierId: def.tierId,
+                  slotId: def.slotId,
+                  quality: def.quality,
+                  equipmentLevel: def.requiredLevel ?? undefined,
+                  creationMethod: 'GENERATED',
+                  affixLayout: 'FIXED_RANDOM_TUNED',
+                })
+              }
+            >
+              以此裝備開啟編輯器
+            </button>
+          </>
+        )}
       {mode !== 'PERFECT_LEGAL' && (
         <>
           <label htmlFor="workshop-value-mode">生成詞條模式</label>
@@ -301,29 +317,71 @@ export default function EquipmentWorkshop({
         />
         僅使用明確資料（生成）
       </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={confirmed}
-          onChange={(e) => {
-            clear();
-            setConfirmed(e.target.checked);
-          }}
-        />
-        確認這些是模擬設定，非遊戲實測或取得證明
-      </label>
+      {!observedMaximum && (
+        <label>
+          <input
+            type="checkbox"
+            checked={confirmed}
+            onChange={(e) => {
+              clear();
+              setConfirmed(e.target.checked);
+            }}
+          />
+          確認這些是模擬設定，非遊戲實測或取得證明
+        </label>
+      )}
       <button
         type="button"
         className="secondary-button"
         disabled={
-          !confirmed ||
+          (!confirmed && !observedMaximum) ||
           !release ||
           !level ||
-          (mode === 'MODIFY_OWNED' ? !source : !def || !stage)
+          (mode === 'MODIFY_OWNED'
+            ? !source
+            : !def || (!stage && !observedMaximum))
         }
         onClick={() => {
           clear();
           if (!release) return;
+          if (observedMaximum && def?.loadout) {
+            const slot = def.loadout.slot;
+            const rules = loadoutRulesForRelease(release);
+            rules[slot] = rules[slot]?.filter(
+              (rule) => rule.definitionId === def.id,
+            );
+            const preview = previewGeneratedLoadout(
+              {
+                schemaVersion: 1,
+                revision: 0,
+                characterProfileId: 'workshop',
+                dataVersion: release.version.id,
+                slots: {},
+              },
+              {
+                release,
+                rules,
+                level: num(level),
+                targetEquipmentLevel: def.loadout.equipmentLevel,
+                targetSlots: [slot],
+                allowEstimatedValues: !onlyExplicit,
+                evaluatedAt: new Date().toISOString(),
+                makeId: () => crypto.randomUUID(),
+              },
+            );
+            const item = preview.candidate.slots[slot]?.equipment;
+            setResult({
+              status: preview.complete && item ? 'PARTIAL' : 'BLOCKED',
+              candidates: preview.complete && item ? [item] : [],
+              issues: preview.diagnostics.map(
+                (diagnostic) => diagnostic.message,
+              ),
+              combinationsComplete: false,
+              optimalityProven: false,
+              note: '依已知詞池與上限生成。',
+            });
+            return;
+          }
           const options = {
             mode,
             valueMode: mode === 'PERFECT_LEGAL' ? ('MAX' as const) : valueMode,
@@ -395,13 +453,14 @@ export default function EquipmentWorkshop({
                   </li>
                 ))}
               </ul>
-              {item.validation.reasons.length > 0 && (
-                <ul aria-label="候選驗證診斷">
-                  {item.validation.reasons.map((reason) => (
-                    <li key={reason}>{reason}</li>
-                  ))}
-                </ul>
-              )}
+              {!release?.equipmentEvidence &&
+                item.validation.reasons.length > 0 && (
+                  <ul aria-label="候選驗證診斷">
+                    {item.validation.reasons.map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                )}
               <details>
                 <summary>生成來源、模型與差異</summary>
                 <pre>

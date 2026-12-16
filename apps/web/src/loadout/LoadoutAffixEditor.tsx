@@ -1,4 +1,3 @@
-import { review100 } from './review-100';
 import { useRef, useState } from 'react';
 import type { GameDataRelease } from '@wwm/game-data';
 import type { AffixEdit } from './loadout-affixes';
@@ -149,23 +148,23 @@ export function LoadoutAffixEditor({
                         )?.unit === 'ratio'
                       ? displayAmount.format(value.value * 100) + '%'
                       : displayAmount.format(value.value)}
-                  {item.gameVersionId === review100.version.id &&
-                    value.status === 'RECORDED' &&
-                    ' · 待審核'}
                   {value.status === 'ESTIMATED' && ' · 預估值'}
                 </summary>
-                <p>
-                  原始精度：{value.value ?? '未知'} · {source} · {value.note} ·{' '}
-                  {affix.affixId} · 詞條品質未知 · 上限{' '}
-                  {affix.maximum.value ?? '未知'}{' '}
-                  {affix.maximum.status === 'ESTIMATED' ? '預估值' : ''}
-                </p>
-                {value.status === 'ESTIMATED' && (
+                {!release?.equipmentEvidence && (
                   <p>
-                    {value.formulaId} · {value.modelVersion} ·{' '}
-                    {value.estimatedAt} · {JSON.stringify(value.inputs)}
+                    原始精度：{value.value ?? '未知'} · {source} · {value.note}{' '}
+                    · {affix.affixId} · 詞條品質未知 · 上限{' '}
+                    {affix.maximum.value ?? '未知'}{' '}
+                    {affix.maximum.status === 'ESTIMATED' ? '預估值' : ''}
                   </p>
                 )}
+                {!release?.equipmentEvidence &&
+                  value.status === 'ESTIMATED' && (
+                    <p>
+                      {value.formulaId} · {value.modelVersion} ·{' '}
+                      {value.estimatedAt} · {JSON.stringify(value.inputs)}
+                    </p>
+                  )}
               </details>
             </form>
           </li>
