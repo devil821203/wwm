@@ -1,0 +1,11 @@
+✔ external snapshot matches the pinned reference (52.0292ms)
+✔ player panel without samples produces no DPS (193.5343ms)
+✔ player samples use only confirmed observations and retain zero (135.6921ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1300.7351

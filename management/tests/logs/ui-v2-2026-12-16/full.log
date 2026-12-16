@@ -1,0 +1,106 @@
+> wwm-dps-workspace@0.1.0 test:e2e <workspace>
+> playwright test "--workers=4"
+
+pnpm.cmd : [WebServer] (node:17492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+位於 線路:2 字元:554
++ ... CODE -eq 0){pnpm.cmd test:e2e --workers=4 *> .tools/ui16/full.log;"e2 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 70 tests using 4 workers
+
+(node:24952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:4:1 › 生成六詞綴裝備並從資料庫加入配置 (7.6s)
+  ok  3 [desktop-chromium] › tests\e2e\damage.spec.ts:27:1 › 合成傷害：屬性來源、預估傳播、明確資料篩選與可重現快照 (9.0s)
+  ok  1 [desktop-chromium] › tests\e2e\characters.spec.ts:4:1 › 角色與配置可持久化並用JSON備份還原 (9.6s)
+  ok  4 [desktop-chromium] › tests\e2e\equipment-rules.spec.ts:5:1 › 合成規則：承音預估、明確資料篩選、合法MAX與原值備份 (9.7s)
+  ok  5 [desktop-chromium] › tests\e2e\equipment-editor.spec.ts:69:1 › 基礎屬性和滿值依裝備等級、品質與版本切換 (2.9s)
+  ok  7 [desktop-chromium] › tests\e2e\characters.spec.ts:94:1 › 無效備份不破壞角色 (1.9s)
+  ok  6 [desktop-chromium] › tests\e2e\damage.spec.ts:78:1 › 已含裝備面板不重複加總；面板語意未知時阻擋 (3.4s)
+  ok 11 [desktop-chromium] › tests\e2e\home.spec.ts:3:1 › production 首頁可啟動且不顯示虛構傷害 (2.4s)
+  ok 10 [desktop-chromium] › tests\e2e\characters.spec.ts:111:1 › 匯入版本只列合法等級，手動面板零值可保存 (4.2s)
+  ok  8 [desktop-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (8.8s)
+  ok  9 [desktop-chromium] › tests\e2e\generation.spec.ts:58:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (9.1s)
+  ok 12 [desktop-chromium] › tests\e2e\characters.spec.ts:207:1 › 機體快照保存並隨備份還原 (4.9s)
+  ok 13 [desktop-chromium] › tests\e2e\loadout.spec.ts:12:1 › 配裝雙模式同步裝備、鎖定、復原及草稿 (7.4s)
+  ok 15 [desktop-chromium] › tests\e2e\generation.spec.ts:103:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (7.0s)
+  ok 14 [desktop-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (9.0s)
+  ok 18 [desktop-chromium] › tests\e2e\generation.spec.ts:165:1 › 未填詞條時預覽已知滿值並顯示缺少下限 (3.9s)
+  ok 16 [desktop-chromium] › tests\e2e\measurement.spec.ts:39:1 › 合成單技能觀察可比較並隨備份還原 (11.3s)
+  ok 20 [desktop-chromium] › tests\e2e\generation.spec.ts:177:1 › 空白工作區缺少版本化裝備規則時說明阻塞 (2.4s)
+  ok 19 [desktop-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (5.3s)
+  ok 21 [desktop-chromium] › tests\e2e\measurement.spec.ts:76:1 › 60 秒循環只保存合成觀察，不假造模型比較 (3.4s)
+  ok 17 [desktop-chromium] › tests\e2e\loadout.spec.ts:76:1 › 空白配裝一鍵預覽十槽滿值，取消、套用與復原 (10.2s)
+desktop-chromium review preview ms 305
+  ok 24 [desktop-chromium] › tests\e2e\loadout.spec.ts:260:1 › 資料維護將待審核上限與版本規則分開 (2.9s)
+  ok 22 [desktop-chromium] › tests\e2e\ocr.spec.ts:37:1 › 真實本機OCR提供候選，不外傳圖片且不覆蓋人工修正 (10.2s)
+  ok 26 [desktop-chromium] › tests\e2e\loadout.spec.ts:270:1 › 工作台欄寬可鍵盤調整且養成草稿可重載 (4.5s)
+  ok 25 [desktop-chromium] › tests\e2e\optimization.spec.ts:19:1 › 小型庫存完整排名、鎖定約束、另存配置送模擬與快照 (8.0s)
+  ok 23 [desktop-chromium] › tests\e2e\review-100.spec.ts:4:1 › 全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、復原及保存 (10.7s)
+  ok 27 [desktop-chromium] › tests\e2e\ocr.spec.ts:94:1 › OCR引擎失敗時可改用文字候選，未確認仍為未知 (4.5s)
+  ok 28 [desktop-chromium] › tests\e2e\loadout.spec.ts:337:1 › 工作台 DPS 真實循環排序及候選套用保留既有鎖定 (3.8s)
+  ok 29 [desktop-chromium] › tests\e2e\optimization.spec.ts:67:1 › Beam無最優宣稱、預算缺值不當零、取消後可重啟 (4.1s)
+  ok 30 [desktop-chromium] › tests\e2e\loadout.spec.ts:394:1 › 裝備庫批次匯入與下載保留裝備 ID 及版本來源 (3.9s)
+  ok 32 [desktop-chromium] › tests\e2e\optimization.spec.ts:95:1 › 真實 Worker 長搜尋收到進度後可取消且不寫入配置 (6.0s)
+(node:36544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 31 [desktop-chromium] › tests\e2e\rotation.spec.ts:23:1 › 合成固定循環：事件、下載、保存與備份還原 (10.1s)
+  ok 33 [desktop-chromium] › tests\e2e\simulation.spec.ts:7:1 › Worker模擬：期望、seed重現、取消、快照及來源 (8.7s)
+(node:35124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 35 [desktop-chromium] › tests\e2e\rotation.spec.ts:82:1 › 冷卻拒絕與優先序循環 (3.8s)
+(node:3048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 37 [desktop-chromium] › tests\e2e\rotation.spec.ts:93:1 › Buff及DOT由版本規則執行並顯示到期事件 (2.7s)
+  ok 34 [mobile-chromium] › tests\e2e\characters.spec.ts:4:1 › 角色與配置可持久化並用JSON備份還原 (7.3s)
+  ok 39 [mobile-chromium] › tests\e2e\characters.spec.ts:94:1 › 無效備份不破壞角色 (1.8s)
+(node:12464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 36 [mobile-chromium] › tests\e2e\damage.spec.ts:27:1 › 合成傷害：屬性來源、預估傳播、明確資料篩選與可重現快照 (7.3s)
+  ok 40 [mobile-chromium] › tests\e2e\characters.spec.ts:111:1 › 匯入版本只列合法等級，手動面板零值可保存 (3.0s)
+  ok 38 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:4:1 › 生成六詞綴裝備並從資料庫加入配置 (5.3s)
+  ok 41 [mobile-chromium] › tests\e2e\damage.spec.ts:78:1 › 已含裝備面板不重複加總；面板語意未知時阻擋 (3.4s)
+  ok 44 [mobile-chromium] › tests\e2e\equipment-editor.spec.ts:69:1 › 基礎屬性和滿值依裝備等級、品質與版本切換 (3.0s)
+  ok 43 [mobile-chromium] › tests\e2e\characters.spec.ts:207:1 › 機體快照保存並隨備份還原 (4.3s)
+  ok 47 [mobile-chromium] › tests\e2e\home.spec.ts:3:1 › production 首頁可啟動且不顯示虛構傷害 (2.3s)
+  ok 42 [mobile-chromium] › tests\e2e\equipment-rules.spec.ts:5:1 › 合成規則：承音預估、明確資料篩選、合法MAX與原值備份 (8.9s)
+  ok 45 [mobile-chromium] › tests\e2e\equipment.spec.ts:14:1 › 無截圖也能手動校對並保存未知版本裝備 (9.1s)
+  ok 46 [mobile-chromium] › tests\e2e\generation.spec.ts:58:1 › 生成滿值、共用編輯器入庫、配裝送模擬及備份稽核 (9.4s)
+  ok 49 [mobile-chromium] › tests\e2e\loadout.spec.ts:12:1 › 配裝雙模式同步裝備、鎖定、復原及草稿 (4.9s)
+  ok 48 [mobile-chromium] › tests\e2e\measurement.spec.ts:39:1 › 合成單技能觀察可比較並隨備份還原 (7.8s)
+  ok 50 [mobile-chromium] › tests\e2e\equipment.spec.ts:65:1 › 截圖本機預覽須同意才保存，備份可還原原圖 (7.0s)
+  ok 53 [mobile-chromium] › tests\e2e\measurement.spec.ts:76:1 › 60 秒循環只保存合成觀察，不假造模型比較 (3.6s)
+  ok 51 [mobile-chromium] › tests\e2e\generation.spec.ts:103:1 › 承音推估與僅明確資料、隨機seed及微調原件保留 (6.8s)
+  ok 54 [mobile-chromium] › tests\e2e\equipment.spec.ts:137:1 › 詞條下拉選擇保留數值，切換名稱後須重新核對 (4.6s)
+  ok 56 [mobile-chromium] › tests\e2e\generation.spec.ts:165:1 › 未填詞條時預覽已知滿值並顯示缺少下限 (3.2s)
+  ok 52 [mobile-chromium] › tests\e2e\loadout.spec.ts:76:1 › 空白配裝一鍵預覽十槽滿值，取消、套用與復原 (10.7s)
+  ok 57 [mobile-chromium] › tests\e2e\generation.spec.ts:177:1 › 空白工作區缺少版本化裝備規則時說明阻塞 (2.0s)
+  ok 59 [mobile-chromium] › tests\e2e\loadout.spec.ts:260:1 › 資料維護將待審核上限與版本規則分開 (2.7s)
+  ok 55 [mobile-chromium] › tests\e2e\ocr.spec.ts:37:1 › 真實本機OCR提供候選，不外傳圖片且不覆蓋人工修正 (9.5s)
+mobile-chromium review preview ms 239
+  ok 61 [mobile-chromium] › tests\e2e\loadout.spec.ts:270:1 › 工作台欄寬可鍵盤調整且養成草稿可重載 (4.7s)
+  ok 58 [mobile-chromium] › tests\e2e\optimization.spec.ts:19:1 › 小型庫存完整排名、鎖定約束、另存配置送模擬與快照 (9.0s)
+  ok 62 [mobile-chromium] › tests\e2e\ocr.spec.ts:94:1 › OCR引擎失敗時可改用文字候選，未確認仍為未知 (4.8s)
+  ok 63 [mobile-chromium] › tests\e2e\loadout.spec.ts:337:1 › 工作台 DPS 真實循環排序及候選套用保留既有鎖定 (4.3s)
+  ok 60 [mobile-chromium] › tests\e2e\review-100.spec.ts:4:1 › 全新環境免匯入生成待審核十槽，跨模式鎖定、貼上、復原及保存 (12.2s)
+  ok 64 [mobile-chromium] › tests\e2e\optimization.spec.ts:67:1 › Beam無最優宣稱、預算缺值不當零、取消後可重啟 (5.7s)
+  ok 65 [mobile-chromium] › tests\e2e\loadout.spec.ts:394:1 › 裝備庫批次匯入與下載保留裝備 ID 及版本來源 (5.4s)
+  ok 67 [mobile-chromium] › tests\e2e\optimization.spec.ts:95:1 › 真實 Worker 長搜尋收到進度後可取消且不寫入配置 (7.7s)
+  ok 66 [mobile-chromium] › tests\e2e\rotation.spec.ts:23:1 › 合成固定循環：事件、下載、保存與備份還原 (11.7s)
+  ok 68 [mobile-chromium] › tests\e2e\simulation.spec.ts:7:1 › Worker模擬：期望、seed重現、取消、快照及來源 (8.2s)
+  ok 69 [mobile-chromium] › tests\e2e\rotation.spec.ts:82:1 › 冷卻拒絕與優先序循環 (2.1s)
+  ok 70 [mobile-chromium] › tests\e2e\rotation.spec.ts:93:1 › Buff及DOT由版本規則執行並顯示到期事件 (1.7s)
+
+  70 passed (2.2m)

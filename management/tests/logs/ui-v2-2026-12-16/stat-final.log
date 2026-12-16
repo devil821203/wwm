@@ -1,0 +1,12 @@
+RUN  v3.2.7 <workspace>/packages/stat-engine
+
+ ✓ src/panel-effects.test.ts (3 tests) 8ms
+ ✓ src/sets.test.ts (2 tests) 121ms
+ ✓ src/paths.test.ts (1 test) 281ms
+ ✓ src/measurement.test.ts (13 tests) 426ms
+ ✓ src/engine.test.ts (33 tests) 477ms
+
+ Test Files  5 passed (5)
+      Tests  52 passed (52)
+   Start at  11:09:16
+   Duration  8.79s (transform 4.28s, setup 0ms, collect 14.37s, tests 1.31s, environment 4ms, prepare 9.56s)

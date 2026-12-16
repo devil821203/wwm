@@ -1,0 +1,91 @@
+> @wwm/web@0.1.0 build <workspace>\apps\web
+> tsc --noEmit && node ../../tools/prepare-ocr-assets.mjs && vite build
+
+Prepared 18 same-origin OCR assets; 25027083 bytes. No CDN required.
+vite v6.4.6 building for production...
+transforming...
+pnpm.cmd : ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+位於 線路:2 字元:242
++ ... Path $args};pnpm.cmd --filter @wwm/web build *> .tools/ui16/build-pin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (../../node_modu...4:0): A comment:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot i
+nterpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `
+Number`, so the bare object literal survived into every bundle."
+
+in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot inte
+rpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `
+Number`, so the bare object literal survived into every bundle."
+
+in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot inte
+rpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot i
+nterpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `
+Number`, so the bare object literal survived into every bundle."
+
+in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot inte
+rpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot i
+nterpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 238 modules transformed.
+rendering chunks...
+[plugin vite:reporter]
+(!) <workspace>/apps/web/src/simulation/SimulationWorkspace.tsx is dynamically imported by
+<workspace>/apps/web/src/App.tsx but also statically imported by C:/Users/devil/Documents/g
+it/GitHub/wwm/apps/web/src/player/ConfigurationSummary.tsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                  0.65 kB │ gzip:   0.46 kB
+dist/assets/simulation.worker-C7LNDFMD.js      162.23 kB
+dist/assets/optimization.worker-B87LJ44y.js    170.18 kB
+dist/assets/index-DVPl_kA2.css                  18.95 kB │ gzip:   5.10 kB
+dist/assets/100-CrF9BNqM.js                      1.78 kB │ gzip:   0.66 kB
+dist/assets/LoadoutDataWorkspace-CIbP5bj9.js     3.85 kB │ gzip:   1.75 kB
+dist/assets/damage-4hbJxe05.js                   5.95 kB │ gzip:   2.75 kB
+dist/assets/DamageWorkspace-DOyxjsNC.js          6.70 kB │ gzip:   2.85 kB
+dist/assets/OcrPanel-B3lqzTxM.js                10.64 kB │ gzip:   4.40 kB
+dist/assets/dist-DRC-ujcA.js                    10.73 kB │ gzip:   4.96 kB
+dist/assets/OptimizationWorkspace-Dfsa2g6X.js   11.25 kB │ gzip:   4.63 kB
+dist/assets/RotationWorkspace-DWhmYNTD.js       11.45 kB │ gzip:   4.31 kB
+dist/assets/engine-Uuo9fGW5.js                  11.87 kB │ gzip:   4.99 kB
+dist/assets/MeasurementWorkspace-BDz2AdwI.js    14.49 kB │ gzip:   5.60 kB
+dist/assets/index-C6xHUsg2.js                   15.83 kB │ gzip:   6.83 kB
+dist/assets/EquipmentWorkspace-y1yi2iEh.js      49.62 kB │ gzip:  16.36 kB
+dist/assets/LoadoutWorkspace-CZvwaUZg.js        53.28 kB │ gzip:  17.96 kB
+dist/assets/index-BMfxGlVx.js                  557.75 kB │ gzip: 169.21 kB
+dist/assets/loadout-generation-BfZKRFFb.js     714.02 kB │ gzip:  28.62 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-m
+anualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.81s

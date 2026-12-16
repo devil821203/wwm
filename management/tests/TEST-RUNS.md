@@ -622,3 +622,36 @@ UI-03／05／07／08：pnpm --filter @wwm/optimizer test 10 通過；pnpm --filt
 - Windows／Intel Core i7-1255U／約 16 GB 記憶體，全量 Playwright 併發 6；合成 10 槽、48 詞條、11 定義，按下生成至瀏覽器預覽出現的單次量測為桌面 286 ms、手機模擬 298 ms。此為本次樣本，尚無正式資料負載或一般編輯 p95。
 - `node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs` 來源模板基準 3 項通過。全庫 `pnpm format:check` 發現 143 個未修改檔案不符合格式，僅檢查本次程式變更檔均通過。
 - 本輪產生的既有歷史截圖測試輸出與原歷史檔分開處理，Git 追蹤的歷史截圖保持原位元。正式遊戲資料和人工驗收仍待完成。
+
+
+## 2026-12-16　UI-00–10 空白工作台增量驗收
+
+Windows，Intel Core i7-1255U，Node 24.24.0，pnpm 10.6.5（由既有離線快取裝到 .tools/ui16），Vitest 3.2.7，Playwright Chromium 桌面及 Pixel 7 模擬。原始執行日誌在 .tools/ui16/。版控證據 [logs/ui-v2-2026-12-16](logs/ui-v2-2026-12-16/) 使用 UTF-8，已將工作樹絕對路徑改為 <workspace>。PowerShell 對原生程式 stderr 的 NativeCommandError 包裝包括非失敗警告，結果依退出碼與報表判斷。
+
+|代號|命令與輸入|實際結果及證據|
+|---|---|---|
+|B|pnpm --filter @wwm/web exec vitest run src/loadout；pnpm exec playwright test tests/e2e/loadout.spec.ts --workers=2；node .tools/ui16/repro.cjs|基線 14、12 通過，乾淨環境生成 disabled=true、空槽 10，選單無版本。baseline、base-e2e、repro.log|
+|U|pnpm --filter @wwm/web exec vitest run src/loadout；pnpm --filter @wwm/web exec vitest run src/loadout/review-100.test.ts|核心先 17，加入方案驗證後 18；最後來源專檔 5 通過。關閉預估阻擋頭胸，非法部位、重複調律、錯誤鎖定和方案竄改均拒絕。source.log|
+|D|node --preserve-symlinks --preserve-symlinks-main --test tools/check-splendor-template.test.mjs；上列來源專檔|模板 3 通過，來源三份 SHA-256 與各槽映射通過。git diff --exit-code -- data equiement-recognition.md management/tests/artifacts 無差異。template、source.log|
+|P|pnpm --filter @wwm/stat-engine exec vitest run|52 通過。P01 通用換鳴金外功減 148/297、鳴金增加 148/297，P02 氣血 221112，P03 兩門裂石 139–278，估算穿透 18.7，P04 切換手持不變。參數取自規格，無校準結論。stat-final.log|
+|A|pnpm lint、pnpm typecheck、pnpm test、pnpm build、pnpm --filter @wwm/web build，變更程式檔 pnpm exec prettier --check 及 pnpm exec eslint|根腳本測試當時 381 通過。型別、Lint、建置、變更檔格式和 ESLint 通過。最後綁定來源連結後重跑 Web build。既有 Zod 註解及大於 500 kB 的產物警告保留。lint-final、typecheck、build3、build-pinned、final-format.log|
+|E|pnpm test:e2e --workers=4|70 通過、0 失敗，桌面與手機各 35。含 1280×720、1920×1080、390×844、備份、Worker、舊版與雙模式。full.log|
+
+### 本機候選與 G01–G10、U01–U06
+
+未匯入角色、裝備或版本，預設生成十槽。八件各六詞，46 個直接來源記錄仍待審核，2 個頭胸定音為預估。另有頭盔兩個預估基礎、衣服兩個未知基礎。飲羽同套兩件零普通詞、統計一次。十件均 UNVERIFIED。已有完整合成規則的 G01 仍通過，正式國際服 G01 未驗收。裝備庫未因套用草稿而寫入。
+
+Playwright 在遊戲式將主武器固定詞改為 84.08、鎖詞和套裝，重新生成後 ID 與值不變。表格非法兩列均診斷，合法 84.13 與 80 批次有差值，套用、復原、重做、切回顯示 84.1、命名與重新整理成功。貼上為瀏覽器 ClipboardEvent，未讀取系統剪貼簿。P05 缺資料未計入。O01–04 依既有 Worker、枚舉及取消回歸，不宣稱正式 DPS 或全局最優。
+
+預設十槽生成到預覽單次桌機 305 ms、手機 239 ms。另用 node .tools/ui16/visual.mjs 在 production preview 的 1280×720 Chromium，主武器固定詞連改 20 次，80 至 81.9，每次遞增 0.1。從按更新到裝備小計 DOM 變更後下一次 requestAnimationFrame，最近秩 p95 為 19.6 ms，未包含打字、網路或正式版全量角色。見 perf.log、workbench.png、spreadsheet.png、narrow.png。
+
+### 失敗與修正
+
+1. 來源定音 JSON 的 TypeScript 聯集型別推斷不一致，改用明確 name/max 型別。Playwright 經 fixture 載入 JSON 需要 type=json，已加 import attributes。Lint 另發現全形空白與元件混合匯出，已移除並拆分，重測通過。
+2. 首次可執行的新舊工作台 E2E 為 12 過、2 敗，預覽顯示名稱時漏掉套裝 ID。補回 ID，原斷言保留。並行建置曾讀到正在產生的 schemas.js，改用完整依賴建置後再執行前端建置，通過。
+3. 第二次定向回歸原 12 項皆過，新 2 項於窄屏規格試算選單逾時。移出焦點會改變高度的固定容器、穩定面板尺寸並新增可見性斷言，最後完整 70 項通過。歷史截圖由驗收前備份逐檔核對 Git blob 後復原。
+
+
+### 最終五套件重跑
+
+程式 fd61108。pnpm -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1 退出碼 0。game-data 177、stat-engine 52、combat-engine 40、optimizer 10、Web 107，共 386 項通過，0 失敗。見 [all-final.log](logs/ui-v2-2026-12-16/all-final.log)。最終來源連結固定至 b4c587c，與本機基線的上述三份來源無差異；變更後重跑來源專檔、格式、受影響 ESLint、Web build、完整 Vitest 與瀏覽器小計量測。70 項 Playwright 完整回歸在最後調整來源連結前執行。
