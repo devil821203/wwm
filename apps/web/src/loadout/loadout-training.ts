@@ -1,4 +1,4 @@
-import preset from './generation-preset.json';
+import preset from './generation-preset.json' with { type: 'json' };
 import { loadoutSlots, type LoadoutSlot } from './loadout-history';
 
 type MartialArtTheory = { name: string; rank: number | null };

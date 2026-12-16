@@ -676,6 +676,22 @@ export const GameDataReleaseSchema = z
           ...entityBase,
           name: Text,
           group: z.enum(['MAIN_HAND_ACCESSORY', 'ARMOR', 'ARCHERY']).optional(),
+          applicableSlots: z
+            .array(z.enum(equipmentLoadoutSlots))
+            .min(1)
+            .optional(),
+          observedFourPiece: z
+            .strictObject({
+              description: Text,
+              trigger: Text.optional(),
+              targetCondition: Text.optional(),
+              durationSeconds: z.number().positive().optional(),
+              cooldownSeconds: z.number().positive().optional(),
+              maxStacks: z.number().int().positive().optional(),
+              martialArts: z.array(Text).optional(),
+              requiresSameWeapon: z.literal(true).optional(),
+            })
+            .optional(),
           verified: z.boolean(),
           pveFourPiece: z
             .discriminatedUnion('status', [
@@ -923,11 +939,22 @@ export const GameDataReleaseSchema = z
       );
     });
     release.equipment.forEach((item, i) => {
-      if (item.setId && !sets.some((set) => set.id === item.setId))
+      const set = sets.find((entry) => entry.id === item.setId);
+      if (item.setId && !set)
         ctx.addIssue({
           code: 'custom',
           path: ['equipment', i, 'setId'],
           message: 'Unknown equipment set',
+        });
+      if (
+        item.loadout &&
+        set?.applicableSlots &&
+        !set.applicableSlots.includes(item.loadout.slot)
+      )
+        ctx.addIssue({
+          code: 'custom',
+          path: ['equipment', i, 'setId'],
+          message: 'Set is unavailable for the equipment slot',
         });
     });
     if (release.combat) {

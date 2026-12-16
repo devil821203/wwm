@@ -14,6 +14,12 @@ import {
   type LoadoutSlot,
   type LoadoutSnapshot,
 } from './loadout-history';
+import {
+  planLoadoutSets,
+  type SetOptions,
+  type SetPlan,
+  type SetSelection,
+} from './loadout-set-plan';
 
 export type LoadoutDefinition = {
   definitionId: string;
@@ -31,6 +37,11 @@ type Context = {
   allowEstimatedValues: boolean;
   strategy?: GenerationStrategy;
   targetSlots?: readonly LoadoutSlot[];
+  setSelection?: SetSelection;
+  optimizeSets?: (
+    candidate: LoadoutSnapshot,
+    options: SetOptions,
+  ) => SetPlan | undefined;
   evaluatedAt: string;
   makeId: () => string;
 };
@@ -44,6 +55,36 @@ type Diagnostic = {
 type GenerationPreview = LoadoutPreview & { diagnostics: Diagnostic[] };
 
 const rangedSlots = ['bow', 'archeryJade'] as const;
+
+export function availableLoadoutSets(
+  release: GameDataRelease,
+  rules: Context['rules'],
+  slot: LoadoutSlot,
+  level: number,
+  equipmentLevel: number,
+) {
+  const allowed = new Set(rules[slot]?.map(({ definitionId }) => definitionId));
+  const ids = new Set(
+    release.equipment.flatMap((definition) =>
+      allowed.has(definition.id) &&
+      definition.setId &&
+      definition.requiredLevel !== null &&
+      definition.requiredLevel <= level &&
+      (definition.loadout?.equipmentLevel ??
+        (release.purpose === 'SYNTHETIC_TEST'
+          ? definition.requiredLevel
+          : undefined)) === equipmentLevel
+        ? [definition.setId]
+        : [],
+    ),
+  );
+  return (release.equipmentSets ?? []).filter(
+    (set) =>
+      ids.has(set.id) &&
+      set.verified &&
+      (!set.applicableSlots || set.applicableSlots.includes(slot)),
+  );
+}
 
 function unchangedAmount(before: ResolvedValue, after: ResolvedValue) {
   const comparable = (value: ResolvedValue) =>
@@ -82,7 +123,8 @@ function resolveSlot(
     (!def.legality.verified &&
       release.equipmentEvidence !== 'USER_OBSERVATIONS') ||
     def.loadout?.slot !== slot ||
-    (!ranged && !def.setId) ||
+    !def.setId ||
+    (requiredSet !== undefined && def.setId !== requiredSet) ||
     !release.version.availableLevels.includes(context.level) ||
     equipmentLevel !== (context.targetEquipmentLevel ?? context.level) ||
     def.requiredLevel === null ||
@@ -91,10 +133,7 @@ function resolveSlot(
     rule.positions.length < def.legality.minAffixes ||
     rule.positions.length > def.legality.maxAffixes ||
     rule.positions.length !== (ranged ? 0 : 6) ||
-    (ranged && (!def.setId || (requiredSet && def.setId !== requiredSet))) ||
-    (previous?.setLocked && def.setId !== previous.equipment.setId) ||
-    (previous?.lockedPositions.length &&
-      previous.equipment.definitionId !== def.id)
+    (previous?.setLocked && def.setId !== previous.equipment.setId)
   )
     return;
 
@@ -349,7 +388,13 @@ export function previewGeneratedLoadout(
     }
     if (!existing?.locked) {
       candidate.slots[slot] = {
-        equipment: { ...item, id: existing?.equipment.id ?? context.makeId() },
+        equipment: {
+          ...item,
+          id:
+            existing && (existing.setLocked || existing.lockedPositions.length)
+              ? existing.equipment.id
+              : context.makeId(),
+        },
         locked: false,
         setLocked: existing?.setLocked ?? false,
         lockedPositions: existing?.lockedPositions ?? [],
@@ -370,27 +415,54 @@ export function previewGeneratedLoadout(
     }
   };
   const targets = new Set(context.targetSlots ?? loadoutSlots);
-  for (const slot of loadoutSlots.slice(0, -2)) {
-    if (targets.has(slot)) put(slot, find(slot));
-  }
   const [bow, jade] = rangedSlots;
   if (targets.has(bow) || targets.has(jade)) {
-    const bowSets = snapshot.slots[bow]?.locked
-      ? [snapshot.slots[bow].equipment.setId]
-      : (context.rules[bow] ?? []).map(
-          (rule) =>
-            context.release.equipment.find(
-              (item) => item.id === rule.definitionId,
-            )?.setId,
-        );
+    targets.add(bow);
+    targets.add(jade);
+  }
+  const selection = context.setSelection ?? { mode: 'auto' };
+  const options: SetOptions = {};
+  for (const slot of targets) {
+    options[slot] = availableLoadoutSets(
+      context.release,
+      context.rules,
+      slot,
+      context.level,
+      context.targetEquipmentLevel ?? context.level,
+    ).map(({ id }) => id);
+  }
+  const { plan, locked } = planLoadoutSets(
+    snapshot,
+    context.release,
+    options,
+    selection,
+    targets,
+  );
+  const plannedItem = (slot: LoadoutSlot, id: string | undefined) =>
+    id && options[slot]?.includes(id) ? find(slot, id) : undefined;
+  for (const slot of loadoutSlots.slice(0, -2)) {
+    if (targets.has(slot)) put(slot, plannedItem(slot, plan[slot]));
+  }
+  if (targets.has(bow)) {
+    const required = new Set([locked[bow], locked[jade]].filter(Boolean));
+    if (!required.size && selection.mode === 'specified') {
+      for (const id of [
+        selection.assignments[bow],
+        selection.assignments[jade],
+      ])
+        if (id) required.add(id);
+    }
+    const bowSets =
+      required.size > 0 ? [...required] : [plan[bow], ...(options[bow] ?? [])];
     let pair: [EquipmentInstance, EquipmentInstance] | undefined;
-    for (const set of new Set(bowSets)) {
-      if (!set) continue;
-      const first = find(bow, set);
-      const second = find(jade, set);
-      if (first && second) {
-        pair = [first, second];
-        break;
+    if (required.size < 2) {
+      for (const set of new Set(bowSets)) {
+        const first = plannedItem(bow, set);
+        const second = plannedItem(jade, set);
+        if (first && second) {
+          pair = [first, second];
+          break;
+        }
       }
     }
     put(bow, pair?.[0]);
@@ -410,6 +482,22 @@ export function previewGeneratedLoadout(
       });
   }
   candidate.dataVersion = context.release.version.id;
+  if (
+    selection.mode === 'dps' &&
+    !diagnostics.some((entry) => entry.severity === 'error')
+  ) {
+    const best = context.optimizeSets?.(candidate, options);
+    if (best)
+      return previewGeneratedLoadout(snapshot, {
+        ...context,
+        setSelection: { mode: 'specified', assignments: best },
+      });
+    diagnostics.push({
+      slot: context.targetSlots?.[0] ?? 'mainWeapon',
+      message: '目前配裝缺少可用的同情境 DPS，無法進行套裝排名',
+      severity: 'error',
+    });
+  }
   return {
     baseRevision: snapshot.revision,
     candidate,

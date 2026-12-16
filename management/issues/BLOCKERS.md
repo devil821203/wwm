@@ -5,7 +5,7 @@
 | 範圍 | 狀態 | 恢復條件 |
 | --- | --- | --- |
 | S14 全流派擴充 | BLOCKED | [ISSUE-016](ISSUE-016-S14-PATH-DATA.md) 缺獲准使用且對應國際服版本的技能係數、命中時序和特殊機制。S15、S16、S17 依既有步驟維持未開始。 |
-| 鳴金·虹正式循環 | BLOCKED | 本機 55 秒參考 DPS 已可用。正式逐事件校準依 [ISSUE-020](ISSUE-020-CONFIGURATION-DPS-INPUTS.md)，缺同版本技能命中時序、敵人條件與循環傷害樣本。 |
+| 鳴金·虹正式循環 | BLOCKED | 本機 55 秒參考 DPS 與套裝排序已可用。正式逐事件校準依 [ISSUE-020](ISSUE-020-CONFIGURATION-DPS-INPUTS.md)，缺同版本技能命中與條件套裝的觸發時序、敵人狀態和循環傷害樣本。 |
 | 正式 100 階規則與發布 | BLOCKED | 金色頭胸及弓射玦配對已採用。完整規則與發布仍需補現有證據未涵蓋的互斥、網格、正式 Build 與授權。見 [ISSUE-021](ISSUE-021-LEVEL-100-EQUIPMENT-RULES.md)。 |
 | UI-05、06、07／十九級面板與首領 | BLOCKED | [ISSUE-022](ISSUE-022-INTERNATIONAL-SOLO19.md) 需要同一角色、版本及來源分拆，五音、75 層、穿透、無相換算及首領／循環證據。 |
 | UI-04、08、10 | MANUAL_PENDING | [UI v2 驗收](../plans/UI-V2-ACCEPTANCE.md) 記錄實機中文輸入法及正式版 P0。正式角色備份跨版本抽驗見 [ISSUE-023](ISSUE-023-WORKBENCH-LEGACY-LOADOUT.md)。正式入口切換依 P0 與人工驗收結果。 |

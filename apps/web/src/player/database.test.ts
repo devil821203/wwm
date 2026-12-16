@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
+import { Dexie } from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlayerDatabase, PlayerRepository } from './database';
+import { review100 } from '../loadout/review-100';
 
 let db: PlayerDatabase;
 let repository: PlayerRepository;
@@ -18,6 +20,40 @@ beforeEach(() => {
 afterEach(async () => {
   vi.restoreAllMocks();
   await db.delete();
+});
+
+it('upgrades the observed catalog in an existing v6 database with stable legacy gear IDs', async () => {
+  const name = db.name;
+  const legacy = new Dexie(name);
+  legacy.version(6).stores({
+    dataReleases: '&version.id',
+    dataEvidence: '&id',
+    characters: '&id, name, pathId, gameVersionId',
+  });
+  const existing = structuredClone(review100);
+  existing.equipment = existing.equipment.filter(
+    ({ id }) => id === 'review-100-offweapon',
+  );
+  existing.equipmentSets?.forEach((set) => {
+    delete set.applicableSlots;
+    delete set.observedFourPiece;
+  });
+  await legacy.table('dataReleases').add(existing);
+  await legacy.table('characters').add({ id: 'before', name: '原有角色' });
+  legacy.close();
+  db = new PlayerDatabase(name, async () => ({
+    release: review100,
+    observations: [],
+  }));
+  const migrated = await db.dataReleases.get(review100.version.id);
+  expect(
+    migrated?.equipment.find(({ id }) => id === 'review-100-offweapon')?.setId,
+  ).toBe('hantian');
+  expect(
+    migrated?.equipment.find(({ id }) => id === 'review-100-offweapon-yudou')
+      ?.setId,
+  ).toBe('yudou');
+  expect((await db.characters.get('before'))?.name).toBe('原有角色');
 });
 
 describe('IndexedDB character and Build lifecycle', () => {

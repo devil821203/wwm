@@ -9,7 +9,19 @@ import {
   matchesEquipmentSlot,
   loadoutFromExistingBuild,
 } from './loadout-existing';
-import { setSummary, previewSetChanges } from './loadout-sets';
+import { previewSetAssignments, previewSetChanges } from './loadout-sets';
+import { LoadoutSetControls } from './LoadoutSetControls';
+import { LoadoutSetEffects } from './LoadoutSetEffects';
+import {
+  setGroups,
+  type SetGroup,
+  type SetPlan,
+  type SetSelection,
+} from './loadout-set-plan';
+import {
+  optimizeObservedSets,
+  supportsObservedScenario,
+} from './observed-loadout-panel';
 import type { GenerationStrategy } from './loadout-generation-strategy';
 import { LoadoutTraining } from './LoadoutTraining';
 import { LoadoutLayout } from './LoadoutLayout';
@@ -29,6 +41,7 @@ import { resolveEquipment, type EquipmentInstance } from '@wwm/game-data';
 import { playerRepository } from '../player/database';
 import { readLoadoutDraft, writeLoadoutDraft } from './loadout-draft';
 import {
+  availableLoadoutSets,
   loadoutRulesForRelease,
   previewGeneratedLoadout,
 } from './loadout-generation';
@@ -115,6 +128,13 @@ export default function LoadoutWorkspace() {
   const [generationMode, setGenerationMode] = useState<
     GenerationStrategy['mode']
   >(preferences.mode);
+  const [setSelectionMode, setSetSelectionMode] =
+    useState<SetSelection['mode']>('auto');
+  const [groupSets, setGroupSets] = useState<Partial<Record<SetGroup, string>>>(
+    {},
+  );
+  const [singleSets, setSingleSets] = useState<SetPlan>({});
+  const [mixSets, setMixSets] = useState(false);
   const [ratio, setRatio] = useState(preferences.ratio);
   const [seed, setSeed] = useState(preferences.seed);
   const [tsv, setTsv] = useState('');
@@ -195,26 +215,103 @@ export default function LoadoutWorkspace() {
   const generationQuality = qualities.includes(quality)
     ? quality
     : (qualities[0] ?? quality);
+  const rulesByQuality = { ...generationRules };
+  for (const slot of loadoutSlots) {
+    rulesByQuality[slot] = rulesByQuality[slot]?.filter((rule) =>
+      release.equipment.some(
+        (def) =>
+          def.id === rule.definitionId && def.quality === generationQuality,
+      ),
+    );
+  }
+  const level = current.training?.level ?? preset.characterLevel;
+  const legalSets = Object.fromEntries(
+    loadoutSlots.map((slot) => [
+      slot,
+      availableLoadoutSets(
+        release,
+        rulesByQuality,
+        slot,
+        level,
+        preset.equipmentTier,
+      ),
+    ]),
+  );
+  const setOptions = (slot: LoadoutSlot) => legalSets[slot] ?? [];
+  const singleSet = setOptions(selected).some(
+    ({ id }) => id === singleSets[selected],
+  )
+    ? singleSets[selected]
+    : undefined;
+  const assignments: SetPlan = {};
+  for (const group of Object.keys(setGroups) as SetGroup[]) {
+    const id = groupSets[group];
+    const slots = setGroups[group];
+    if (
+      id &&
+      slots.every((slot) => setOptions(slot).some((set) => set.id === id))
+    )
+      for (const slot of slots) assignments[slot] = id;
+  }
+  if (mixSets) {
+    for (const slot of loadoutSlots) {
+      const id = singleSets[slot];
+      if (id && setOptions(slot).some((set) => set.id === id))
+        assignments[slot] = id;
+    }
+  }
+  const canOptimizeSets =
+    review && allowEstimated && supportsObservedScenario(current);
+  const effectiveSetMode =
+    setSelectionMode === 'dps' && !canOptimizeSets ? 'auto' : setSelectionMode;
+  const batchAssignments = Object.fromEntries(
+    loadoutSlots.flatMap((slot) => {
+      const entry = current.slots[slot];
+      const id = assignments[slot];
+      return id && entry && !entry.locked && !entry.setLocked
+        ? [[slot, id]]
+        : [];
+    }),
+  );
+
+  function changeSets(requested: SetPlan, title: string) {
+    setBatch(undefined);
+    setEditError('');
+    setPreviewTitle(title);
+    setPreview(
+      previewSetAssignments(
+        current,
+        requested,
+        release,
+        new Date().toISOString(),
+      ),
+    );
+  }
 
   function generatePreview(target?: LoadoutSlot) {
     if (!release) return;
     setBatch(undefined);
     setEditError('');
-    setPreviewTitle(target ? '所選部位生成預覽' : '十槽配裝預覽');
-    const rules = { ...generationRules };
-    for (const slot of loadoutSlots) {
-      rules[slot] = rules[slot]?.filter((rule) =>
-        release.equipment.some(
-          (def) =>
-            def.id === rule.definitionId && def.quality === generationQuality,
-        ),
-      );
-    }
+    const selection: SetSelection =
+      target && singleSet
+        ? { mode: 'specified', assignments: { [target]: singleSet } }
+        : effectiveSetMode === 'specified'
+          ? { mode: 'specified', assignments }
+          : { mode: effectiveSetMode };
+    setPreviewTitle(
+      selection.mode === 'dps'
+        ? '55 秒參考 DPS 套裝預覽'
+        : target
+          ? '所選部位生成預覽'
+          : '十槽配裝預覽',
+    );
     setPreview(
       previewGeneratedLoadout(current, {
         release,
-        rules,
-        level: current.training?.level ?? preset.characterLevel,
+        rules: rulesByQuality,
+        level,
+        setSelection: selection,
+        optimizeSets: canOptimizeSets ? optimizeObservedSets : undefined,
         targetEquipmentLevel: preset.equipmentTier,
         ...(target ? { targetSlots: [target] } : {}),
         allowEstimatedValues: allowEstimated,
@@ -676,6 +773,52 @@ export default function LoadoutWorkspace() {
             />
           </label>
         )}
+        {qualities.length > 0 && (
+          <LoadoutSetControls
+            mode={effectiveSetMode}
+            canOptimize={canOptimizeSets}
+            onMode={(next) => {
+              setSetSelectionMode(next);
+              setPreview(undefined);
+            }}
+            groupsSelected={groupSets}
+            options={setOptions}
+            mixed={mixSets}
+            onMixed={(next) => {
+              setMixSets(next);
+              setPreview(undefined);
+            }}
+            onGroup={(group, id) => {
+              setGroupSets({ ...groupSets, [group]: id });
+              setPreview(undefined);
+            }}
+            selected={selected}
+            slotLabel={labels[selected]}
+            single={singleSet ?? ''}
+            onSingle={(id) => {
+              setSingleSets({
+                ...singleSets,
+                ...(selected === 'bow' || selected === 'archeryJade'
+                  ? { bow: id, archeryJade: id }
+                  : { [selected]: id }),
+              });
+              setPreview(undefined);
+            }}
+            onBatch={
+              Object.keys(batchAssignments).length
+                ? () => changeSets(batchAssignments, '批次套裝預覽')
+                : undefined
+            }
+            onSingleSwap={
+              singleSet &&
+              current.slots[selected] &&
+              !current.slots[selected]?.setLocked &&
+              !current.slots[selected]?.locked
+                ? () => changeSets({ [selected]: singleSet }, '單件套裝預覽')
+                : undefined
+            }
+          />
+        )}
         {qualities.length > 0 ? (
           <button
             className="generate-primary"
@@ -692,7 +835,7 @@ export default function LoadoutWorkspace() {
             全部滿值
           </button>
         )}
-        {mode === 'game' && qualities.length > 0 && (
+        {qualities.length > 0 && (
           <button disabled={!release} onClick={() => generatePreview(selected)}>
             生成所選部位
           </button>
@@ -758,6 +901,9 @@ export default function LoadoutWorkspace() {
       {preview && (
         <section aria-label="配裝生成預覽">
           <h2>{preview.complete ? previewTitle : '配裝預覽未完成'}</h2>
+          {preview.complete && previewTitle === '55 秒參考 DPS 套裝預覽' && (
+            <p>鳴金·虹首領情境 · 依可計算的套裝效果排名 · 包含預估資料</p>
+          )}
           <ul className="preview-grid">
             {loadoutSlots.map((slot) => {
               const before = current.slots[slot]?.equipment;
@@ -923,12 +1069,15 @@ export default function LoadoutWorkspace() {
                 })}
                 onCopy={copySelection}
                 onMax={previewSelectionMax}
-                sets={
+                sets={(cells) =>
                   release.equipmentSets?.filter(
                     (set) =>
                       set.verified &&
-                      release.equipment.some(
-                        (def) => def.loadout && def.setId === set.id,
+                      cells.every(({ slot }) =>
+                        release.equipment.some(
+                          (def) =>
+                            def.loadout?.slot === slot && def.setId === set.id,
+                        ),
                       ),
                   ) ?? []
                 }
@@ -1042,8 +1191,13 @@ export default function LoadoutWorkspace() {
           </>
         }
       />
-      {data && Object.keys(current.slots).length > 0 && (
-        <p className="set-line">套裝統計 · {setSummary(current, release)}</p>
+      {data && (
+        <LoadoutSetEffects
+          snapshot={preview?.complete ? preview.candidate : current}
+          release={
+            preview?.complete && previewRelease ? previewRelease : release
+          }
+        />
       )}
       {data && (
         <LoadoutTraining

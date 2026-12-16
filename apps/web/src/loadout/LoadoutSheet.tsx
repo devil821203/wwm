@@ -17,7 +17,7 @@ type Props = {
   };
   onCopy: (cells: AffixCell[]) => void;
   onMax: (cells: AffixCell[]) => void;
-  sets: { id: string; name: string }[];
+  sets: (cells: AffixCell[]) => { id: string; name: string }[];
   onSet: (cells: AffixCell[], setId: string) => void;
 };
 
@@ -39,7 +39,7 @@ export function LoadoutSheet({
   availableActions,
   onCopy,
   onMax,
-  sets,
+  sets: availableSets,
   onSet,
 }: Props) {
   const table = useRef<HTMLTableElement>(null);
@@ -61,6 +61,7 @@ export function LoadoutSheet({
     ),
   );
   const { copy, max, set } = availableActions(cells);
+  const sets = availableSets(cells);
   const canPreviewSet = set && sets.length > 0;
 
   function key(

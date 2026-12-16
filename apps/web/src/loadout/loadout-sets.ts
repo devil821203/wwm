@@ -1,10 +1,29 @@
 import { resolveEquipment, type GameDataRelease } from '@wwm/game-data';
-import type { LoadoutSlot, LoadoutSnapshot } from './loadout-history';
+import {
+  loadoutSlots,
+  type LoadoutSlot,
+  type LoadoutSnapshot,
+} from './loadout-history';
+import type { SetPlan } from './loadout-set-plan';
 
 export function previewSetChanges(
   snapshot: LoadoutSnapshot,
   slots: readonly LoadoutSlot[],
   setId: string,
+  release: GameDataRelease,
+  evaluatedAt: string,
+) {
+  return previewSetAssignments(
+    snapshot,
+    Object.fromEntries(slots.map((slot) => [slot, setId])),
+    release,
+    evaluatedAt,
+  );
+}
+
+export function previewSetAssignments(
+  snapshot: LoadoutSnapshot,
+  assignments: SetPlan,
   release: GameDataRelease,
   evaluatedAt: string,
 ) {
@@ -14,12 +33,33 @@ export function previewSetChanges(
     message: string;
     severity: 'error' | 'warning';
   }[] = [];
-  const selected = new Set(slots);
-  if (selected.has('bow') || selected.has('archeryJade')) {
-    selected.add('bow');
-    selected.add('archeryJade');
+  const requested = { ...assignments };
+  const ranged = requested.bow ?? requested.archeryJade;
+  if (ranged) {
+    if (
+      requested.bow &&
+      requested.archeryJade &&
+      requested.bow !== requested.archeryJade
+    ) {
+      return {
+        baseRevision: snapshot.revision,
+        candidate,
+        complete: false,
+        diagnostics: [
+          {
+            slot: 'bow' as const,
+            severity: 'error' as const,
+            message: '弓箭與射玦必須使用同一套裝',
+          },
+        ],
+      };
+    }
+    requested.bow = ranged;
+    requested.archeryJade = ranged;
   }
-  for (const slot of selected) {
+  for (const slot of loadoutSlots) {
+    const setId = requested[slot];
+    if (!setId) continue;
     const fail = (message: string) =>
       diagnostics.push({ slot, message, severity: 'error' });
     const entry = candidate.slots[slot];
@@ -30,7 +70,12 @@ export function previewSetChanges(
     }
     if (
       item.gameVersionId !== release.version.id ||
-      !release.equipmentSets?.some((set) => set.id === setId && set.verified)
+      !release.equipmentSets?.some(
+        (set) =>
+          set.id === setId &&
+          set.verified &&
+          (!set.applicableSlots || set.applicableSlots.includes(slot)),
+      )
     ) {
       fail('缺少同版本已驗證的套裝定義');
       continue;
@@ -82,7 +127,10 @@ export function previewSetChanges(
       fail('換套裝會令詞條不合法或改變現有數值來源');
       continue;
     }
-    if (resolved.validation.status === 'UNVERIFIED') {
+    if (
+      resolved.validation.status === 'UNVERIFIED' &&
+      !release.equipmentEvidence
+    ) {
       diagnostics.push({
         slot,
         message: resolved.validation.reasons.join('；'),
@@ -95,35 +143,61 @@ export function previewSetChanges(
     baseRevision: snapshot.revision,
     candidate,
     complete:
-      selected.size > 0 &&
+      Object.values(requested).some(Boolean) &&
       diagnostics.every((item) => item.severity !== 'error'),
     diagnostics,
   };
 }
 
-export function setSummary(
+export function equippedSetAssignments(
   snapshot: LoadoutSnapshot,
   release: GameDataRelease,
 ) {
-  const counts = new Map<string, number>();
-  for (const [slot, entry] of Object.entries(snapshot.slots)) {
-    const id = entry.equipment.setId;
+  const assignments: SetPlan = {};
+  for (const slot of loadoutSlots) {
+    const item = snapshot.slots[slot]?.equipment;
     if (
-      !id ||
-      slot === 'archeryJade' ||
-      (slot === 'bow' && snapshot.slots.archeryJade?.equipment.setId !== id)
+      !item?.setId ||
+      item.gameVersionId !== release.version.id ||
+      item.validation.status === 'INVALID'
     )
       continue;
-    counts.set(id, (counts.get(id) ?? 0) + 1);
+    const def = release.equipment.find(
+      (definition) => definition.id === item.definitionId,
+    );
+    if (def?.setId === item.setId && def.loadout?.slot === slot)
+      assignments[slot] = item.setId;
   }
-  return (
-    [...counts]
-      .map(
-        ([id, n]) =>
-          (release.equipmentSets?.find((s) => s.id === id)?.name ?? id) +
-          ' × ' +
-          n,
-      )
-      .join('　') || '尚無套裝'
-  );
+  return assignments;
+}
+
+export function activeLoadoutSets(
+  assignments: SetPlan,
+  release: GameDataRelease,
+  level: number,
+) {
+  const counts = new Map<string, number>();
+  const pair = assignments.bow && assignments.bow === assignments.archeryJade;
+  for (const slot of loadoutSlots) {
+    const id = assignments[slot];
+    if (id && (pair || (slot !== 'bow' && slot !== 'archeryJade')))
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return (release.equipmentSets ?? []).flatMap((set) => {
+    const pieces = counts.get(set.id);
+    return pieces && set.verified
+      ? [
+          {
+            set,
+            pieces,
+            bonuses: set.bonuses.filter(
+              (bonus) =>
+                pieces >= bonus.pieces &&
+                (bonus.effectiveLevel == null || level >= bonus.effectiveLevel),
+            ),
+            fourPiece: pieces >= 4 ? set.observedFourPiece : undefined,
+          },
+        ]
+      : [];
+  });
 }

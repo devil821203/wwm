@@ -82,7 +82,7 @@ test('全新環境生成十槽並計算人物與首領參考 DPS', async ({ page
   expect(registered).toEqual({ scope: 'USER_OBSERVATIONS', count: 4 });
   await button('另存至裝備庫').click();
   await expect(page.getByText('已儲存至裝備庫。')).toBeVisible();
-  await expect(page.getByText(/套裝統計/)).toContainText('飲羽 × 1');
+  await expect(page.getByLabel('套裝統計')).toContainText('飲羽 × 2');
   await expect(button('全部滿值')).toBeVisible();
   await expect(button('收合人物詳情')).toBeVisible();
   await button('復原').click();
@@ -185,4 +185,90 @@ test('全新環境生成十槽並計算人物與首領參考 DPS', async ({ page
   await workshop.getByRole('button', { name: '預覽生成候選' }).click();
   await expect(workshop.getByLabel('生成預覽')).toContainText('max-hp：13758');
   expect(errors).toEqual([]);
+});
+
+test('指定玉斗槍、全套效果、批次換裝與兩種介面共用套裝鎖定', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await button('配裝工作台').click();
+  const preview = page.getByLabel('配裝生成預覽');
+  const effects = page.getByLabel('套裝統計');
+  const panel = page.getByLabel('即時人物面板');
+  const dps = panel.getByText(/55 秒參考 DPS：\d/);
+  const mode = page.getByLabel('套裝生成模式');
+  const config = page.getByLabel('武器與配飾套裝');
+  const generateOne = button('生成所選部位');
+  const apply = button('套用配裝');
+  const offWeapon = () =>
+    preview.getByRole('listitem').filter({ hasText: /^副武器：/ });
+  await page
+    .getByRole('button', { name: /副武器/ })
+    .first()
+    .click();
+  const singleSet = page.getByLabel('單件套裝（副武器）');
+  await singleSet.selectOption('yudou');
+  await generateOne.click();
+  await expect(offWeapon()).toContainText('空槽 → 槍・玉斗');
+  await apply.click();
+  await singleSet.selectOption('hantian');
+  await generateOne.click();
+  await expect(offWeapon()).toContainText('槍・玉斗 → 槍');
+  await expect(offWeapon()).toContainText('撼天 (hantian)');
+  await apply.click();
+  await singleSet.selectOption('yudou');
+  await generateOne.click();
+  await expect(offWeapon()).toContainText('槍 → 槍・玉斗');
+  await apply.click();
+  await mode.selectOption('specified');
+  await config.selectOption('yudou');
+  await button('生成滿值').click();
+  await expect(effects).toContainText('玉斗 × 4');
+  await effects.getByText(/玉斗 × 4/).click();
+  await expect(effects.getByText('2 件套 · 最大外功攻擊 91')).toBeVisible();
+  await expect(effects.getByText(/4 件套 · 會意傷害提高 10%/)).toBeVisible();
+  const initialDps = await dps.innerText();
+  await apply.click();
+  await singleSet.selectOption('hantian');
+  await page.getByLabel('全套採用單件套裝設定').check();
+  await button('生成滿值').click();
+  await expect(effects).toContainText('玉斗 × 3');
+  await expect(offWeapon()).toContainText('撼天 (hantian)');
+  await button('取消預覽').click();
+  await page.getByLabel('全套採用單件套裝設定').uncheck();
+  await config.selectOption('hantian');
+  await button('預覽套裝批次修改').click();
+  await expect(effects).toContainText('撼天 × 4');
+  await expect(dps).not.toHaveText(initialDps);
+  await apply.click();
+  const batchDps = await dps.innerText();
+  await page.getByLabel('鎖定套裝').check();
+  await config.selectOption('yudou');
+  await button('生成滿值').click();
+  await expect(offWeapon()).toContainText('撼天 (hantian)');
+  await expect(effects).toContainText('玉斗 × 3');
+  await apply.click();
+  await expect(dps).not.toHaveText(batchDps);
+  const game = await effects.innerText();
+  await button('試算表式').click();
+  await expect(effects).toHaveText(game, { useInnerText: true });
+  await expect(page.getByLabel('配裝表格')).toContainText('套裝 撼天');
+  await mode.selectOption('dps');
+  await button('生成滿值').click();
+  await expect(preview.getByRole('heading')).toHaveText(
+    '55 秒參考 DPS 套裝預覽',
+  );
+  await expect(offWeapon()).toContainText('撼天 (hantian)');
+  await expect(dps).toBeVisible();
+  console.log(
+    '玉斗四件',
+    initialDps,
+    '撼天四件',
+    batchDps,
+    '含鎖定的最佳化',
+    await dps.innerText(),
+  );
 });

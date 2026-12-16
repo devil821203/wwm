@@ -31,7 +31,7 @@ export function ReviewPanel({
             55 秒參考 DPS：
             {modeled.dps === null
               ? '無法計算'
-              : `${amount.format(modeled.dps)} · 預估值`}
+              : `${amount.format(modeled.dps)} · 預估值（包含預估資料）`}
           </p>
           <details>
             <summary>參考人物數值</summary>

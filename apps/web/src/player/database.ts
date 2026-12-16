@@ -67,11 +67,20 @@ export class PlayerDatabase extends Dexie {
       const releases = transaction.table<GameDataRelease, string>(
         'dataReleases',
       );
-      if (!(await releases.get(release.version.id)))
-        await releases.add(release);
+      const previous = await releases.get(release.version.id);
+      if (
+        !previous ||
+        (previous.equipmentEvidence === 'USER_OBSERVATIONS' &&
+          !previous.equipmentSets?.some((set) => set.applicableSlots) &&
+          previous.sources.some(
+            (source) => source.id === 'tier100-v4-screenshots',
+          ))
+      )
+        await releases.put(release);
       await transaction.table('dataEvidence').bulkPut(observations);
     };
     this.version(6).stores({ dataEvidence: '&id' }).upgrade(seedEvidence);
+    this.version(7).stores({ dataEvidence: '&id' }).upgrade(seedEvidence);
     this.on('populate', seedEvidence);
   }
 }

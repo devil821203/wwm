@@ -61,6 +61,7 @@ const supportedHearts = new Set(['易水歌', '無名心法', '千山法', '凝�
 /** Fixed-count community reference, independent of the event simulator. */
 export function calculateSplendorReference(
   build: Pick<Build, 'panelMode' | 'recordedPanel' | 'recordedInnerWays'>,
+  criticalDamageMultiplier = 1,
 ) {
   const mapped = mapRecordedConfiguration(build);
   const issues = [...mapped.issues];
@@ -127,7 +128,9 @@ export function calculateSplendorReference(
         issues: ['參考模型機率超出範圍'],
         status: 'UNKNOWN' as const,
       };
-    const cm = 1 + n('criticalDamageBonus') / 100 + (skill.exCritDmg || 0);
+    const cm =
+      (1 + n('criticalDamageBonus') / 100 + (skill.exCritDmg || 0)) *
+      criticalDamageMultiplier;
     const am =
       1 +
       n('affinityDamageBonus') / 100 +

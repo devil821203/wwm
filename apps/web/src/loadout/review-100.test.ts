@@ -15,8 +15,14 @@ import { applyLoadout, openLoadout, undoLoadout } from './loadout-history';
 import {
   estimateObservedLoadout,
   observedEquipmentTotals,
+  optimizeObservedSets,
 } from './observed-loadout-panel';
-import { previewSetChanges } from './loadout-sets';
+import {
+  activeLoadoutSets,
+  equippedSetAssignments,
+  previewSetChanges,
+} from './loadout-sets';
+import { defaultTrainingTheory } from './loadout-training';
 
 it('revalidates local plan imports against the same position and maximum policy', () => {
   const { blank, context } = setup();
@@ -197,4 +203,191 @@ it('preserves draft extension fields and rejects unknown slots without writing a
   expect(() =>
     decodeLoadoutSnapshot({ ...blank, slots: { unknown: {} } }),
   ).toThrow();
+});
+
+it('generates a new 100 gold 玉斗 spear from an empty or existing 撼天 slot, without inheriting the source', () => {
+  const { blank, context } = setup();
+  const generate = (snapshot: typeof blank, setId: string) =>
+    previewGeneratedLoadout(snapshot, {
+      ...context,
+      targetSlots: ['offWeapon'],
+      setSelection: { mode: 'specified', assignments: { offWeapon: setId } },
+    });
+  const source = generate(blank, 'hantian').candidate;
+  for (const snapshot of [blank, source]) {
+    const result = generate(snapshot, 'yudou');
+    expect(result.complete).toBe(true);
+    expect(result.candidate.slots.offWeapon?.equipment).toMatchObject({
+      name: '槍・玉斗',
+      setId: 'yudou',
+      equipmentLevel: 100,
+      quality: 'gold',
+      creationMethod: 'GENERATED',
+    });
+    expect(result.candidate.slots.offWeapon?.equipment.id).not.toBe(
+      source.slots.offWeapon?.equipment.id,
+    );
+  }
+  expect(generate(blank, 'yixiang').complete).toBe(false);
+  expect(source.slots.offWeapon?.equipment.setId).toBe('hantian');
+  expect(
+    previewGeneratedLoadout(source, context).candidate.slots.offWeapon
+      ?.equipment.setId,
+  ).toBe('yudou');
+  expect(
+    previewGeneratedLoadout(source, {
+      ...context,
+      setSelection: { mode: 'preserve' },
+    }).candidate.slots.offWeapon?.equipment.setId,
+  ).toBe('hantian');
+  source.slots.offWeapon!.setLocked = true;
+  expect(generate(source, 'yudou').candidate.slots.offWeapon).toEqual(
+    source.slots.offWeapon,
+  );
+});
+
+it('shares versioned set effects, counts exact thresholds, and updates the panel after a batch swap', () => {
+  const { blank, context } = setup();
+  const generated = previewGeneratedLoadout(blank, {
+    ...context,
+    setSelection: {
+      mode: 'specified',
+      assignments: {
+        mainWeapon: 'yudou',
+        offWeapon: 'yudou',
+        ring: 'yudou',
+        pendant: 'yudou',
+      },
+    },
+  });
+  const slots = ['mainWeapon', 'offWeapon', 'ring', 'pendant'] as const;
+  const effects = (candidate: typeof blank) =>
+    activeLoadoutSets(
+      equippedSetAssignments(candidate, review100),
+      review100,
+      100,
+    ).find(({ set }) => set.id === 'yudou');
+  expect(generated.complete).toBe(true);
+  const { candidate } = generated;
+  for (const slot of slots) {
+    const item = candidate.slots[slot]?.equipment;
+    expect(
+      review100.equipment.find(({ id }) => id === item?.definitionId)?.setId,
+    ).toBe('yudou');
+  }
+  const shared = review100.equipmentSets!.find((set) => set.id === 'yudou');
+  expect(effects(candidate)?.set).toBe(shared);
+  expect(effects(candidate)).toMatchObject({
+    pieces: 4,
+    bonuses: [{ pieces: 2 }],
+    fourPiece: {
+      durationSeconds: 12,
+      cooldownSeconds: 12,
+      trigger: expect.stringContaining('武學技釋放'),
+    },
+  });
+  const split = previewSetChanges(
+    candidate,
+    ['ring', 'pendant'],
+    'hantian',
+    review100,
+    context.evaluatedAt,
+  );
+  expect(split.complete).toBe(true);
+  expect(effects(split.candidate)).toMatchObject({
+    pieces: 2,
+    bonuses: [{ pieces: 2 }],
+    fourPiece: undefined,
+  });
+  expect(
+    effects({
+      ...split.candidate,
+      slots: { ...split.candidate.slots, offWeapon: undefined },
+    })?.bonuses,
+  ).toEqual([]);
+  const before = observedEquipmentTotals(candidate);
+  const after = observedEquipmentTotals(split.candidate);
+  expect(
+    after.get('min-physical-attack')!.value! -
+      (before.get('min-physical-attack')?.value ?? 0),
+  ).toBe(91);
+  expect(estimateObservedLoadout(split.candidate, after)!.dps).not.toBe(
+    estimateObservedLoadout(candidate, before)!.dps,
+  );
+  const rain = review100.equipmentSets!.find(({ name }) => name === '時雨')!;
+  const rainThree = previewSetChanges(
+    candidate,
+    ['mainWeapon', 'ring', 'pendant'],
+    rain.id,
+    review100,
+    context.evaluatedAt,
+  );
+  const rainFour = previewSetChanges(
+    candidate,
+    slots,
+    rain.id,
+    review100,
+    context.evaluatedAt,
+  );
+  expect(rainThree.complete && rainFour.complete).toBe(true);
+  const three = observedEquipmentTotals(rainThree.candidate);
+  const four = observedEquipmentTotals(rainFour.candidate);
+  expect(three.has('critical-damage-multiplier')).toBe(false);
+  expect(four.get('critical-damage-multiplier')?.value).toBe(0.1);
+  expect(
+    estimateObservedLoadout(rainFour.candidate, four)!.dps,
+  ).toBeGreaterThan(estimateObservedLoadout(rainThree.candidate, three)!.dps!);
+  const bow = candidate.slots.bow!;
+  bow.setLocked = true;
+  expect(
+    previewGeneratedLoadout(candidate, {
+      ...context,
+      targetSlots: ['archeryJade'],
+      setSelection: {
+        mode: 'specified',
+        assignments: { archeryJade: 'jingxian' },
+      },
+    }).candidate.slots.archeryJade?.equipment.setId,
+  ).toBe(bow.equipment.setId);
+});
+
+it('ranks legal mixed sets by the supported boss DPS and honors the locked set', () => {
+  const { blank, context } = setup();
+  const auto = previewGeneratedLoadout(blank, context).candidate;
+  const scenario = structuredClone(defaultTrainingTheory);
+  scenario.martialArts[0].name = '嗟夫刀法';
+  const matching = previewGeneratedLoadout(
+    { ...blank, training: scenario },
+    context,
+  );
+  expect(matching.candidate.slots.offWeapon?.equipment.setId).toBe(
+    review100.equipmentSets!.find(({ name }) => name === '斷獄')?.id,
+  );
+  expect(
+    estimateObservedLoadout(
+      matching.candidate,
+      observedEquipmentTotals(matching.candidate),
+    ),
+  ).toBeUndefined();
+  auto.slots.offWeapon!.setLocked = true;
+  const best = previewGeneratedLoadout(auto, {
+    ...context,
+    setSelection: { mode: 'dps' },
+    optimizeSets: optimizeObservedSets,
+  });
+  const dps = (candidate: typeof blank) =>
+    estimateObservedLoadout(candidate, observedEquipmentTotals(candidate))
+      ?.dps ?? 0;
+  expect(best.complete).toBe(true);
+  expect(best.candidate.slots.offWeapon).toEqual(auto.slots.offWeapon);
+  expect(dps(best.candidate)).toBeGreaterThan(dps(auto));
+  expect(
+    new Set(
+      ['mainWeapon', 'offWeapon', 'ring', 'pendant'].map(
+        (slot) =>
+          best.candidate.slots[slot as keyof typeof auto.slots]?.equipment
+            .setId,
+      ),
+    ).size,
+  ).toBeGreaterThan(1);
 });

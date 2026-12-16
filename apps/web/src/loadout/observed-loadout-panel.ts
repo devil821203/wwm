@@ -9,6 +9,10 @@ import {
   type LoadoutSnapshot,
 } from './loadout-history';
 import { review100 } from './review-100';
+import { activeLoadoutSets } from './loadout-sets';
+import type { SetOptions, SetPlan } from './loadout-set-plan';
+import { setGroups } from './loadout-set-plan';
+import { defaultTrainingTheory } from './loadout-training';
 
 const version = review100.version.id;
 const statIds = new Map(review100.stats.map(({ name, id }) => [name, id]));
@@ -22,10 +26,10 @@ function resolveObserved(slot: LoadoutSlot, input?: EquipmentInstance) {
   if (resolved.validation.status !== 'INVALID') return resolved;
 }
 
-export function observedEquipmentTotals(snapshot?: LoadoutSnapshot) {
+function observedGearContributions(snapshot?: LoadoutSnapshot) {
   const rows = new Map<string, Contribution[]>();
-  const membership = new Map<string, number>();
-  const level = snapshot?.training?.level ?? 100;
+  const assignments: SetPlan = {};
+  let complete = true;
   const gear = snapshot?.slots ?? {};
   const add = (statId: string, contribution: Contribution) => {
     const entries = rows.get(statId) ?? [];
@@ -34,10 +38,15 @@ export function observedEquipmentTotals(snapshot?: LoadoutSnapshot) {
   };
   for (const slot of loadoutSlots) {
     const item = resolveObserved(slot, gear[slot]?.equipment);
-    if (!item) continue;
-    if (item.setId)
-      membership.set(item.setId, (membership.get(item.setId) ?? 0) + 1);
+    if (item?.setId) assignments[slot] = item.setId;
     if (slot === 'bow' || slot === 'archeryJade') continue;
+    if (
+      !item ||
+      item.affixes.length !== 6 ||
+      item.affixes.some((line) => line.effective.value === null)
+    )
+      complete = false;
+    if (!item) continue;
     const values = [
       ...(item.effectiveBaseStats ?? []),
       ...item.affixes.flatMap((line) => {
@@ -49,22 +58,30 @@ export function observedEquipmentTotals(snapshot?: LoadoutSnapshot) {
       add(statId, { id: `${slot}-${index}`, label: item.name ?? slot, value });
     }
   }
-  for (const set of review100.equipmentSets ?? []) {
-    if (!set.verified) continue;
-    const count = membership.get(set.id) ?? 0;
-    if (set.group === 'ARCHERY' && count !== 2) continue;
-    for (const bonus of set.bonuses) {
-      if (
-        count < bonus.pieces ||
-        (bonus.effectiveLevel != null && level < bonus.effectiveLevel)
-      )
-        continue;
+  return { rows, assignments, complete };
+}
+
+function observedTotals(
+  base: Map<string, Contribution[]>,
+  assignments: SetPlan,
+  level: number,
+) {
+  const rows = new Map(base);
+  for (const { set, bonuses } of activeLoadoutSets(
+    assignments,
+    review100,
+    level,
+  )) {
+    for (const bonus of bonuses) {
       for (const { statId, value } of bonus.stats) {
-        add(statId, {
-          id: `set-${set.id}-${bonus.pieces}-${statId}`,
-          label: `${set.name} ${bonus.pieces} 件`,
-          value,
-        });
+        rows.set(statId, [
+          ...(rows.get(statId) ?? []),
+          {
+            id: `set-${set.id}-${bonus.pieces}-${statId}`,
+            label: `${set.name} ${bonus.pieces} 件`,
+            value,
+          },
+        ]);
       }
     }
   }
@@ -74,6 +91,11 @@ export function observedEquipmentTotals(snapshot?: LoadoutSnapshot) {
       { ...sumContributions(list, version, false, []), list },
     ]),
   );
+}
+
+export function observedEquipmentTotals(snapshot?: LoadoutSnapshot) {
+  const { rows, assignments } = observedGearContributions(snapshot);
+  return observedTotals(rows, assignments, snapshot?.training?.level ?? 100);
 }
 
 // The dated reference gear entries are observed current values, never rolled caps.
@@ -103,18 +125,27 @@ export function estimateObservedLoadout(
   totals: ReturnType<typeof observedEquipmentTotals>,
 ) {
   if (
-    (snapshot.training?.level ?? measured.characterLevel) !==
-      measured.characterLevel ||
-    loadoutSlots.slice(0, 8).some((slot) => {
-      const item = resolveObserved(slot, snapshot.slots[slot]?.equipment);
-      return (
-        !item ||
-        item.affixes.length !== 6 ||
-        item.affixes.some((line) => line.effective.value === null)
-      );
-    })
+    !supportsObservedScenario(snapshot) ||
+    !observedGearContributions(snapshot).complete
   )
     return;
+  return scoreObservedLoadout(totals);
+}
+
+export function supportsObservedScenario(snapshot: LoadoutSnapshot) {
+  const training = snapshot.training ?? defaultTrainingTheory;
+  return (
+    training.level === measured.characterLevel &&
+    training.martialArts.every(
+      ({ name }, index) =>
+        name === defaultTrainingTheory.martialArts[index].name,
+    )
+  );
+}
+
+function scoreObservedLoadout(
+  totals: ReturnType<typeof observedEquipmentTotals>,
+) {
   const next = (label: string, percentage = false) => {
     const row = totals.get(statIds.get(label) ?? '');
     if (!row) return 0; // This affix is absent from the complete simulated gear.
@@ -171,15 +202,75 @@ export function estimateObservedLoadout(
     指定技能增效: next('無名劍法・蓄力技增傷', true),
     對首領單位增傷: next('對首領單位增傷', true),
   };
-  const result = calculateSplendorReference({
-    panelMode: 'EQUIPMENT_INCLUDED',
-    recordedPanel: Object.entries(values).map(([label, value], index) => ({
-      id: `observed-${index}`,
-      label,
-      value,
-      unit: /率|增效|增傷|傷害加成/.test(label) ? '%' : '',
-    })),
-    recordedInnerWays: measured.innerWays,
-  });
+  const result = calculateSplendorReference(
+    {
+      panelMode: 'EQUIPMENT_INCLUDED',
+      recordedPanel: Object.entries(values).map(([label, value], index) => ({
+        id: `observed-${index}`,
+        label,
+        value,
+        unit: /率|增效|增傷|傷害加成/.test(label) ? '%' : '',
+      })),
+      recordedInnerWays: measured.innerWays,
+    },
+    1 + next('會心傷害增幅'),
+  );
   return { panel, dps: result.dps };
+}
+
+// Defense and ranged bonuses do not enter this dated boss damage calculation.
+// Within the four offensive slots, every distinct active static-bonus outcome
+// is scored once, including mixed two-piece pairs and conflicts from locks.
+export function optimizeObservedSets(
+  snapshot: LoadoutSnapshot,
+  options: SetOptions,
+) {
+  const { rows, assignments, complete } = observedGearContributions(snapshot);
+  if (!complete || !supportsObservedScenario(snapshot)) return;
+  const level = snapshot.training?.level ?? measured.characterLevel;
+  const working = { ...assignments };
+  const scores = new Map<string, number | null | undefined>();
+  const slots = setGroups.MAIN_HAND_ACCESSORY;
+  let winner = { ...assignments };
+  const score = () => {
+    const key = JSON.stringify(
+      activeLoadoutSets(working, review100, level)
+        .flatMap(({ set, bonuses }) =>
+          set.group === 'MAIN_HAND_ACCESSORY'
+            ? bonuses.flatMap((bonus) =>
+                bonus.stats.map(({ statId, value }) => [statId, value.value]),
+              )
+            : [],
+        )
+        .sort(),
+    );
+    if (!scores.has(key)) {
+      scores.set(
+        key,
+        scoreObservedLoadout(observedTotals(rows, working, level))?.dps,
+      );
+    }
+    return scores.get(key);
+  };
+  let best = score();
+  function search(index: number) {
+    if (index === slots.length) {
+      const dps = score();
+      if (dps != null && (best == null || dps > best)) {
+        winner = { ...working };
+        best = dps;
+      }
+      return;
+    }
+    const slot = slots[index];
+    const entry = snapshot.slots[slot];
+    const eligible =
+      !entry?.locked && !entry?.setLocked ? options[slot] : undefined;
+    for (const id of eligible?.length ? eligible : [assignments[slot]]) {
+      working[slot] = id;
+      search(index + 1);
+    }
+  }
+  search(0);
+  return best == null ? undefined : winner;
 }

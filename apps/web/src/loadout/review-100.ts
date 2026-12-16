@@ -6,7 +6,8 @@ import {
 import pack from '../../../../data/staging/external-comparison-2026-11-27/equipment.json' with { type: 'json' };
 import caps from '../../../../data/staging/equipment-affixes/100.json' with { type: 'json' };
 import evidence from '../../../../data/staging/equipment-affixes/100-equipment-panel-development-v2.json' with { type: 'json' };
-import type { LoadoutSlot } from './loadout-history';
+import review from '../../../../data/staging/equipment-affixes/100-v4-review.json' with { type: 'json' };
+import { loadoutSlots, type LoadoutSlot } from './loadout-history';
 
 // Retain the version key used by existing drafts and exported plans.
 const captured = GameDataReleaseSchema.parse(evidence.dataReleases[0]);
@@ -61,6 +62,7 @@ const labels: Record<string, string> = {
   'Physical Defense': '外功防禦',
   'Affinity Rate': '會意率',
   'Critical Rate': '會心率',
+  'Critical Damage Multiplier': '會心傷害增幅',
   'Precision Rate': '精準率',
   Power: '勁',
   Momentum: '勢',
@@ -83,7 +85,8 @@ const attack = 'Max Physical Attack',
   boss = 'Combat Boost Against Boss Units';
 const idOf = (key: string) =>
   key.toLowerCase().replaceAll(' ', '-').replaceAll('.', '');
-const unit = (key: string) => (/Rate|Boost/.test(key) ? 'ratio' : 'flat');
+const unit = (key: string) =>
+  /Rate|Boost|Multiplier/.test(key) ? 'ratio' : 'flat';
 const unknown = (reason: string): ResolvedValue => ({
   gameVersionId,
   status: 'UNKNOWN',
@@ -125,48 +128,119 @@ function captureValue(value: ResolvedValue, divisor = 1): ResolvedValue {
     return projected(scale(value.value), value.note ?? '版本化推估', v4);
   return unknown('原圖未提供可採用的數值');
 }
-const rows: [LoadoutSlot, string, string, number | null, string[]][] = [
+// These IDs only keep previously saved instances resolvable.
+const legacySets: Record<LoadoutSlot, string> = {
+  mainWeapon: 'yudou',
+  offWeapon: 'hantian',
+  ring: 'yudou',
+  pendant: 'yudou',
+  head: 'yixiang',
+  chest: 'yixiang',
+  wrist: 'yixiang',
+  legs: 'yixiang',
+  bow: 'yinyu',
+  archeryJade: 'yinyu',
+};
+const rows: [LoadoutSlot, string, number | null, string[]][] = [
   [
     'mainWeapon',
     '劍',
-    'yudou',
     125,
     [attack, 'Momentum', affinity, 'Max Formless Attack'],
   ],
   [
     'offWeapon',
     '槍',
-    'hantian',
     126,
     [attack, 'Critical Rate', 'Max Formless Attack', 'Momentum'],
   ],
-  ['head', '頭盔', 'yixiang', null, [affinity, 'Momentum', attack, bell]],
-  [
-    'chest',
-    '衣服',
-    'yixiang',
-    null,
-    ['Momentum', affinity, 'Power', precision],
-  ],
-  ['wrist', '腕甲', 'yixiang', 121, [affinity, bell, boss, 'Power']],
-  ['legs', '脛甲', 'yixiang', 122, [attack, boss, 'Momentum', affinity]],
-  [
-    'ring',
-    '環',
-    'yudou',
-    123,
-    ['Power', bell, 'All Martial Arts Boost', attack],
-  ],
-  [
-    'pendant',
-    '佩',
-    'yudou',
-    124,
-    ['All Martial Arts Boost', 'Power', attack, bell],
-  ],
-  ['bow', '弓箭', 'yinyu', null, []],
-  ['archeryJade', '射玦', 'yinyu', null, []],
+  ['head', '頭盔', null, [affinity, 'Momentum', attack, bell]],
+  ['chest', '衣服', null, ['Momentum', affinity, 'Power', precision]],
+  ['wrist', '腕甲', 121, [affinity, bell, boss, 'Power']],
+  ['legs', '脛甲', 122, [attack, boss, 'Momentum', affinity]],
+  ['ring', '環', 123, ['Power', bell, 'All Martial Arts Boost', attack]],
+  ['pendant', '佩', 124, ['All Martial Arts Boost', 'Power', attack, bell]],
+  ['bow', '弓箭', null, []],
+  ['archeryJade', '射玦', null, []],
 ];
+const weaponEffectDescriptions: Record<string, string> = {
+  玉斗: '會意傷害提高 10%，符合真氣條件的目標另有 7.5% 直接會意率。',
+  飛隼: '每層外功與鳴金攻擊提高 1.8%。',
+  時雨: '會心傷害與治療提高 10%，自身施加的氣血護盾存在期間額外提高 15%。',
+  斷獄: '每層氣血傷害提高 1%，滿層時指定衍生與協戰效果額外提高 8%，卸勢立即滿層。',
+  煙柳重重:
+    '輕重擊分別強化指定的另一類攻擊，外功與牽絲傷害提高 10%，刷新間隔 2 秒。',
+  浣花: '額外會心率 5%，會心傷害與治療提高 15%。',
+  燕歸: '輕擊及觸發技的氣血傷害提高 12%。目標真氣低於 40% 或具有指定異常時另有對應傷害效果。',
+  連星: '每層武學技傷害提高 3%，另有距離加成。受傷減一層，每秒至多取得兩層。',
+  撼天: '每層全攻擊提高 1.2%，滿層時指定觸發效果的穿透提高 6，完美閃避立即滿層。',
+  急風驟: '浮空重擊傷害提高 10%，擊倒間隔 10 秒。',
+  裁雲: '對友軍傷害及治療提高 2%，對自身替換為 6%，最長 15 秒。',
+  獄山傾: '目標氣血高於 50% 時提高傷害 5%，目標每多 5% 氣血再提高 1%。',
+  傾觴: '每層全攻擊提高 1%，五層時指定酩酊強化技能的氣血傷害另提高 5%。',
+  寒芒: '氣血傷害提高 10%，衍生及觸發技的會意傷害另提高 5%。',
+};
+function observedFourPiece(name: string) {
+  const defense = review.defenseSets.sets.find((set) => set.name === name);
+  if (defense) return { description: defense.fourPiece.description };
+  const effect = review.weaponSets.sets.find((set) => set.name === name)
+    ?.fourPiece.effect;
+  if (!effect) return;
+  const trigger = effect.trigger ?? effect.triggerText ?? effect.condition;
+  return {
+    description: weaponEffectDescriptions[name],
+    ...(trigger && {
+      trigger,
+    }),
+    ...(effect.targetConditionText && {
+      targetCondition: effect.targetConditionText,
+    }),
+    ...(effect.durationSeconds && { durationSeconds: effect.durationSeconds }),
+    ...(effect.cooldownSeconds && { cooldownSeconds: effect.cooldownSeconds }),
+    ...(effect.maxStacks && { maxStacks: effect.maxStacks }),
+    ...((effect.eligibleMartialArts ?? effect.visibleSkills) && {
+      martialArts: effect.eligibleMartialArts ?? effect.visibleSkills,
+    }),
+    ...(effect.eligibleMartialArts && { requiresSameWeapon: true as const }),
+  };
+}
+const shiyuDamage = review.weaponSets.sets.find(({ name }) => name === '時雨')
+  ?.fourPiece.effect.criticalDamageAndHealingBonusPct;
+
+type SetDefinition = NonNullable<GameDataRelease['equipmentSets']>[number];
+function setBonuses(set: SetDefinition): SetDefinition['bonuses'] {
+  const bonuses = set.bonuses.map((bonus) => ({
+    ...bonus,
+    stats: bonus.stats.flatMap(({ statId, value }) => {
+      const stat = capturedStats.get(statId);
+      const key = stat && statKeys.get(stat.name);
+      return key
+        ? [
+            {
+              statId: idOf(key),
+              value: captureValue(value, stat.unit === '%' ? 100 : 1),
+            },
+          ]
+        : [];
+    }),
+  }));
+  if (set.name === '時雨' && shiyuDamage !== undefined) {
+    bonuses.push({
+      pieces: 4,
+      stats: [
+        {
+          statId: idOf('Critical Damage Multiplier'),
+          value: recorded(
+            shiyuDamage / 100,
+            v4,
+            '時雨四件套 · image(20261208-151637).webp',
+          ),
+        },
+      ],
+    });
+  }
+  return bonuses;
+}
 function buildReview(): GameDataRelease {
   const release: GameDataRelease = {
     schemaVersion: '1.0.0',
@@ -213,30 +287,28 @@ function buildReview(): GameDataRelease {
       id: set.id,
       name: set.name,
       group: set.group,
+      applicableSlots: loadoutSlots.filter((slot) =>
+        (set.group === 'ARMOR'
+          ? review.defenseSets.allowedSlots
+          : set.group === 'MAIN_HAND_ACCESSORY'
+            ? review.weaponSets.allowedSlots
+            : review.bow.rules.requiredSlots.map((part) =>
+                part === 'archery_ring' ? 'archeryJade' : part,
+              )
+        ).includes(slot),
+      ),
+      observedFourPiece: observedFourPiece(set.name),
       gameVersionId,
       verified: set.verified,
       sourceIds: [v4],
       ...(set.pveFourPiece?.status === 'PENDING'
         ? { pveFourPiece: set.pveFourPiece }
         : {}),
-      bonuses: set.bonuses.map((bonus) => ({
-        ...bonus,
-        stats: bonus.stats.flatMap(({ statId, value }) => {
-          const stat = capturedStats.get(statId);
-          const key = stat && statKeys.get(stat.name);
-          return key
-            ? [
-                {
-                  statId: idOf(key),
-                  value: captureValue(value, stat.unit === '%' ? 100 : 1),
-                },
-              ]
-            : [];
-        }),
-      })),
+      bonuses: setBonuses(set),
     })),
   };
-  for (const [slot, name, setId, index, preferred] of rows) {
+  for (const [slot, name, index, preferred] of rows) {
+    const armor = review.defenseSets.allowedSlots.includes(slot);
     const item = pack.items.find(
       (i) =>
         i.sourceIndex === index &&
@@ -319,8 +391,7 @@ function buildReview(): GameDataRelease {
       return id;
     };
     if (preferred.length) {
-      const fixed =
-        slot === 'legs' ? precision : setId === 'yixiang' ? affinity : attack;
+      const fixed = slot === 'legs' ? precision : armor ? affinity : attack;
       const tuning: string[] = [];
       const initial: string[] = [];
       if (item) {
@@ -370,7 +441,7 @@ function buildReview(): GameDataRelease {
         order(initial, fixed),
         ...preferred.map((key) => order(tuning, key)),
       );
-      const final = setId === 'yixiang' ? skill : 'Physical Penetration';
+      const final = armor ? skill : 'Physical Penetration';
       const found = item?.attunements
         .filter((t) => t.category === 'PvE')
         .flatMap<{ name: string | null; max: number | null }>((t) => t.affixes)
@@ -391,7 +462,7 @@ function buildReview(): GameDataRelease {
       positions.push([add(final, amount, undefined, false)]);
     }
     if (positions.some((pool) => !pool.length)) continue;
-    release.equipment.push({
+    const base: GameDataRelease['equipment'][number] = {
       id: tierId,
       name,
       slotId: slot.toLowerCase(),
@@ -399,7 +470,6 @@ function buildReview(): GameDataRelease {
       quality: 'gold',
       gameVersionId,
       requiredLevel: 100,
-      setId,
       baseStats,
       allowedAffixIds: [...new Set(positions.flat())],
       legality: {
@@ -418,19 +488,15 @@ function buildReview(): GameDataRelease {
         sourceIds,
         tuningStage: null,
       },
-    });
-    if (slot === 'bow' || slot === 'archeryJade') {
-      const matched = release.equipment[release.equipment.length - 1];
-      for (const set of release.equipmentSets ?? []) {
-        if (set.group !== 'ARCHERY' || !set.verified || set.id === setId)
-          continue;
-        release.equipment.push({
-          ...matched,
-          id: `${tierId}-${set.id}`,
-          setId: set.id,
-          name: `${name}・${set.name}`,
-        });
-      }
+    };
+    for (const set of release.equipmentSets ?? []) {
+      if (!set.verified || !set.applicableSlots?.includes(slot)) continue;
+      release.equipment.push({
+        ...base,
+        id: set.id === legacySets[slot] ? tierId : `${tierId}-${set.id}`,
+        setId: set.id,
+        name: set.id === legacySets[slot] ? name : `${name}・${set.name}`,
+      });
     }
   }
   return GameDataReleaseSchema.parse(release);

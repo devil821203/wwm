@@ -722,3 +722,9 @@ Windows、Node 22.14.0、pnpm 10.6.5。`pnpm.cmd lint`、`pnpm.cmd build` 及變
 Windows、Node 22.14.0、pnpm 10.6.5。Node／Chromium 驗證 V4 135 個雜湊、128 張 WebP 與 15 張 PNG 可解碼、歷史圖引用與十九級雜湊。本輪首次定向測試 90 通過、1 失敗，原因為新 V4 來源採 LF 雜湊而既有測試強制 CRLF；更新測試比對兩種換行的固定快照內容後通過。原 V2 開發包 `node tools/build-tier100-development.mjs --check` 通過。`node --test tools/check-splendor-template.test.mjs` 3 通過。
 
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build` 均通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 為 410 通過（177／67／42／10／114）；`pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 82 通過（桌面／手機各 41），最終 0 失敗、0 跳過。涵蓋新資料庫、空白生成、版本脫鉤、套裝切換、獨立工坊、儲存裝備及禁用預估。開發伺服器獨立重跑生成與套用，取得氣血 180,922、外功攻擊 1,206–3,833.7、55 秒 DPS 62,736.72，均為預估。日誌位於 `.tools/observed-source-audit.log`、`.tools/observed-{unit,e2e}-verified.log`、`.tools/observed-build-verified.log`、`.tools/observed-lint-final.log`、`.tools/observed-typecheck.log` 與 `.tools/observed-live.log`。
+
+## 2026-12-16 套裝生成、共用效果與 DPS 排名
+
+Windows、Node 22.14.0、pnpm 10.6.5、Chromium 桌面及手機。`pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build`、變更程式的 Prettier 與 Git 差異檢查通過。`pnpm.cmd test` 414 通過（177／67／42／10／118）。`node tools/build-tier100-development.mjs --check` 通過。`node --test tools/check-splendor-template.test.mjs` 3 通過。
+
+`pnpm.cmd test:e2e --reporter=list --trace=off --workers=2 --output <TEMP 測試目錄>` 為 84 通過（桌面／手機各 42），0 失敗、0 跳過。驗證指定玉斗、替換撼天、套裝共用與門檻、時雨常駐四件套數值、批次及混搭、鎖定與自動配對、兩種介面同步及舊草稿。已修正首次嘗試的 Node JSON 載入屬性、選單可及名稱和兩介面比對可見文字的定位。玉斗四件顯示 62,736.72、撼天四件 62,110.12、鎖撼天副手後排名候選 63,029.28，均為 55 秒參考 DPS 預估；條件四件套時序尚未校準。日誌位於 `.tools/set-generation-{lint,typecheck,build,unit,e2e-final}.log`，初次定向結果在 `.tools/set-generation-e2e-target.log` 及 `.tools/set-generation-e2e-target-final.log`。本機 Vite 5173 回應 HTTP 200。
