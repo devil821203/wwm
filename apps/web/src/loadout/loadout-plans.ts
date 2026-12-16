@@ -1,4 +1,4 @@
-﻿import { resolveEquipment, type GameDataRelease } from '@wwm/game-data';
+import { resolveEquipment, type GameDataRelease } from '@wwm/game-data';
 import { review100 } from './review-100';
 import { decodeLoadoutSnapshot } from './loadout-draft';
 import type { LoadoutSnapshot } from './loadout-history';
@@ -112,6 +112,7 @@ export function parseLoadoutPlan(
     if (!release || item.gameVersionId !== release.version.id)
       throw new Error('請先匯入方案對應的版本資料');
     const def = release.equipment.find((d) => d.id === item.definitionId);
+    const tuning = item.affixes.slice(1, 5);
     if (
       !def?.loadout ||
       def.loadout.slot !== slot ||
@@ -125,8 +126,7 @@ export function parseLoadoutPlan(
       item.affixes.some(
         (a, i) => !def.loadout!.positions[i].includes(a.affixId),
       ) ||
-      (item.affixes.length &&
-        new Set(item.affixes.slice(1, 5).map((a) => a.affixId)).size !== 4)
+      new Set(tuning.map((a) => a.affixId)).size !== tuning.length
     )
       throw new Error(slot + ' 的部位、套裝或詞條位置不合法');
     const resolved = resolveEquipment(item, release, {

@@ -6,7 +6,10 @@ import {
   readGenerationSettings,
   saveGenerationSettings,
 } from './loadout-generation-settings';
-import { compatibleKinds, loadoutFromExistingBuild } from './loadout-existing';
+import {
+  matchesEquipmentSlot,
+  loadoutFromExistingBuild,
+} from './loadout-existing';
 import { setSummary, previewSetChanges } from './loadout-sets';
 import type { GenerationStrategy } from './loadout-generation-strategy';
 import { LoadoutTraining } from './LoadoutTraining';
@@ -136,6 +139,9 @@ export default function LoadoutWorkspace() {
       (item) => item.version.id === (version || current.dataVersion),
     ) ?? (compatible.length === 1 ? compatible[0] : review100);
   const review = release === review100;
+  const previewRelease = releases.find(
+    (item) => item.version.id === preview?.candidate.dataVersion,
+  );
   const active = current.slots[selected]?.equipment;
   const setLabel = (id?: string) =>
     release.equipmentSets?.find((s) => s.id === id)?.name ?? id ?? '未指定';
@@ -193,7 +199,8 @@ export default function LoadoutWorkspace() {
 
   function update(next: LoadoutHistory) {
     setHistory(next);
-    if (next.current.dataVersion) setVersion(next.current.dataVersion);
+    if (next.current.dataVersion !== current.dataVersion)
+      setVersion(next.current.dataVersion ?? '');
     setComparison(undefined);
     setBatch(undefined);
     setEditError('');
@@ -219,8 +226,7 @@ export default function LoadoutWorkspace() {
   function options(slot: LoadoutSlot) {
     return (data?.equipment ?? []).filter(
       (item) =>
-        item.slotId &&
-        compatibleKinds[slot].includes(item.slotId) &&
+        matchesEquipmentSlot(slot, item.slotId) &&
         !loadoutSlots.some(
           (other) =>
             other !== slot && current.slots[other]?.equipment.id === item.id,
@@ -730,12 +736,18 @@ export default function LoadoutWorkspace() {
                   {labels[slot]}：{before?.name ?? '空槽'} →{' '}
                   {after?.name ?? '空槽'}
                   {after?.setId &&
-                    ' · ' + setLabel(after.setId) + ' (' + after.setId + ')'}
+                    ' · ' +
+                      (previewRelease?.equipmentSets?.find(
+                        (set) => set.id === after.setId,
+                      )?.name ?? after.setId) +
+                      ' (' +
+                      after.setId +
+                      ')'}
                   {after && (
                     <GearDetails
                       item={after}
                       before={before}
-                      release={release}
+                      release={previewRelease}
                     />
                   )}
                   {after?.affixes.some(
@@ -1066,6 +1078,10 @@ export default function LoadoutWorkspace() {
       {comparison && (
         <section aria-label="已存方案比較">
           <h2>方案與目前草稿</h2>
+          <p>
+            {current.dataVersion ?? '草稿未指定版本'} →{' '}
+            {comparison.dataVersion ?? '方案未指定版本'}
+          </p>
           <ul>
             {loadoutSlots.map((slot) => {
               const left = current.slots[slot]?.equipment;

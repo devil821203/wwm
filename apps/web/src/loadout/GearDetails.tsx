@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   EquipmentInstance,
   GameDataRelease,
   ResolvedValue,
@@ -35,13 +35,13 @@ export function GearDetails({
 }: {
   item: EquipmentInstance;
   before?: EquipmentInstance;
-  release: GameDataRelease;
+  release?: GameDataRelease;
   baseOnly?: boolean;
 }) {
   const version =
     item.gameVersionId === review100.version.id
       ? review100
-      : release.version.id === item.gameVersionId
+      : release?.version.id === item.gameVersionId
         ? release
         : undefined;
   const base = item.effectiveBaseStats ?? item.baseStats;

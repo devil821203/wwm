@@ -84,6 +84,8 @@ export function LoadoutPanel({
       !character ||
       !release ||
       !mapped ||
+      (value.dataVersion !== null &&
+        value.dataVersion !== release.version.id) ||
       build.panelMode !== 'BASE_ONLY'
     )
       return;
@@ -91,7 +93,18 @@ export function LoadoutPanel({
       (entry) => entry.equipment,
     );
     return aggregateStats({
-      build: { ...build, equipmentIds: equipment.map((item) => item.id) },
+      build: {
+        ...build,
+        equipmentIds: equipment.map((item) => item.id),
+        weaponHands: {
+          ...(value.slots.mainWeapon && {
+            [value.slots.mainWeapon.equipment.id]: 'MAIN',
+          }),
+          ...(value.slots.offWeapon && {
+            [value.slots.offWeapon.equipment.id]: 'OFF',
+          }),
+        },
+      },
       character,
       equipment,
       release,
@@ -138,6 +151,12 @@ export function LoadoutPanel({
       {build && !current && (
         <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>
       )}
+      {build &&
+        candidate?.dataVersion &&
+        release &&
+        candidate.dataVersion !== release.version.id && (
+          <p>預覽版本與人物面板基準不同，無法計算屬性差值。</p>
+        )}
       {[...groups.entries()].map(([group, entries]) => (
         <section key={group} aria-label={groupLabels[group]}>
           {expanded && <h3>{groupLabels[group]}</h3>}

@@ -698,3 +698,7 @@ Windows、Node 22.14.0、pnpm 10.6.5、Playwright Chromium 桌面及手機。基
 `pnpm.cmd lint`、`pnpm.cmd typecheck`、`pnpm.cmd build`、變更程式的 `pnpm.cmd exec prettier --check --end-of-line auto` 及 `git diff --cached --check` 通過。`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 共 407 項通過（177／67／42／10／111）；`node --test tools/check-splendor-template.test.mjs` 3 項通過。十九級原始快照的 SHA-256 與登記相符。
 
 修正後第一次全量 E2E 有 78 項通過，兩項手機案例因 G: 空間不足而在寫入下載或瀏覽器產物時失敗。以 `pnpm.cmd test:e2e --workers=2 --reporter=list --trace=off --output <TEMP 下的測試目錄>` 完整重跑，桌面與手機 Chromium 各 40 項通過，共 80 項，0 失敗。本機日誌位於 `.tools/dev-sync-unit-final.log`、`.tools/dev-sync-e2e-final.log`、`.tools/dev-sync-e2e-rerun.log`、`.tools/dev-sync-build.log`、`.tools/dev-sync-lint.log` 及 `.tools/dev-sync-typecheck-final.log`。
+
+## 2026-12-16 UI-08 既有配置與方案回歸
+
+Windows、Node 22.14.0、pnpm 10.6.5、Chromium 桌面與手機。`pnpm.cmd --filter @wwm/web exec vitest run src/loadout` 21 通過、0 失敗、0 跳過。`pnpm.cmd lint`、`pnpm.cmd build` 及受影響檔案的 Prettier 檢查通過。首次建置修正部位型別與預覽缺版本時的型別，兩次 E2E 各 14 通過、2 失敗，原因是方案下拉欄的測試定位與比較區重名或未匹配。改用確切的 combobox 名稱並保留原資料斷言後，`pnpm.cmd test:e2e tests/e2e/loadout.spec.ts tests/e2e/review-100.spec.ts --workers=2 --reporter=list --trace=off --output <TEMP 測試目錄>` 16 通過、0 失敗、0 跳過。日誌見 `.tools/ui08-unit.log`、`.tools/ui08-build-final.log`、`.tools/ui08-e2e-pass.log`。正式角色跨版本人工抽驗仍待核實資料。

@@ -422,3 +422,73 @@ test('裝備庫批次匯入與下載保留裝備 ID 及版本來源', async ({ p
   );
   expect(data.dataReleases).toEqual(archive.dataReleases);
 });
+
+test('既有配置保存主副手並可跨版本切換命名方案', async ({ page }) => {
+  const archive = optimizerArchive();
+  const build = archive.builds[0];
+  build.equipmentIds = ['weapon-0', 'weapon-1'];
+  build.weaponHands = { 'weapon-1': 'MAIN' };
+  const main = archive.equipment.find((item) => item.id === 'weapon-1');
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '角色與配置', exact: true }).click();
+  await page.getByLabel('匯入玩家備份').setInputFiles({
+    name: 'legacy-hands.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(archive)),
+  });
+  await page.getByRole('button', { name: '匯入已檢查備份' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /^備份已匯入。$/ }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: '配裝工作台', exact: true }).click();
+  await page.getByLabel('工作台匯入來源').selectOption(build.id);
+  await page.getByRole('button', { name: '預覽既有配置' }).click();
+  const preview = page.getByLabel('配裝生成預覽');
+  await expect(preview).toContainText('主武器：空槽 → 合成 weapon 1');
+  await expect(preview).toContainText('副武器：空槽 → 合成 weapon 0');
+  await preview.getByRole('button', { name: '套用配裝' }).click();
+  await page.getByLabel('方案名稱').fill('舊配置測試');
+  await page.getByRole('button', { name: '另存方案' }).click();
+  await expect(page.getByText('方案已保存', { exact: true })).toBeVisible();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: '匯出方案' }).click();
+  const exported = JSON.parse(
+    await readFile((await (await downloaded).path())!, 'utf8'),
+  );
+  expect(exported.plan.snapshot.slots.mainWeapon.equipment).toEqual(main);
+
+  await page.getByRole('button', { name: '復原', exact: true }).click();
+  await page
+    .getByLabel('規則版本')
+    .selectOption({ label: '100 階 · 本機候選（待審核）' });
+  await page.getByRole('button', { name: '生成滿值', exact: true }).click();
+  await preview.getByRole('button', { name: '套用配裝' }).click();
+  await page.getByRole('button', { name: '比較方案' }).click();
+  await expect(page.getByLabel('已存方案比較')).toContainText(
+    archive.dataReleases[0].version.id,
+  );
+
+  exported.plan.id = 'imported-hands-plan';
+  await page.getByLabel('匯入配裝方案').setInputFiles({
+    name: 'legacy-hands-plan.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(exported)),
+  });
+  await expect(
+    page.getByRole('combobox', { name: '已存方案', exact: true }),
+  ).toHaveValue(exported.plan.id);
+  await page.getByRole('button', { name: '載入方案' }).click();
+  await expect(page.getByLabel('主武器裝備', { exact: true })).toHaveValue(
+    'weapon-1',
+  );
+  await page.getByRole('button', { name: '副武器 · 合成 weapon 0' }).click();
+  await expect(page.getByLabel('副武器裝備', { exact: true })).toHaveValue(
+    'weapon-0',
+  );
+  await page.getByRole('button', { name: '復原', exact: true }).click();
+  await expect(
+    page.getByLabel('規則版本').locator('option:checked'),
+  ).toHaveText('100 階 · 本機候選（待審核）');
+});
