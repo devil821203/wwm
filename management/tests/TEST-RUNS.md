@@ -1,5 +1,13 @@
 # 測試執行紀錄
 
+## 2026-12-17 官方角色裝備匯入
+
+Windows、Node 22.14.0、pnpm 10.6.5、Chromium 桌面與手機。匿名官方角色 GET 與 CORS OPTIONS 均實測 HTTP 200，GET 的內容未登入，未查詢任何私人角色。公開官方 JavaScript 驗證請求參數與授權。瀏覽器測試以合成官方頁的快取執行實際書籤，再以其輸出匯入正式建置的模擬器。驗證憑證過濾、預覽、存檔、重載、套裝件數、小計及與生成器隔離。仍待真實本人帳號的人工登入驗收。
+
+`pnpm.cmd -r --workspace-concurrency=2 exec vitest run --maxWorkers=2 --minWorkers=1` 為 418 通過（177／67／42／10／122）。`pnpm.cmd test:e2e --reporter=list --trace=off --workers=2 --output <TEMP 測試目錄>` 為 86 通過，桌面與手機各 43。最後針對官方匯入重跑兩個瀏覽器案例，皆通過。Lint、型別、建置、`node tools/build-official-reference.mjs --check`、`node tools/build-tier100-development.mjs --check` 及三項參考樣本通過。首輪曾發現型別推斷過窄、書籤瀏覽器全域 lint 契約，以及資料來源登錄的固定筆數與存取列舉，均已修正後重測。
+
+日誌為 `.tools/official-import-{lint-final,typecheck-final,unit-verified,build-final,e2e-final,e2e-target-final}.log`。本機 Vite 5173 回應 HTTP 200。
+
 ## 2026-11-17 — S01 本機集中驗收：PASS
 環境：Windows PowerShell、Node v22.14.0（官方 ZIP SHA256 比對通過）、pnpm 10.6.5、React 19、Vite 6.4.6、Vitest 3.2.7、Playwright 1.65.1 Chromium。
 日期依使用者 Asia/Taipei 工作日期；原始工具日誌包含執行主機的時間。

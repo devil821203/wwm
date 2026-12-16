@@ -562,7 +562,33 @@ export const EquipmentInstanceSchema = z
     quality: IdSchema.nullable(),
     isChengYin: z.boolean(),
     tuningStage: z.number().int().nonnegative().safe().nullable(),
-    creationMethod: z.enum(['SCREENSHOT', 'MANUAL', 'GENERATED']),
+    creationMethod: z.enum([
+      'SCREENSHOT',
+      'MANUAL',
+      'GENERATED',
+      'OFFICIAL_IMPORT',
+    ]),
+    officialImport: z
+      .strictObject({
+        slot: z.enum(equipmentLoadoutSlots),
+        catalogId: IdSchema.optional(),
+        suffixId: IdSchema.optional(),
+        slotId: IdSchema,
+        capturedAt: Timestamp,
+        equipmentLevel: Level.optional(),
+        quality: z.enum(['gold', 'purple']).nullable(),
+        chengYin: z.boolean().nullable().optional(),
+        affixIds: z
+          .array(
+            z.strictObject({
+              position: z.number().int().min(1).max(12),
+              id: IdSchema,
+              value: NumberValue,
+            }),
+          )
+          .max(12),
+      })
+      .optional(),
     generation: z
       .strictObject({
         algorithmVersion: Text,
@@ -649,7 +675,9 @@ export const GameDataReleaseSchema = z
   .strictObject({
     schemaVersion: z.literal('1.0.0'),
     purpose: z.enum(['GAME_DATA', 'SYNTHETIC_TEST']),
-    equipmentEvidence: z.literal('USER_OBSERVATIONS').optional(),
+    equipmentEvidence: z
+      .enum(['USER_OBSERVATIONS', 'OFFICIAL_DASHBOARD'])
+      .optional(),
     equipmentDevelopment: z
       .strictObject({
         status: z.literal('DRAFT_REVIEW'),

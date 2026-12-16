@@ -20,7 +20,7 @@ import {
 import { recorded, testTime } from './test/fixtures.js';
 
 describe('registry and staging validation', () => {
-  it('validates current registry without promoting four unverified permissions', () => {
+  it('validates current registry without promoting unverified permissions', () => {
     const raw = JSON.parse(
       readFileSync(
         new URL(
@@ -31,7 +31,16 @@ describe('registry and staging validation', () => {
       ),
     );
     const parsed = SourceRegistrySchema.parse(raw);
-    expect(parsed.sources).toHaveLength(4);
+    expect(parsed.sources.map((source) => source.id)).toEqual(
+      expect.arrayContaining([
+        'official',
+        'thgl',
+        'where-datas-mine',
+        'wwm-dps',
+        'official-global-dashboard',
+        'where-builds-meet',
+      ]),
+    );
     expect(
       parsed.sources.every((item) => item.license_status === 'unverified'),
     ).toBe(true);

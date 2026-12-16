@@ -1,6 +1,6 @@
 # 阻塞與人工驗收索引
 
-更新日期：2026-12-16。以 [開發進度](../progress/STATUS.md)、[主線依賴](../overview/DEPENDENCIES.md) 與 [UI v2 驗收](../plans/UI-V2-ACCEPTANCE.md) 為準。
+更新日期 2026-12-17。以 [開發進度](../progress/STATUS.md)、[主線依賴](../overview/DEPENDENCIES.md) 與 [UI v2 驗收](../plans/UI-V2-ACCEPTANCE.md) 為準。
 
 | 範圍 | 狀態 | 恢復條件 |
 | --- | --- | --- |
@@ -9,6 +9,7 @@
 | 正式 100 階規則與發布 | BLOCKED | 金色頭胸及弓射玦配對已採用。完整規則與發布仍需補現有證據未涵蓋的互斥、網格、正式 Build 與授權。見 [ISSUE-021](ISSUE-021-LEVEL-100-EQUIPMENT-RULES.md)。 |
 | UI-05、06、07／十九級面板與首領 | BLOCKED | [ISSUE-022](ISSUE-022-INTERNATIONAL-SOLO19.md) 需要同一角色、版本及來源分拆，五音、75 層、穿透、無相換算及首領／循環證據。 |
 | UI-04、08、10 | MANUAL_PENDING | [UI v2 驗收](../plans/UI-V2-ACCEPTANCE.md) 記錄實機中文輸入法及正式版 P0。正式角色備份跨版本抽驗見 [ISSUE-023](ISSUE-023-WORKBENCH-LEGACY-LOADOUT.md)。正式入口切換依 P0 與人工驗收結果。 |
+| 官方角色實服登入及完整面板 | MANUAL_PENDING / BLOCKED | 本機書籤、JSON 匯入及已知裝備小計可驗。實服登入需本人帳號流程，完整人物面板還缺同版本基值、武庫及效果資料。見 [ISSUE-024](ISSUE-024-OFFICIAL-DASHBOARD-PANEL.md)。 |
 
 歷史問題：[ISSUE-017](ISSUE-017-S14-SNAPSHOT-INTEGRITY.md) 的固定快照已恢復、損壞成因未知；[ISSUE-018](ISSUE-018-COMBAT-SOURCE-IO.md) 的可運作回歸已重建、完整原始案例待備份；[ISSUE-019](ISSUE-019-OPTIMIZATION-CANCEL-RACE.md) 已有真實 Worker 取消回歸、歷史偶發競態待新證據。
 

@@ -62,12 +62,21 @@ export function resolveEquipment(
   const warnings: string[] = [];
   const invalid = [];
   const unknown = [];
+  const importedObservation =
+    release?.version.id === version &&
+    release?.equipmentEvidence === 'OFFICIAL_DASHBOARD' &&
+    item.creationMethod === 'OFFICIAL_IMPORT' &&
+    item.officialImport &&
+    item.officialImport.equipmentLevel === item.equipmentLevel &&
+    item.officialImport.quality === item.quality &&
+    item.officialImport.slotId === item.slotId;
   const matches =
     release?.version.id === version
       ? release.equipment.filter(
           (def) =>
             (item.definitionId === undefined || item.definitionId === def.id) &&
             (release.equipmentDevelopment ||
+              importedObservation ||
               item.setId === undefined ||
               item.setId === def.setId) &&
             (!item.affixLayout ||
@@ -117,7 +126,12 @@ export function resolveEquipment(
       (s) => s.statId === statId,
     )?.value;
     if (
-      current?.status === 'MANUAL_CONFIRMED' &&
+      (current?.status === 'MANUAL_CONFIRMED' ||
+        (importedObservation &&
+          ((current?.status === 'RECORDED' &&
+            current.sourceIds.includes('official-dashboard')) ||
+            (current?.status === 'ESTIMATED' &&
+              current.sourceIds.includes('where-builds-meet-reference'))))) &&
       usable(current, version, onlyExplicit)
     ) {
       if (
@@ -214,12 +228,17 @@ export function resolveEquipment(
     const maximum =
       cap && unitMatches
         ? choose(cap.maximum, '上限未知或禁止預估')
-        : missing(
-            version,
-            found.length > 1
-              ? '同條件上限規則衝突'
-              : '缺少同條件上限或單位不符',
-          );
+        : importedObservation &&
+            !found.length &&
+            affix.maximum.status === 'ESTIMATED' &&
+            affix.maximum.sourceIds.includes('where-builds-meet-reference')
+          ? choose(affix.maximum, '參考上限依預估值選項顯示')
+          : missing(
+              version,
+              found.length > 1
+                ? '同條件上限規則衝突'
+                : '缺少同條件上限或單位不符',
+            );
     let effective: ResolvedValue;
     if (affix.valueMode === 'MAX') {
       effective =

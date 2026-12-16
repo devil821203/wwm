@@ -2,6 +2,20 @@
   "schemaVersion": 1,
   "sources": [
     {
+      "id": "official-global-dashboard",
+      "url": "https://www.wherewindsmeetgame.com/m/2025h5sjgj/en/",
+      "purpose": "國際服角色本人登入後的裝備及養成資料",
+      "access": "manual_review",
+      "license_status": "unverified"
+    },
+    {
+      "id": "where-builds-meet",
+      "url": "https://github.com/greydust/where-builds-meet/tree/da834d559da773ae8112a1978e5b7216a27dceb6",
+      "purpose": "官方資料 ID、固定屬性、詞條與定音的社群對照；原始專案 GPL-3.0",
+      "access": "manual_review",
+      "license_status": "unverified"
+    },
+    {
       "id": "official",
       "url": "https://www.wherewindsmeetgame.com/news/",
       "purpose": "國際服公告與版本異動",

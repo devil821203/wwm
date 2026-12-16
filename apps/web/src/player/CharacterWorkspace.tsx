@@ -1,4 +1,4 @@
-﻿import { useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   parsePlayerBackup,
@@ -18,6 +18,11 @@ import {
 import { playerRepository } from './database';
 import { ConfigurationSummary } from './ConfigurationSummary';
 import { CharacterPanel } from './CharacterPanel';
+const OfficialImport = lazy(() => import('./official/OfficialImport'));
+const OfficialProfilePanel = lazy(async () => ({
+  default: (await import('./official/OfficialProfilePanel'))
+    .OfficialProfilePanel,
+}));
 
 function ExistingDamageReference(
   props: Parameters<typeof ConfigurationSummary>[0],
@@ -63,6 +68,7 @@ export default function CharacterWorkspace() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<PlayerBackup | null>(null);
+  const [officialImportOpen, setOfficialImportOpen] = useState(false);
   const upload = useRef<HTMLInputElement>(null);
   const data = result?.data;
   const selected =
@@ -127,6 +133,13 @@ export default function CharacterWorkspace() {
       <div className="toolbar">
         <button
           className="secondary-button"
+          aria-expanded={officialImportOpen}
+          onClick={() => setOfficialImportOpen(!officialImportOpen)}
+        >
+          匯入官方裝備
+        </button>
+        <button
+          className="secondary-button"
           onClick={download}
           disabled={busy || !data}
         >
@@ -163,6 +176,18 @@ export default function CharacterWorkspace() {
       <div role="status" aria-live="polite">
         {notice}
       </div>
+      {officialImportOpen && (
+        <Suspense fallback={<p>載入官方匯入…</p>}>
+          <OfficialImport
+            onSaved={(characterId, buildId) => {
+              setSelectedId(characterId);
+              setSelectedBuildId(buildId);
+              setOfficialImportOpen(false);
+              setNotice('已儲存官方角色及配裝。');
+            }}
+          />
+        </Suspense>
+      )}
       {(error || result?.error) && (
         <p role="alert" className="error-message">
           {error || result?.error}
@@ -360,6 +385,16 @@ export default function CharacterWorkspace() {
                 </ul>
               )}
             </section>
+          )}
+          {selectedBuild?.officialProfile && (
+            <Suspense fallback={<p>讀取官方角色面板…</p>}>
+              <OfficialProfilePanel
+                build={selectedBuild}
+                equipment={data.equipment.filter((item) =>
+                  selectedBuild.equipmentIds.includes(item.id),
+                )}
+              />
+            </Suspense>
           )}
           {selectedBuild && (
             <ExistingDamageReference

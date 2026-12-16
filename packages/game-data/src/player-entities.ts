@@ -42,6 +42,43 @@ export const BuildSchema = z.strictObject({
     .array(z.string().trim().min(1).max(100))
     .max(20)
     .optional(),
+  officialProfile: z
+    .strictObject({
+      capturedAt: Timestamp,
+      level: z.number().int().positive().safe().optional(),
+      cultivation: z.number().nonnegative().finite().optional(),
+      martialArts: z
+        .array(
+          z
+            .strictObject({
+              officialId: IdSchema,
+              name: Name.optional(),
+              rank: z.number().int().nonnegative().safe().optional(),
+            })
+            .nullable(),
+        )
+        .max(2),
+      innerWays: z
+        .array(
+          z
+            .strictObject({
+              officialId: IdSchema,
+              name: Name.optional(),
+              rank: z.number().int().nonnegative().safe().optional(),
+            })
+            .nullable(),
+        )
+        .max(4),
+      mysticSkills: z
+        .array(
+          z.strictObject({
+            officialId: IdSchema,
+            rank: z.number().int().nonnegative().safe().optional(),
+          }),
+        )
+        .max(12),
+    })
+    .optional(),
   equipmentIds: z.array(IdSchema),
   weaponHands: z.record(IdSchema, z.enum(['MAIN', 'OFF'])).optional(),
   martialArts: z.array(

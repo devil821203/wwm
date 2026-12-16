@@ -176,6 +176,7 @@ export default function EquipmentCards({
             <option value="SCREENSHOT">截圖</option>
             <option value="GENERATED">生成</option>
             <option value="MANUAL">手動</option>
+            <option value="OFFICIAL_IMPORT">官方匯入</option>
           </select>
         </label>
       </div>
@@ -233,7 +234,9 @@ export default function EquipmentCards({
                         ? '截圖'
                         : item.creationMethod === 'GENERATED'
                           ? '生成'
-                          : '手動'}
+                          : item.creationMethod === 'OFFICIAL_IMPORT'
+                            ? '官方匯入'
+                            : '手動'}
                     </span>
                     <small>
                       {equipped.has(item.id) ? '已配裝 · ' : ''}

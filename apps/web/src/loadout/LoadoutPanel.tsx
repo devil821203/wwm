@@ -1,6 +1,6 @@
 import { ReviewPanel } from './ReviewPanel';
 import { review100 } from './review-100';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type {
   PlayerArchive,
   ResolvedValue,
@@ -12,6 +12,10 @@ import {
   type Contribution,
 } from '@wwm/stat-engine';
 import type { LoadoutSnapshot } from './loadout-history';
+const OfficialProfilePanel = lazy(async () => ({
+  default: (await import('../player/official/OfficialProfilePanel'))
+    .OfficialProfilePanel,
+}));
 
 type PanelData = Pick<PlayerArchive, 'builds' | 'characters' | 'dataReleases'>;
 
@@ -170,10 +174,20 @@ export function LoadoutPanel({
           allowEstimated={allowEstimated}
         />
       )}
+      {build?.officialProfile && (
+        <Suspense fallback={<p>讀取官方角色面板…</p>}>
+          <OfficialProfilePanel
+            build={build}
+            equipment={Object.values((candidate ?? snapshot).slots).map(
+              ({ equipment }) => equipment,
+            )}
+          />
+        </Suspense>
+      )}
       {data.builds.length === 0 && (
         <p>在「角色與配置」保存裸裝面板後，可在此查看屬性變化。</p>
       )}
-      {build && !current && (
+      {build && !current && !build.officialProfile && (
         <p>屬性未知。請檢查版本、裸裝面板類型與未對照的面板或心法資料。</p>
       )}
       {build &&
